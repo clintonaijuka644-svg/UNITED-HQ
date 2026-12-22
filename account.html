@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101113">
+  <title>UNITED HQ | Account</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .account-page {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #101113;
+    }
+    .account-card {
+      width: 100%;
+      max-width: 440px;
+      padding: 30px;
+      background: #191b20;
+      border: 1px solid #303239;
+      border-radius: 16px;
+    }
+    .account-card h1 { margin: 0 0 8px; }
+    .account-subtitle { color: #a4a6ad; margin-bottom: 25px; }
+    .account-tabs { display: flex; gap: 10px; margin-bottom: 22px; }
+    .account-tabs button {
+      flex: 1;
+      padding: 11px;
+      border: 1px solid #383a42;
+      border-radius: 8px;
+      background: transparent;
+      color: #fff;
+      cursor: pointer;
+    }
+    .account-tabs button.active {
+      background: #da2028;
+      border-color: #da2028;
+    }
+    .account-field { margin-bottom: 16px; }
+    .account-field label {
+      display: block;
+      margin-bottom: 7px;
+      color: #c7c8cd;
+      font-size: 13px;
+    }
+    .account-field input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #383a42;
+      border-radius: 8px;
+      background: #101216;
+      color: #fff;
+      box-sizing: border-box;
+    }
+    .account-submit {
+      width: 100%;
+      padding: 13px;
+      border: 0;
+      border-radius: 8px;
+      background: #da2028;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .account-message {
+      margin-top: 16px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #c7c8cd;
+    }
+    .account-back {
+      display: block;
+      margin-top: 22px;
+      text-align: center;
+      color: #c7c8cd;
+      text-decoration: none;
+      font-size: 13px;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="account-page">
+    <section class="account-card">
+      <h1>UNITED HQ</h1>
+      <p class="account-subtitle">Join the Manchester United community.</p>
+
+      <div class="account-tabs">
+        <button type="button" id="login-tab" class="active">Log in</button>
+        <button type="button" id="register-tab">Create account</button>
+      </div>
+
+      <form id="login-form">
+        <div class="account-field">
+          <label for="login-email">Email address</label>
+          <input id="login-email" type="email" required autocomplete="email">
+        </div>
+        <div class="account-field">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" required autocomplete="current-password">
+        </div>
+        <button class="account-submit" type="submit">Log in</button>
+      </form>
+
+      <form id="register-form" hidden>
+        <div class="account-field">
+          <label for="register-name">Full name</label>
+          <input id="register-name" type="text" required maxlength="60" autocomplete="name">
+        </div>
+        <div class="account-field">
+          <label for="register-username">Username</label>
+          <input id="register-username" type="text" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" placeholder="e.g. unitedfan10" autocomplete="username">
+        </div>
+        <div class="account-field">
+          <label for="register-email">Email address</label>
+          <input id="register-email" type="email" required autocomplete="email">
+        </div>
+        <div class="account-field">
+          <label for="register-password">Password</label>
+          <input id="register-password" type="password" required minlength="8" autocomplete="new-password">
+        </div>
+        <button class="account-submit" type="submit">Create account</button>
+      </form>
+
+      <p id="account-message" class="account-message" aria-live="polite"></p>
+      <a class="account-back" href="index.html">← Back to dashboard</a>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-client.js?v=1"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const client = window.uhqSupabase;
+      const loginForm = document.getElementById("login-form");
+      const registerForm = document.getElementById("register-form");
+      const message = document.getElementById("account-message");
+
+      function showMessage(text, color = "#c7c8cd") {
+        message.textContent = text;
+        message.style.color = color;
+      }
+
+      document.getElementById("login-tab").addEventListener("click", () => {
+        loginForm.hidden = false;
+        registerForm.hidden = true;
+        document.getElementById("login-tab").classList.add("active");
+        document.getElementById("register-tab").classList.remove("active");
+        showMessage("");
+      });
+
+      document.getElementById("register-tab").addEventListener("click", () => {
+        loginForm.hidden = true;
+        registerForm.hidden = false;
+        document.getElementById("register-tab").classList.add("active");
+        document.getElementById("login-tab").classList.remove("active");
+        showMessage("");
+      });
+
+      loginForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const button = loginForm.querySelector("button[type='submit']");
+        button.disabled = true;
+        showMessage("Signing in...");
+
+        const { data, error } = await client.auth.signInWithPassword({
+          email: document.getElementById("login-email").value.trim(),
+          password: document.getElementById("login-password").value
+        });
+
+        button.disabled = false;
+
+        if (error) {
+          showMessage(error.message, "#ff7373");
+          return;
+        }
+
+        if (data.session) {
+          showMessage("Login successful. Opening your dashboard...", "#55c987");
+          window.location.href = "index.html";
+        }
+      });
+
+      registerForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const button = registerForm.querySelector("button[type='submit']");
+        button.disabled = true;
+        showMessage("Creating your account...");
+
+        const fullName = document.getElementById("register-name").value.trim();
+        const username = document.getElementById("register-username").value.trim().toLowerCase();
+        const email = document.getElementById("register-email").value.trim();
+        const password = document.getElementById("register-password").value;
+
+        const { data, error } = await client.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              full_name: fullName,
+              username: username
+            }
+          }
+        });
+
+        button.disabled = false;
+
+        if (error) {
+          showMessage(error.message, "#ff7373");
+          return;
+        }
+
+        if (data.session) {
+          showMessage("Account created successfully. Opening your dashboard...", "#55c987");
+          window.location.href = "index.html";
+        } else {
+          showMessage("Account created. Check your email for the verification link before logging in.", "#55c987");
+        }
+      });
+
+      client.auth.getSession().then(({ data }) => {
+        if (data.session) {
+          window.location.href = "index.html";
+        }
+      });
+    });
+  </script>
+</body>
+</html>
