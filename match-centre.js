@@ -31,8 +31,15 @@ async function loadMatchCentre() {
 
     const data = await response.json();
     const now = new Date();
+const matches = data.matches || [];
 
-    const match = (data.matches || [])
+const requestedMatchId = new URLSearchParams(
+  window.location.search
+).get("match");
+
+const match = requestedMatchId
+  ? matches.find(item => String(item.id) === requestedMatchId)
+  : matches
       .filter(item =>
         !["FINISHED", "CANCELLED", "POSTPONED"].includes(item.status) &&
         new Date(item.date) >= now
