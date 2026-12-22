@@ -116,14 +116,15 @@ async function loadUnitedFootballData() {
 document.addEventListener("DOMContentLoaded", () => {
   loadUnitedFootballData();
 });
+/* ==========================================
+   UNITED HQ — FIXTURES ENGINE
+========================================== */
 
-// ==========================================
-// UNITED HQ — FIXTURES ENGINE
-// ==========================================
+let unitedMatches = [];
+let activeFixtureFilter = "ALL";
 
 async function loadUnitedFixtures() {
   const container = document.getElementById("fixtures-container");
-
   if (!container) return;
 
   try {
@@ -131,88 +132,19 @@ async function loadUnitedFixtures() {
       "https://qmhhiggazbfekxspcogt.supabase.co/functions/v1/united-fixtures"
     );
 
-    if (!response.ok) {
-      throw new Error("Unable to fetch fixtures.");
-    }
+    if (!response.ok) throw new Error("Fixtures unavailable");
 
     const data = await response.json();
-    const matches = data.matches || [];
+    unitedMatches = data.matches || [];
 
-    if (!matches.length) {
-      container.innerHTML = `
-        <div class="empty-state">
-          <p>No fixtures available.</p>
-        </div>
-      `;
-      return;
-    }
+    unitedMatches.sort(
+      (a, b) => new Date(a.date) - new Date(b.date)
+    );
 
-    matches.sort((a, b) => new Date(a.date) - new Date(b.date));
-
-    container.innerHTML = matches.map(match => {
-      const date = new Date(match.date);
-
-      const matchDate = date.toLocaleDateString("en-GB", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric"
-      });
-
-      const matchTime = date.toLocaleTimeString("en-GB", {
-        hour: "2-digit",
-        minute: "2-digit",
-        timeZone: "Africa/Kampala"
-      });
-
-      const finished = match.status === "FINISHED";
-      const live = ["IN_PLAY", "PAUSED", "LIVE"].includes(match.status);
-
-      const homeScore = match.score.home ?? "-";
-      const awayScore = match.score.away ?? "-";
-
-      return `
-        <div class="fixture-card">
-
-          <div class="fixture-date">
-            <span>${matchDate}</span>
-            <small>${matchTime} EAT</small>
-          </div>
-
-          <div class="fixture-teams">
-
-            <div class="fixture-team">
-              <img src="${match.homeTeam.crest || ""}" alt="">
-              <span>${match.homeTeam.name}</span>
-            </div>
-
-            <div class="fixture-score ${
-              live ? "live-score" : ""
-            }">
-              ${
-                finished || live
-                  ? `${homeScore} - ${awayScore}`
-                  : "VS"
-              }
-            </div>
-
-            <div class="fixture-team">
-              <img src="${match.awayTeam.crest || ""}" alt="">
-              <span>${match.awayTeam.name}</span>
-            </div>
-
-          </div>
-
-          <div class="fixture-status">
-            ${live ? "LIVE" : finished ? "FULL TIME" : "UPCOMING"}
-          </div>
-
-        </div>
-      `;
-    }).join("");
+    renderUnitedFixtures();
 
   } catch (error) {
-    console.error("Fixtures error:", error);
-
+    console.error(error);
     container.innerHTML = `
       <div class="empty-state">
         <p>Unable to load fixtures.</p>
@@ -222,5 +154,99 @@ async function loadUnitedFixtures() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", loadUnitedFixtures);
+function renderUnitedFixtures() {
+  const container = document.getElementById("fixtures-container");
+  if (!container) return;
 
+  const matches = unitedMatches.filter(match => {
+    if (activeFixtureFilter === "UPCOMING") {
+      return !["FINISHED", "CANCELLED", "POSTPONED"].includes(match.status);
+    }
+
+    if (activeFixtureFilter === "RESULTS") {
+      return match.status === "FINISHED";
+    }
+
+    return true;
+  });
+
+  if (!matches.length) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <p>No matches in this category.</p>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = matches.map(match => {
+    const date = new Date(match.date);
+
+    const matchDate = date.toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      timeZone: "Africa/Kampala"
+    });
+
+    const matchTime = date.toLocaleTimeString("en-GB", {
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "Africa/Kampala"
+    });
+
+    const finished = match.status === "FINISHED";
+    const live = ["IN_PLAY", "PAUSED", "LIVE"].includes(match.status);
+
+    return `
+      <div class="fixture-card">
+        <div class="fixture-date">
+          <span>${matchDate}</span>
+          <small>${matchTime} EAT</small>
+        </div>
+
+        <div class="fixture-teams">
+          <div class="fixture-team">
+            <img src="${match.homeTeam.crest || ""}" alt="">
+            <span>${match.homeTeam.name}</span>
+          </div>
+
+          <div class="fixture-score ${live ? "live-score" : ""}">
+            ${finished || live
+              ? `${match.score.home ?? "-"} - ${match.score.away ?? "-"}`
+              : "VS"}
+          </div>
+
+          <div class="fixture-team">
+            <img src="${match.awayTeam.crest || ""}" alt="">
+            <span>${match.awayTeam.name}</span>
+          </div>
+        </div>
+
+        <div class="fixture-status">
+          ${live ? "LIVE" : finished ? "FULL TIME" : "UPCOMING"}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+/* Filter buttons */
+document.addEventListener("DOMContentLoaded", () => {
+  const buttons = document.querySelectorAll(".fixtures-toolbar button");
+
+  buttons.forEach((button, index) => {
+    const filters = ["ALL", "UPCOMING", "RESULTS"];
+
+    button.addEventListener("click", () => {
+      activeFixtureFilter = filters[index];
+
+      buttons.forEach(btn => btn.classList.remove("active"));
+      button.classList.add("active");
+
+      renderUnitedFixtures();
+    });
+  });
+
+  loadUnitedFixtures();
+});
