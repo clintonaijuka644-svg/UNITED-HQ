@@ -98,32 +98,31 @@
       </div>
       <span class="muted">2026 / 27</span>
     </section>
+<section class="stats-grid">
+  <article class="stat-card">
+    <span>Matches played</span>
+    <strong id="mu-played">--</strong>
+    <small>League matches</small>
+  </article>
 
-    <section class="stats-grid">
-      <article class="stat-card">
-        <span>Matches played</span>
-        <strong>00</strong>
-        <small>League matches</small>
-      </article>
+  <article class="stat-card">
+    <span>Wins</span>
+    <strong id="mu-wins">--</strong>
+    <small>Victories</small>
+  </article>
 
-      <article class="stat-card">
-        <span>Wins</span>
-        <strong>00</strong>
-        <small>Victories</small>
-      </article>
+  <article class="stat-card">
+    <span>Goals scored</span>
+    <strong id="mu-goals">--</strong>
+    <small>Total goals</small>
+  </article>
 
-      <article class="stat-card">
-        <span>Goals scored</span>
-        <strong>00</strong>
-        <small>Total goals</small>
-      </article>
-
-      <article class="stat-card">
-        <span>Points</span>
-        <strong>00</strong>
-        <small>League points</small>
-      </article>
-    </section>
+  <article class="stat-card">
+    <span>Points</span>
+    <strong id="mu-points">--</strong>
+    <small>League points</small>
+  </article>
+</section>
 
     <section class="content-grid">
 
@@ -186,11 +185,12 @@
           </div>
           <span class="muted">2026 / 27</span>
         </div>
-
-        <div class="empty-state">
-          <i class="fa-solid fa-ranking-star"></i>
-          <p>League standings will appear here.</p>
-        </div>
+<div id="league-table-container">
+  <div class="empty-state">
+    <i class="fa-solid fa-spinner"></i>
+    <p>Loading Premier League standings...</p>
+  </div>
+</div>
       </article>
 
       <article class="panel">
