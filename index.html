@@ -200,40 +200,54 @@
 
     </section>
 
-    <section class="content-grid lower-grid">
 
-      <article class="panel">
-        <div class="panel-heading">
-          <div>
-            <span class="eyebrow">PREMIER LEAGUE</span>
-            <h3>League standings</h3>
-          </div>
-          <span class="muted">2026 / 27</span>
-        </div>
-<div id="league-table-container">
-  <div class="empty-state">
-    <i class="fa-solid fa-spinner"></i>
-    <p>Loading Premier League standings...</p>
-  </div>
-</div>
-      </article>
+<section class="content-grid lower-grid">
 
-      <article class="panel">
-        <div class="panel-heading">
-          <div>
-            <span class="eyebrow">CLUB UPDATES</span>
-            <h3>Latest news</h3>
-          </div>
-          <a href="#">View all</a>
-        </div>
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <span class="eyebrow">PREMIER LEAGUE</span>
+        <h3>League position</h3>
+      </div>
+      <a href="standings.html">Full table <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
 
-        <div class="empty-state">
-          <i class="fa-regular fa-newspaper"></i>
-          <p>United news will appear here.</p>
-        </div>
-      </article>
+    <div class="position-summary">
+      <div class="position-number">
+        <span>POSITION</span>
+        <strong id="mu-position">--</strong>
+      </div>
 
-    </section>
+      <div class="position-details">
+        <strong>Manchester United</strong>
+        <span id="mu-position-points">-- points</span>
+        <small id="mu-position-record">Loading league position...</small>
+      </div>
+    </div>
+
+    <a href="standings.html" class="text-link">
+      VIEW FULL PREMIER LEAGUE TABLE
+      <i class="fa-solid fa-arrow-right"></i>
+    </a>
+  </article>
+
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <span class="eyebrow">CLUB UPDATES</span>
+        <h3>Latest news</h3>
+      </div>
+      <a href="news.html">View all</a>
+    </div>
+
+    <div class="empty-state">
+      <i class="fa-regular fa-newspaper"></i>
+      <p>United news will appear here.</p>
+    </div>
+  </article>
+
+</section>
+
 
     <footer class="main-footer">
       UNITED HQ <span>·</span> AN UNOFFICIAL MANCHESTER UNITED FAN PROJECT
