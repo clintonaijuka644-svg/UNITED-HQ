@@ -1047,4 +1047,23 @@ background-repeat: no-repeat;
     font-size: 10px;
   }
 }
+/* OVERVIEW NEXT MATCH BADGE */
 
+.opponent-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.opponent-badge.has-crest {
+  background: transparent;
+  border: none;
+}
+
+.opponent-badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 3px;
+}
