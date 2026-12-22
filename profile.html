@@ -104,10 +104,11 @@
           <label for="profile-bio">About me</label>
           <textarea id="profile-bio" rows="4" placeholder="Tell us a little about yourself..."></textarea>
         </div>
+<button class="primary-button profile-save-button" id="save-profile" type="button">
+  SAVE PROFILE <i class="fa-solid fa-arrow-right"></i>
+</button>
 
-        <button class="primary-button profile-save-button" type="button">
-          SAVE PROFILE <i class="fa-solid fa-arrow-right"></i>
-        </button>
+<p id="profile-save-status" style="margin-top:12px;font-size:11px;color:#aaa;"></p>
       </article>
 
       <div class="profile-side-column">
@@ -167,6 +168,59 @@
   </main>
 </div>
 
-<script src="app.js?v=12"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const nameInput = document.getElementById("profile-name");
+  const usernameInput = document.getElementById("profile-username");
+  const bioInput = document.getElementById("profile-bio");
+  const saveButton = document.getElementById("save-profile");
+  const status = document.getElementById("profile-save-status");
+
+  const fields = {
+    name: nameInput,
+    username: usernameInput,
+    bio: bioInput
+  };
+
+  // Restore saved profile
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem("unitedHQProfile") || "{}"
+    );
+
+    nameInput.value = saved.name || "";
+    usernameInput.value = saved.username || "";
+    bioInput.value = saved.bio || "";
+  } catch (error) {
+    console.error("Profile loading error:", error);
+  }
+
+  saveButton.addEventListener("click", () => {
+    const profile = {
+      name: fields.name.value.trim(),
+      username: fields.username.value.trim(),
+      bio: fields.bio.value.trim()
+    };
+
+    try {
+      localStorage.setItem(
+        "unitedHQProfile",
+        JSON.stringify(profile)
+      );
+
+      status.textContent = "Profile saved successfully.";
+      status.style.color = "#55c987";
+
+    } catch (error) {
+      console.error("Profile saving error:", error);
+      status.textContent = "Unable to save profile.";
+      status.style.color = "#e32636";
+    }
+  });
+});
+</script>
+</body>
+</html>
+
 </body>
 </html>
