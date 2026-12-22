@@ -797,3 +797,67 @@ background-repeat: no-repeat;
     min-height: 49px;
   }
 }
+/* HOMEPAGE LEAGUE POSITION */
+
+.position-summary {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 22px 0;
+}
+
+.position-number {
+  width: 85px;
+  min-width: 85px;
+  height: 85px;
+  border-radius: 12px;
+  background: rgba(218,25,32,.13);
+  border: 1px solid rgba(218,25,32,.3);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.position-number span {
+  color: #9299a5;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.position-number strong {
+  color: #ff6268;
+  font-size: 32px;
+}
+
+.position-details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.position-details strong {
+  font-size: 15px;
+}
+
+.position-details span {
+  color: #ff6268;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.position-details small {
+  color: #9299a5;
+  font-size: 11px;
+}
+
+.text-link {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  color: #ff6268;
+  text-decoration: none;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .5px;
+}
