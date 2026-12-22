@@ -1,1 +1,152 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101113">
+  <title>Standings | UNITED HQ</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+
+    <div class="brand">
+      <div class="brand-mark">U</div>
+      <div>
+        <h2>UNITED<span>HQ</span></h2>
+        <small>FOOTBALL INTELLIGENCE</small>
+      </div>
+    </div>
+
+    <div class="club-label">CLUB</div>
+
+    <nav class="navigation">
+      <a href="index.html">
+        <i class="fa-solid fa-house"></i> Overview
+      </a>
+      <a href="fixtures.html">
+        <i class="fa-regular fa-calendar"></i> Fixtures
+      </a>
+      <a href="live.html">
+        <i class="fa-solid fa-bolt"></i> Live Centre
+      </a>
+      <a class="active" href="standings.html">
+        <i class="fa-solid fa-ranking-star"></i> Standings
+      </a>
+      <a href="squad.html">
+        <i class="fa-solid fa-users"></i> Squad
+      </a>
+      <a href="analytics.html">
+        <i class="fa-solid fa-chart-line"></i> Analytics
+      </a>
+      <a href="tactical-lab.html">
+        <i class="fa-solid fa-chess-board"></i> Tactical Lab
+      </a>
+      <a href="news.html">
+        <i class="fa-regular fa-newspaper"></i> News
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="season-card">
+        <span>SEASON</span>
+        <strong>2026 / 27</strong>
+        <small>Premier League</small>
+      </div>
+      <div class="sidebar-footer">UNOFFICIAL FAN PLATFORM</div>
+    </div>
+
+  </aside>
+
+  <main class="main-content">
+
+    <header class="topbar">
+      <div class="page-heading">
+        <span>CLUB CENTRAL / COMPETITIONS</span>
+        <h1>Standings</h1>
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-button" aria-label="Search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+        <button class="icon-button" aria-label="Notifications">
+          <i class="fa-regular fa-bell"></i>
+        </button>
+        <div class="user-avatar">U</div>
+      </div>
+    </header>
+
+    <section class="section-heading">
+      <div>
+        <span class="eyebrow">ENGLISH FOOTBALL</span>
+        <h3>Premier League table</h3>
+      </div>
+      <span class="muted">2026 / 27 SEASON</span>
+    </section>
+
+    <section class="stats-grid">
+      <article class="stat-card">
+        <span>Matches played</span>
+        <strong id="mu-played">--</strong>
+        <small>Manchester United</small>
+      </article>
+
+      <article class="stat-card">
+        <span>Wins</span>
+        <strong id="mu-wins">--</strong>
+        <small>Manchester United</small>
+      </article>
+
+      <article class="stat-card">
+        <span>Goals scored</span>
+        <strong id="mu-goals">--</strong>
+        <small>Manchester United</small>
+      </article>
+
+      <article class="stat-card">
+        <span>Points</span>
+        <strong id="mu-points">--</strong>
+        <small>Manchester United</small>
+      </article>
+    </section>
+
+    <section class="panel standings-panel">
+
+      <div class="panel-heading">
+        <div>
+          <span class="eyebrow">LEAGUE TABLE</span>
+          <h3>2026 / 27 Premier League</h3>
+        </div>
+        <span class="status">LIVE DATA</span>
+      </div>
+
+      <div id="league-table-container">
+        <div class="empty-state">
+          <i class="fa-solid fa-spinner"></i>
+          <p>Loading Premier League standings...</p>
+        </div>
+      </div>
+
+    </section>
+
+    <footer class="main-footer">
+      UNITED HQ <span>·</span> AN UNOFFICIAL MANCHESTER UNITED FAN PROJECT
+    </footer>
+
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
+
