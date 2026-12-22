@@ -679,3 +679,108 @@ background-repeat: no-repeat;
     right: 12px;
   }
 }
+
+/* =================================
+   UNITED HQ — LIVE LEAGUE TABLE
+================================= */
+
+.live-table {
+  width: 100%;
+  overflow-x: auto;
+  font-size: 12px;
+}
+
+.live-table-heading,
+.live-table-row {
+  display: grid;
+  grid-template-columns: minmax(125px, 1fr) 30px 30px 30px 30px 35px 35px;
+  align-items: center;
+  gap: 5px;
+  min-width: 370px;
+  padding: 12px 9px;
+}
+
+.live-table-heading {
+  color: #89929f;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .6px;
+  border-bottom: 1px solid rgba(255,255,255,.09);
+}
+
+.live-table-row {
+  color: #d7dce5;
+  border-bottom: 1px solid rgba(255,255,255,.045);
+  transition: background .2s ease;
+}
+
+.live-table-row:hover {
+  background: rgba(255,255,255,.045);
+}
+
+.club-cell {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.club-position {
+  width: 18px;
+  color: #89929f;
+  font-size: 11px;
+}
+
+.club-cell img {
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+}
+
+.club-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+.live-table-row strong {
+  color: #fff;
+}
+
+.live-table-row.united-row {
+  background: rgba(218, 25, 32, .13);
+  border-left: 3px solid #da1920;
+}
+
+.united-row .club-name,
+.united-row .club-position,
+.united-row strong {
+  color: #ff6268;
+}
+
+.table-updated {
+  color: #89929f;
+  font-size: 10px;
+  margin-top: 13px;
+  text-transform: uppercase;
+  letter-spacing: .7px;
+}
+
+@media (max-width: 650px) {
+  .live-table-heading,
+  .live-table-row {
+    padding: 11px 5px;
+    gap: 3px;
+  }
+
+  .club-cell {
+    gap: 6px;
+  }
+
+  .club-cell img {
+    width: 17px;
+    height: 17px;
+  }
+}
+
