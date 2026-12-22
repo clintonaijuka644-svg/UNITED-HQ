@@ -1,26 +1,12 @@
 
-document.addEventListener("DOMContentLoaded", () => {
-  const links = document.querySelectorAll(".navigation a");
-
-  links.forEach(link => {
-    link.addEventListener("click", event => {
-      event.preventDefault();
-
-      links.forEach(item => item.classList.remove("active"));
-      link.classList.add("active");
-    });
-  });
-});
 // ==========================================
-// UNITED HQ — LIVE PREMIER LEAGUE DATA
+// UNITED HQ — FOOTBALL DATA ENGINE
 // ==========================================
 
 const UNITED_API =
   "https://qmhhiggazbfekxspcogt.supabase.co/functions/v1/united-football";
 
 async function loadUnitedFootballData() {
-  const tableContainer = document.getElementById("league-table-container");
-
   try {
     const response = await fetch(UNITED_API);
 
@@ -32,31 +18,41 @@ async function loadUnitedFootballData() {
     const table = data.standings?.[0]?.table || [];
 
     if (!table.length) {
-      throw new Error("No league standings received.");
+      throw new Error("No standings received.");
     }
 
-    const united = table.find(
-      club => club.team.id === 66
-    );
+    const united = table.find(club => club.team.id === 66);
 
     if (!united) {
       throw new Error("Manchester United not found.");
     }
 
-    // Update Manchester United statistics
-    document.getElementById("mu-played").textContent =
-      united.playedGames;
+    // Update statistics wherever those elements exist
+    const update = (id, value) => {
+      const element = document.getElementById(id);
+      if (element) element.textContent = value;
+    };
 
-    document.getElementById("mu-wins").textContent =
-      united.won;
+    update("mu-played", united.playedGames);
+    update("mu-wins", united.won);
+    update("mu-goals", united.goalsFor);
+    update("mu-points", united.points);
 
-    document.getElementById("mu-goals").textContent =
-      united.goalsFor;
+    // Homepage position summary
+    update("mu-position", united.position);
+    update("mu-position-points", `${united.points} points`);
 
-    document.getElementById("mu-points").textContent =
-      united.points;
+    update(
+      "mu-position-record",
+      `${united.won}W · ${united.draw}D · ${united.lost}L`
+    );
 
-    // Build the league table
+    // Only build the full table if this page has its container
+    const tableContainer =
+      document.getElementById("league-table-container");
+
+    if (!tableContainer) return;
+
     tableContainer.innerHTML = `
       <div class="live-table">
         <div class="live-table-heading">
@@ -75,9 +71,11 @@ async function loadUnitedFootballData() {
           }">
             <div class="club-cell">
               <span class="club-position">${club.position}</span>
-              <img src="${club.team.crest}"
-                   alt=""
-                   loading="lazy">
+              <img
+                src="${club.team.crest}"
+                alt=""
+                loading="lazy"
+              >
               <span class="club-name">${club.team.shortName}</span>
             </div>
 
@@ -92,21 +90,26 @@ async function loadUnitedFootballData() {
       </div>
 
       <p class="table-updated">
-        ${data.competition.name} · Matchday ${data.season.currentMatchday}
+        Premier League · Matchday ${data.season.currentMatchday}
       </p>
     `;
 
   } catch (error) {
-    console.error("UNITED HQ:", error);
+    console.error("UNITED HQ data error:", error);
 
-    tableContainer.innerHTML = `
-      <div class="empty-state">
-        <p>Unable to load league standings.</p>
-        <button onclick="loadUnitedFootballData()">
-          Try again
-        </button>
-      </div>
-    `;
+    const container =
+      document.getElementById("league-table-container");
+
+    if (container) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <p>Unable to load league standings.</p>
+          <button onclick="loadUnitedFootballData()">
+            Try again
+          </button>
+        </div>
+      `;
+    }
   }
 }
 
