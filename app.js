@@ -326,12 +326,11 @@ async function loadNextUnitedFixture() {
 
     statusElement.textContent =
       nextMatch.status === "IN_PLAY" ? "LIVE" : "UPCOMING";
-
-    if (viewButton) {
-      viewButton.addEventListener("click", () => {
-        window.location.href = "fixtures.html";
-      });
-    }
+if (viewButton) {
+  viewButton.addEventListener("click", () => {
+    window.location.href = "match-centre.html";
+  });
+}
 
   } catch (error) {
     console.error("Next fixture error:", error);
