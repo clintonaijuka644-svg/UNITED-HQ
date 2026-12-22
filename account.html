@@ -132,101 +132,134 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-client.js?v=1"></script>
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const client = window.uhqSupabase;
-      const loginForm = document.getElementById("login-form");
-      const registerForm = document.getElementById("register-form");
-      const message = document.getElementById("account-message");
+ <script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const client = window.uhqSupabase;
+  const loginForm = document.getElementById("login-form");
+  const registerForm = document.getElementById("register-form");
+  const tabs = document.querySelector(".account-tabs");
+  const message = document.getElementById("account-message");
 
-      function showMessage(text, color = "#c7c8cd") {
-        message.textContent = text;
-        message.style.color = color;
-      }
+  const panel = document.createElement("div");
+  panel.hidden = true;
+  panel.style.cssText = "margin-top:20px;padding:18px;background:#101216;border:1px solid #383a42;border-radius:12px;";
+  panel.innerHTML = `
+    <h2>You're signed in</h2>
+    <p id="current-account-email" style="color:#aaa;overflow-wrap:anywhere"></p>
+    <button id="account-signout" type="button"
+      style="width:100%;padding:12px;background:#da2028;color:white;border:0;border-radius:8px;font-weight:bold">
+      Sign out
+    </button>
+  `;
+  message.before(panel);
 
-      document.getElementById("login-tab").addEventListener("click", () => {
-        loginForm.hidden = false;
-        registerForm.hidden = true;
-        document.getElementById("login-tab").classList.add("active");
-        document.getElementById("register-tab").classList.remove("active");
-        showMessage("");
-      });
+  function showMessage(text, color = "#c7c8cd") {
+    message.textContent = text;
+    message.style.color = color;
+  }
 
-      document.getElementById("register-tab").addEventListener("click", () => {
-        loginForm.hidden = true;
-        registerForm.hidden = false;
-        document.getElementById("register-tab").classList.add("active");
-        document.getElementById("login-tab").classList.remove("active");
-        showMessage("");
-      });
+  function showSession(session) {
+    const active = Boolean(session);
 
-      loginForm.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const button = loginForm.querySelector("button[type='submit']");
-        button.disabled = true;
-        showMessage("Signing in...");
+    tabs.hidden = active;
+    loginForm.hidden = active;
+    registerForm.hidden = active;
+    panel.hidden = !active;
 
-        const { data, error } = await client.auth.signInWithPassword({
-          email: document.getElementById("login-email").value.trim(),
-          password: document.getElementById("login-password").value
-        });
+    if (active) {
+      panel.querySelector("#current-account-email").textContent =
+        session.user.email || "Signed-in account";
+      showMessage("Your UNITED HQ account is active.", "#55c987");
+    } else {
+      showMessage("You are signed out.");
+    }
+  }
 
-        button.disabled = false;
+  document.getElementById("login-tab").onclick = () => {
+    loginForm.hidden = false;
+    registerForm.hidden = true;
+    document.getElementById("login-tab").classList.add("active");
+    document.getElementById("register-tab").classList.remove("active");
+    showMessage("");
+  };
 
-        if (error) {
-          showMessage(error.message, "#ff7373");
-          return;
-        }
+  document.getElementById("register-tab").onclick = () => {
+    loginForm.hidden = true;
+    registerForm.hidden = false;
+    document.getElementById("register-tab").classList.add("active");
+    document.getElementById("login-tab").classList.remove("active");
+    showMessage("");
+  };
 
-        if (data.session) {
-          showMessage("Login successful. Opening your dashboard...", "#55c987");
-          window.location.href = "index.html";
-        }
-      });
+  loginForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = loginForm.querySelector("button[type='submit']");
+    button.disabled = true;
+    showMessage("Signing in...");
 
-      registerForm.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const button = registerForm.querySelector("button[type='submit']");
-        button.disabled = true;
-        showMessage("Creating your account...");
-
-        const fullName = document.getElementById("register-name").value.trim();
-        const username = document.getElementById("register-username").value.trim().toLowerCase();
-        const email = document.getElementById("register-email").value.trim();
-        const password = document.getElementById("register-password").value;
-
-        const { data, error } = await client.auth.signUp({
-          email,
-          password,
-          options: {
-            data: {
-              full_name: fullName,
-              username: username
-            }
-          }
-        });
-
-        button.disabled = false;
-
-        if (error) {
-          showMessage(error.message, "#ff7373");
-          return;
-        }
-
-        if (data.session) {
-          showMessage("Account created successfully. Opening your dashboard...", "#55c987");
-          window.location.href = "index.html";
-        } else {
-          showMessage("Account created. Check your email for the verification link before logging in.", "#55c987");
-        }
-      });
-
-      client.auth.getSession().then(({ data }) => {
-        if (data.session) {
-          window.location.href = "index.html";
-        }
-      });
+    const { data, error } = await client.auth.signInWithPassword({
+      email: document.getElementById("login-email").value.trim(),
+      password: document.getElementById("login-password").value
     });
-  </script>
+
+    button.disabled = false;
+
+    if (error) {
+      showMessage(error.message, "#ff7373");
+      return;
+    }
+
+    showSession(data.session);
+  });
+
+  registerForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = registerForm.querySelector("button[type='submit']");
+    button.disabled = true;
+    showMessage("Creating your account...");
+
+    const { data, error } = await client.auth.signUp({
+      email: document.getElementById("register-email").value.trim(),
+      password: document.getElementById("register-password").value,
+      options: {
+        data: {
+          full_name: document.getElementById("register-name").value.trim(),
+          username: document.getElementById("register-username").value.trim().toLowerCase()
+        }
+      }
+    });
+
+    button.disabled = false;
+
+    if (error) {
+      showMessage(error.message, "#ff7373");
+      return;
+    }
+
+    if (data.session) {
+      showSession(data.session);
+    } else {
+      showMessage("Account created. Check your email for the verification link before logging in.", "#55c987");
+    }
+  });
+
+  panel.querySelector("#account-signout").onclick = async () => {
+    const { error } = await client.auth.signOut();
+
+    if (error) {
+      showMessage(error.message, "#ff7373");
+      return;
+    }
+
+    showSession(null);
+  };
+
+  const { data, error } = await client.auth.getSession();
+
+  if (error) showMessage(error.message, "#ff7373");
+
+  showSession(data?.session || null);
+});
+ </script>
 </body>
 </html>
