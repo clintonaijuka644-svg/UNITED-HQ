@@ -97,7 +97,10 @@ async function loadMatchCentre() {
     setText("mc-date", dateText);
     setText("mc-time", timeText + " EAT");
     setText("mc-kickoff", dateText + " · " + timeText + " EAT");
-    setText("mc-venue", match.venue || "Venue not provided");
+    const venue = match.venue ||
+  (isUnitedHome ? "Old Trafford" : "Venue information unavailable");
+
+setText("mc-venue", venue);
 
     const statusLabels = {
       SCHEDULED: "UPCOMING",
