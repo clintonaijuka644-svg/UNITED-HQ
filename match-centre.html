@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101113">
+  <title>Match Centre | UNITED HQ</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">U</span>
+      <div>
+        <strong>UNITED HQ</strong>
+        <small>THE RED DEVILS</small>
+      </div>
+    </div>
+
+    <div class="club-label">CLUB CENTRAL</div>
+
+    <nav class="navigation">
+      <a href="index.html"><i class="fa-solid fa-house"></i> Overview</a>
+      <a href="fixtures.html"><i class="fa-regular fa-calendar"></i> Fixtures</a>
+      <a class="active" href="match-centre.html"><i class="fa-solid fa-bolt"></i> Match Centre</a>
+      <a href="standings.html"><i class="fa-solid fa-ranking-star"></i> Standings</a>
+      <a href="squad.html"><i class="fa-solid fa-users"></i> Squad</a>
+      <a href="analytics.html"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+      <a href="tactical-lab.html"><i class="fa-solid fa-chess-board"></i> Tactical Lab</a>
+      <a href="news.html"><i class="fa-regular fa-newspaper"></i> News</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <span>2026 / 27 SEASON</span>
+      <small>UNITED HQ · FAN PLATFORM</small>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <header class="topbar">
+      <div>
+        <span class="eyebrow">CLUB CENTRAL / MATCH CENTRE</span>
+        <h1>Match Centre</h1>
+      </div>
+    </header>
+
+    <section class="match-centre-hero">
+
+      <div class="match-centre-top">
+        <span class="eyebrow">PREMIER LEAGUE</span>
+        <span class="status" id="mc-status">UPCOMING</span>
+      </div>
+
+      <div class="mc-competition" id="mc-competition">
+        MATCH INFORMATION
+      </div>
+
+      <div class="mc-scoreboard">
+
+        <div class="mc-club">
+          <img id="mc-home-crest"
+               src="https://crests.football-data.org/66.png"
+               alt="Home team">
+          <h2 id="mc-home-name">Manchester United</h2>
+          <span id="mc-home-label">HOME</span>
+        </div>
+
+        <div class="mc-score">
+          <div id="mc-score">VS</div>
+          <small id="mc-kickoff">Loading fixture...</small>
+        </div>
+
+        <div class="mc-club">
+          <img id="mc-away-crest" src="" alt="Away team">
+          <h2 id="mc-away-name">Opponent</h2>
+          <span id="mc-away-label">AWAY</span>
+        </div>
+
+      </div>
+
+      <div class="mc-match-meta">
+        <div>
+          <i class="fa-regular fa-calendar"></i>
+          <span id="mc-date">Loading date</span>
+        </div>
+
+        <div>
+          <i class="fa-regular fa-clock"></i>
+          <span id="mc-time">Loading time</span>
+        </div>
+
+        <div>
+          <i class="fa-solid fa-location-dot"></i>
+          <span id="mc-venue">Venue information unavailable</span>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="mc-content-grid">
+
+      <article class="panel mc-info-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">MATCH INFORMATION</span>
+            <h3>Fixture details</h3>
+          </div>
+        </div>
+
+        <div class="mc-detail-row">
+          <span>Competition</span>
+          <strong id="mc-detail-competition">--</strong>
+        </div>
+
+        <div class="mc-detail-row">
+          <span>Matchday</span>
+          <strong id="mc-matchday">--</strong>
+        </div>
+
+        <div class="mc-detail-row">
+          <span>Season</span>
+          <strong>2026 / 27</strong>
+        </div>
+
+        <div class="mc-detail-row">
+          <span>Match status</span>
+          <strong id="mc-detail-status">--</strong>
+        </div>
+      </article>
+
+      <article class="panel mc-stats-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">MATCH DATA</span>
+            <h3>Match statistics</h3>
+          </div>
+        </div>
+
+        <div class="mc-empty-state" id="mc-statistics">
+          <i class="fa-solid fa-chart-simple"></i>
+          <p>Match statistics will appear when available.</p>
+        </div>
+      </article>
+
+    </section>
+
+    <div class="mc-back-link">
+      <a href="fixtures.html">
+        <i class="fa-solid fa-arrow-left"></i>
+        BACK TO FIXTURES
+      </a>
+    </div>
+
+    <footer class="page-footer">
+      UNITED HQ · BUILT FOR THE FANS
+    </footer>
+
+  </main>
+</div>
+
+<script src="app.js?v=22"></script>
+<script src="match-centre.js?v=1"></script>
+
+</body>
+</html>
