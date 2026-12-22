@@ -232,7 +232,7 @@ container.innerHTML = matches.map(match => {
     </a>
   `;
 }).join("");
-
+}
 /* Filter buttons */
 document.addEventListener("DOMContentLoaded", () => {
   const buttons = document.querySelectorAll(".fixtures-toolbar button");
