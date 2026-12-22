@@ -250,3 +250,94 @@ document.addEventListener("DOMContentLoaded", () => {
 
   loadUnitedFixtures();
 });
+// =====================================
+// OVERVIEW - NEXT UPCOMING FIXTURE
+// =====================================
+
+async function loadNextUnitedFixture() {
+  const opponentName = document.getElementById("next-opponent-name");
+
+  if (!opponentName) return;
+
+  const opponentBadge = document.getElementById("next-opponent-badge");
+  const competitionElement = document.getElementById("next-match-competition");
+  const dateElement = document.getElementById("next-match-date");
+  const statusElement = document.getElementById("next-match-status");
+  const viewButton = document.getElementById("view-match-centre");
+
+  try {
+    const response = await fetch(
+      "https://qmhhiggazbfekxspcogt.supabase.co/functions/v1/united-fixtures"
+    );
+
+    if (!response.ok) throw new Error("Fixtures unavailable");
+
+    const data = await response.json();
+    const now = new Date();
+
+    const nextMatch = (data.matches || [])
+      .filter(match =>
+        match.status !== "FINISHED" &&
+        match.status !== "CANCELLED" &&
+        match.status !== "POSTPONED" &&
+        new Date(match.date) >= now
+      )
+      .sort((a, b) => new Date(a.date) - new Date(b.date))[0];
+
+    if (!nextMatch) {
+      opponentName.textContent = "No upcoming match";
+      dateElement.textContent = "No scheduled fixture available.";
+      return;
+    }
+
+    const isHome = nextMatch.homeTeam.id === 66;
+    const opponent = isHome ? nextMatch.awayTeam : nextMatch.homeTeam;
+
+    opponentName.textContent = opponent.name;
+    opponentBadge.innerHTML = opponent.crest
+      ? `<img src="${opponent.crest}" alt="">`
+      : "FC";
+
+    if (opponent.crest) {
+      opponentBadge.classList.add("has-crest");
+    }
+
+    competitionElement.textContent = nextMatch.competition;
+
+    const matchDate = new Date(nextMatch.date);
+
+    const dateText = matchDate.toLocaleDateString("en-UG", {
+      weekday: "short",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "Africa/Kampala"
+    });
+
+    const timeText = matchDate.toLocaleTimeString("en-UG", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+      timeZone: "Africa/Kampala"
+    });
+
+    dateElement.textContent =
+      `${isHome ? "HOME" : "AWAY"} · ${dateText} · ${timeText} EAT`;
+
+    statusElement.textContent =
+      nextMatch.status === "IN_PLAY" ? "LIVE" : "UPCOMING";
+
+    if (viewButton) {
+      viewButton.addEventListener("click", () => {
+        window.location.href = "fixtures.html";
+      });
+    }
+
+  } catch (error) {
+    console.error("Next fixture error:", error);
+    opponentName.textContent = "Unavailable";
+    dateElement.textContent = "Could not load fixture information.";
+  }
+}
+
+document.addEventListener("DOMContentLoaded", loadNextUnitedFixture);
