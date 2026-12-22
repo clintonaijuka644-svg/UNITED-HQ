@@ -116,3 +116,111 @@ async function loadUnitedFootballData() {
 document.addEventListener("DOMContentLoaded", () => {
   loadUnitedFootballData();
 });
+
+// ==========================================
+// UNITED HQ — FIXTURES ENGINE
+// ==========================================
+
+async function loadUnitedFixtures() {
+  const container = document.getElementById("fixtures-container");
+
+  if (!container) return;
+
+  try {
+    const response = await fetch(
+      "https://qmhhiggazbfekxspcogt.supabase.co/functions/v1/united-fixtures"
+    );
+
+    if (!response.ok) {
+      throw new Error("Unable to fetch fixtures.");
+    }
+
+    const data = await response.json();
+    const matches = data.matches || [];
+
+    if (!matches.length) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <p>No fixtures available.</p>
+        </div>
+      `;
+      return;
+    }
+
+    matches.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+    container.innerHTML = matches.map(match => {
+      const date = new Date(match.date);
+
+      const matchDate = date.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      });
+
+      const matchTime = date.toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "Africa/Kampala"
+      });
+
+      const finished = match.status === "FINISHED";
+      const live = ["IN_PLAY", "PAUSED", "LIVE"].includes(match.status);
+
+      const homeScore = match.score.home ?? "-";
+      const awayScore = match.score.away ?? "-";
+
+      return `
+        <div class="fixture-card">
+
+          <div class="fixture-date">
+            <span>${matchDate}</span>
+            <small>${matchTime} EAT</small>
+          </div>
+
+          <div class="fixture-teams">
+
+            <div class="fixture-team">
+              <img src="${match.homeTeam.crest || ""}" alt="">
+              <span>${match.homeTeam.name}</span>
+            </div>
+
+            <div class="fixture-score ${
+              live ? "live-score" : ""
+            }">
+              ${
+                finished || live
+                  ? `${homeScore} - ${awayScore}`
+                  : "VS"
+              }
+            </div>
+
+            <div class="fixture-team">
+              <img src="${match.awayTeam.crest || ""}" alt="">
+              <span>${match.awayTeam.name}</span>
+            </div>
+
+          </div>
+
+          <div class="fixture-status">
+            ${live ? "LIVE" : finished ? "FULL TIME" : "UPCOMING"}
+          </div>
+
+        </div>
+      `;
+    }).join("");
+
+  } catch (error) {
+    console.error("Fixtures error:", error);
+
+    container.innerHTML = `
+      <div class="empty-state">
+        <p>Unable to load fixtures.</p>
+        <button onclick="loadUnitedFixtures()">Try again</button>
+      </div>
+    `;
+  }
+}
+
+document.addEventListener("DOMContentLoaded", loadUnitedFixtures);
+
