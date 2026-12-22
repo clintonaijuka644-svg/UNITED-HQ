@@ -1305,3 +1305,216 @@ background-repeat: no-repeat;
   }
 }
 
+/* =====================================
+   UNITED HQ — PERSONAL PROFILE
+===================================== */
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-height: 185px;
+  padding: 30px;
+  margin-bottom: 20px;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(200,16,46,.16), transparent 35%),
+    linear-gradient(110deg, #211619, #191a1d 75%);
+  border: 1px solid #482126;
+  border-radius: 12px;
+}
+
+.profile-avatar-large {
+  width: 105px;
+  height: 105px;
+  flex: 0 0 105px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #c8102e, #68101e);
+  border: 3px solid rgba(255,255,255,.15);
+  box-shadow: 0 8px 25px rgba(200,16,46,.2);
+  color: #fff;
+  font-size: 43px;
+  font-weight: 800;
+}
+
+.profile-header-info h2 {
+  margin: 9px 0 7px;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.profile-header-info p {
+  color: #a7a1a3;
+  font-size: 11px;
+}
+
+.profile-header-action {
+  margin-left: auto;
+  align-self: flex-start;
+}
+
+.profile-header-action span {
+  color: #b7b8bd;
+  font-size: 10px;
+}
+
+.profile-header-action i {
+  color: #e32636;
+  margin-right: 5px;
+}
+
+.profile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr);
+  gap: 17px;
+  align-items: start;
+}
+
+.profile-main-panel,
+.profile-section-card {
+  padding: 23px;
+}
+
+.profile-heading-icon {
+  color: #e32636;
+  font-size: 17px;
+}
+
+.profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 23px;
+}
+
+.profile-field label {
+  color: #c6c6ca;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.profile-field input,
+.profile-field textarea {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #303136;
+  border-radius: 7px;
+  outline: none;
+  background: #121315;
+  color: #f2f2f3;
+  font-family: inherit;
+  font-size: 12px;
+  resize: vertical;
+  transition: border-color .2s ease;
+}
+
+.profile-field input:focus,
+.profile-field textarea:focus {
+  border-color: #c8102e;
+}
+
+.profile-field input::placeholder,
+.profile-field textarea::placeholder {
+  color: #65666d;
+}
+
+.profile-save-button {
+  margin-top: 24px;
+  max-width: 190px;
+}
+
+.profile-side-column {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.profile-setting-row {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  color: #c8c9ce;
+  text-decoration: none;
+  font-size: 11px;
+}
+
+.profile-setting-row:last-child {
+  border-bottom: none;
+}
+
+.profile-setting-row span {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.profile-setting-row span i {
+  width: 17px;
+  color: #e32636;
+  text-align: center;
+}
+
+.profile-setting-row > i {
+  color: #747780;
+  font-size: 9px;
+}
+
+.profile-setting-row strong {
+  color: #a5a6ad;
+  font-size: 10px;
+  font-weight: 500;
+  text-align: right;
+}
+
+.profile-setting-row:hover {
+  color: #fff;
+}
+
+@media(max-width: 800px) {
+  .profile-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media(max-width: 650px) {
+  .profile-header {
+    min-height: 145px;
+    padding: 19px 15px;
+    gap: 14px;
+  }
+
+  .profile-avatar-large {
+    width: 72px;
+    height: 72px;
+    flex-basis: 72px;
+    font-size: 30px;
+  }
+
+  .profile-header-info h2 {
+    font-size: 19px;
+  }
+
+  .profile-header-info p {
+    max-width: 180px;
+    line-height: 1.5;
+  }
+
+  .profile-header-action {
+    display: none;
+  }
+
+  .profile-main-panel,
+  .profile-section-card {
+    padding: 17px;
+  }
+
+  .profile-save-button {
+    max-width: none;
+  }
+}
+
+
