@@ -178,58 +178,60 @@ function renderUnitedFixtures() {
     `;
     return;
   }
+container.innerHTML = matches.map(match => {
+  const date = new Date(match.date);
 
-  container.innerHTML = matches.map(match => {
-    const date = new Date(match.date);
+  const matchDate = date.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "Africa/Kampala"
+  });
 
-    const matchDate = date.toLocaleDateString("en-GB", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      timeZone: "Africa/Kampala"
-    });
+  const matchTime = date.toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Africa/Kampala"
+  });
 
-    const matchTime = date.toLocaleTimeString("en-GB", {
-      hour: "2-digit",
-      minute: "2-digit",
-      timeZone: "Africa/Kampala"
-    });
+  const finished = match.status === "FINISHED";
+  const live = ["IN_PLAY", "PAUSED", "LIVE"].includes(match.status);
 
-    const finished = match.status === "FINISHED";
-    const live = ["IN_PLAY", "PAUSED", "LIVE"].includes(match.status);
+  return `
+    <a href="match-centre.html?match=${encodeURIComponent(match.id)}"
+       class="fixture-card"
+       style="text-decoration:none;color:inherit;">
 
-    return `
-      <div class="fixture-card">
-        <div class="fixture-date">
-          <span>${matchDate}</span>
-          <small>${matchTime} EAT</small>
+      <div class="fixture-date">
+        <span>${matchDate}</span>
+        <small>${matchTime} EAT</small>
+      </div>
+
+      <div class="fixture-teams">
+        <div class="fixture-team">
+          <img src="${match.homeTeam.crest || ""}" alt="">
+          <span>${match.homeTeam.name}</span>
         </div>
 
-        <div class="fixture-teams">
-          <div class="fixture-team">
-            <img src="${match.homeTeam.crest || ""}" alt="">
-            <span>${match.homeTeam.name}</span>
-          </div>
-
-          <div class="fixture-score ${live ? "live-score" : ""}">
-            ${finished || live
-              ? `${match.score.home ?? "-"} - ${match.score.away ?? "-"}`
-              : "VS"}
-          </div>
-
-          <div class="fixture-team">
-            <img src="${match.awayTeam.crest || ""}" alt="">
-            <span>${match.awayTeam.name}</span>
-          </div>
+        <div class="fixture-score ${live ? "live-score" : ""}">
+          ${finished || live
+            ? `${match.score.home ?? "-"} - ${match.score.away ?? "-"}`
+            : "VS"}
         </div>
 
-        <div class="fixture-status">
-          ${live ? "LIVE" : finished ? "FULL TIME" : "UPCOMING"}
+        <div class="fixture-team">
+          <img src="${match.awayTeam.crest || ""}" alt="">
+          <span>${match.awayTeam.name}</span>
         </div>
       </div>
-    `;
-  }).join("");
-}
+
+      <div class="fixture-status">
+        ${live ? "LIVE" : finished ? "FULL TIME" : "UPCOMING"}
+      </div>
+
+    </a>
+  `;
+}).join("");
 
 /* Filter buttons */
 document.addEventListener("DOMContentLoaded", () => {
