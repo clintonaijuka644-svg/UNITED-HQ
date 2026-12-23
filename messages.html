@@ -296,18 +296,19 @@ if(error){
 
   list.innerHTML=requests.map(r=>{
     const sender=senders.find(p=>p.id===r.sender_id);
-
-    return `
-      <div class="member">
-        <div class="avatar">
-          ${sender ? avatarHTML(sender) : ""}
-        </div>
-        <div class="member-info">
-          <strong>${escapeHTML(sender ? displayName(sender) : "Unknown member")}</strong>
-          <small>@${escapeHTML(sender?.username || "member")} · Incoming request</small>
-        </div>
-      </div>
-    `;
+return `
+  <div class="member">
+    <div class="avatar">
+      ${sender ? avatarHTML(sender) : ""}
+    </div>
+    <div class="member-info">
+      <strong>${escapeHTML(sender ? displayName(sender) : "Unknown member")}</strong>
+      <small>@${escapeHTML(sender?.username || "member")}</small>
+    </div>
+    <button onclick="respondToRequest('${r.id}','accepted')">Accept</button>
+    <button onclick="respondToRequest('${r.id}','declined')">Decline</button>
+  </div>
+`;
   }).join("");
   }
 
