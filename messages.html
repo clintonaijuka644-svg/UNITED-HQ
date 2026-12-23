@@ -460,12 +460,12 @@ async function openConversation(){
  `and(user_one_id.eq.${currentUser.id},user_two_id.eq.${selectedUser.id}),and(user_one_id.eq.${selectedUser.id},user_two_id.eq.${currentUser.id})`
 )
   .maybeSingle();
-
- if(error){
-  chatBody.innerHTML='<div class="empty">Unable to check conversation.</div>';
-  console.error(error);
+if(error){
+  chatBody.innerHTML='<div class="empty">Conversation error: '+
+    escapeHTML(error.message)+'</div>';
+  console.error("Conversation lookup error:",error);
   return;
- }
+}
 
  if(!conversation){
   activeConversation=null;
