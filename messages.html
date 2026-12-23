@@ -260,7 +260,56 @@ async function sendRequest(recipientId){
 
  alert("Message request sent successfully!");
 }
- 
+ async function loadIncomingRequests(){
+  list.innerHTML='<div class="empty">Loading requests...</div>';
+
+  const {data:requests,error}=await db
+    .from("uhq_message_requests")
+    .select("id,sender_id,created_at")
+    .eq("recipient_id",currentUser.id)
+    .eq("status","pending")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    list.innerHTML='<div class="empty">Could not load requests.</div>';
+    console.error(error);
+    return;
+  }
+
+  if(!requests || requests.length===0){
+    list.innerHTML='<div class="empty">No incoming requests yet.</div>';
+    return;
+  }
+
+  const senderIds=requests.map(r=>r.sender_id);
+
+  const {data:senders,error:profileError}=await db
+    .from("uhq_profiles")
+    .select("*")
+    .in("id",senderIds);
+
+  if(profileError){
+    list.innerHTML='<div class="empty">Could not load member details.</div>';
+    console.error(profileError);
+    return;
+  }
+
+  list.innerHTML=requests.map(r=>{
+    const sender=senders.find(p=>p.id===r.sender_id);
+
+    return `
+      <div class="member">
+        <div class="avatar">
+          ${sender ? avatarHTML(sender) : ""}
+        </div>
+        <div class="member-info">
+          <strong>${escapeHTML(sender ? displayName(sender) : "Unknown member")}</strong>
+          <small>@${escapeHTML(sender?.username || "member")} · Incoming request</small>
+        </div>
+      </div>
+    `;
+  }).join("");
+  }
 
 async function selectMember(id){
  const person=profiles.find(p=>p.id===id);
