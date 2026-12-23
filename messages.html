@@ -143,7 +143,17 @@ function displayName(p){
 }
 
 function initials(name){
- return name.trim().charAt(0).toUpperCase() || "U";
+ return (name || "U").trim().charAt(0).toUpperCase();
+}
+
+function avatarHTML(profile){
+ if(profile.avatar_url){
+  return `<img src="${escapeHTML(profile.avatar_url)}"
+   alt="Profile photo"
+   style="width:43px;height:43px;border-radius:50%;object-fit:cover;">`;
+ }
+
+ return escapeHTML(initials(displayName(profile)));
 }
 
 async function initialize(){
@@ -195,7 +205,7 @@ function renderList(){
 
  list.innerHTML=results.map(p=>`
  <div class="member ${selectedUser?.id===p.id?'selected':''}" data-id="${escapeHTML(p.id)}">
-  <div class="avatar">${escapeHTML(initials(displayName(p)))}</div>
+<div class="avatar">${avatarHTML(p)}</div>
   <div class="member-info">
    <strong>${escapeHTML(displayName(p))}</strong>
    <small>@${escapeHTML(p.username||"member")}</small>
