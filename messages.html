@@ -457,8 +457,8 @@ async function openConversation(){
   .from("uhq_conversations")
   .select("*")
   .or(
-   `and(user_one.eq.${currentUser.id},user_two.eq.${selectedUser.id}),and(user_one.eq.${selectedUser.id},user_two.eq.${currentUser.id})`
-  )
+ `and(user_one_id.eq.${currentUser.id},user_two_id.eq.${selectedUser.id}),and(user_one_id.eq.${selectedUser.id},user_two_id.eq.${currentUser.id})`
+)
   .maybeSingle();
 
  if(error){
@@ -503,7 +503,7 @@ async function loadMessages(){
 
  chatBody.innerHTML=data.map(m=>`
  <div class="bubble ${m.sender_id===currentUser.id?'mine':''}">
-  ${escapeHTML(m.content||"")}
+  ${escapeHTML(m.body||"")}
   <small>${new Date(m.created_at).toLocaleString()}</small>
  </div>`).join("");
 
@@ -524,7 +524,7 @@ document.getElementById("messageForm").addEventListener("submit",async e=>{
  const {error}=await db.from("uhq_messages").insert({
   conversation_id:activeConversation.id,
   sender_id:currentUser.id,
-  content:content
+  body:content
  });
 
  button.disabled=false;
