@@ -457,15 +457,16 @@ async function openConversation(){
   .from("uhq_conversations")
   .select("*")
   .or(
- `and(user_one_id.eq.${currentUser.id},user_two_id.eq.${selectedUser.id}),and(user_one_id.eq.${selectedUser.id},user_two_id.eq.${currentUser.id})`
-)
+   `and(user_one_id.eq.${currentUser.id},user_two_id.eq.${selectedUser.id}),and(user_one_id.eq.${selectedUser.id},user_two_id.eq.${currentUser.id})`
+  )
   .maybeSingle();
-if(error){
+
+ if(error){
   chatBody.innerHTML='<div class="empty">Conversation error: '+
-    escapeHTML(error.message)+'</div>';
+   escapeHTML(error.message)+'</div>';
   console.error("Conversation lookup error:",error);
   return;
-}
+ }
 
  if(!conversation){
   activeConversation=null;
@@ -476,14 +477,30 @@ if(error){
 
  activeConversation=conversation;
 
-await loadMessages();
+ await loadMessages();
 
-subscribeToMessages();
+ // Mark this conversation as read for the current user.
+ const {error:readError}=await db
+  .from("uhq_message_reads")
+  .upsert({
+   user_id:currentUser.id,
+   conversation_id:activeConversation.id,
+   last_read_at:new Date().toISOString()
+  },{
+   onConflict:"user_id,conversation_id"
+  });
+
+ if(readError){
+  console.error("Could not update message read status:",readError);
+ }
+
+ subscribeToMessages();
 
  document.getElementById("messageInput").disabled=false;
  document.getElementById("sendButton").disabled=false;
  document.getElementById("chatStatus").textContent="Private conversation";
 }
+
 
 async function loadMessages(){
  const {data,error}=await db
