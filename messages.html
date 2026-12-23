@@ -196,11 +196,10 @@ function renderList(){
  if(currentTab==="chats"){
   results=[];
  }
-
- if(currentTab==="requests"){
-  list.innerHTML='<div class="empty">Incoming requests will appear here.</div>';
+if(currentTab==="requests"){
+  loadIncomingRequests();
   return;
- }
+}
 
  if(!results.length){
   list.innerHTML='<div class="empty">No members found.</div>';
