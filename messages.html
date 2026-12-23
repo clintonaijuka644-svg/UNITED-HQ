@@ -363,6 +363,9 @@ return `
     `;
   }).join("");
          }
+ async function openChatFromList(memberId){
+  await selectMember(memberId);
+ }
 async function respondToRequest(requestId,status){
   const {data:request,error:requestError}=await db
     .from("uhq_message_requests")
