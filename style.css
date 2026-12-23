@@ -1518,3 +1518,102 @@ background-repeat: no-repeat;
 }
 
 
+/* =================================
+   UNITED HQ — NOTIFICATIONS
+================================= */
+
+.top-actions {
+  position: relative;
+}
+
+.notification-button {
+  position: relative;
+}
+
+.notification-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 20px;
+  background: #c8102e;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  border: 2px solid #101113;
+}
+
+.notification-count[hidden],
+.notification-panel[hidden] {
+  display: none !important;
+}
+
+.notification-panel {
+  position: absolute;
+  top: 55px;
+  right: 45px;
+  width: 330px;
+  max-width: calc(100vw - 30px);
+  max-height: 420px;
+  overflow-y: auto;
+  background: #191a1e;
+  border: 1px solid #34343a;
+  border-radius: 13px;
+  box-shadow: 0 15px 40px rgba(0,0,0,.45);
+  z-index: 1000;
+}
+
+.notification-panel-header {
+  padding: 17px;
+  border-bottom: 1px solid #303035;
+}
+
+.notification-panel-header strong {
+  display: block;
+  font-size: 15px;
+}
+
+.notification-panel-header span {
+  display: block;
+  color: #999;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.notification-item {
+  display: block;
+  padding: 14px 16px;
+  border-bottom: 1px solid #29292e;
+  color: #eee;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.notification-item:hover {
+  background: #29292e;
+}
+
+.notification-item small {
+  display: block;
+  color: #999;
+  margin-top: 6px;
+}
+
+.notification-empty {
+  padding: 20px;
+  text-align: center;
+  color: #999;
+  font-size: 13px;
+}
+
+@media(max-width:480px) {
+  .notification-panel {
+    right: 0;
+    width: 300px;
+  }
+}
+
