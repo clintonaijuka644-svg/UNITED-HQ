@@ -311,6 +311,58 @@ return `
 `;
   }).join("");
   }
+ async function loadChats(){
+  list.innerHTML='<div class="empty">Loading conversations...</div>';
+
+  const {data:conversations,error}=await db
+    .from("uhq_conversations")
+    .select("*")
+    .or(`user_one_id.eq.${currentUser.id},user_two_id.eq.${currentUser.id}`);
+
+  if(error){
+    list.innerHTML='<div class="empty">Chat error: '+escapeHTML(error.message)+'</div>';
+    return;
+  }
+
+  if(!conversations || conversations.length===0){
+    list.innerHTML='<div class="empty">No conversations yet.</div>';
+    return;
+  }
+
+  const otherIds=conversations.map(c=>
+    c.user_one_id===currentUser.id ? c.user_two_id : c.user_one_id
+  );
+
+  const {data:members,error:memberError}=await db
+    .from("uhq_profiles")
+    .select("*")
+    .in("id",otherIds);
+
+  if(memberError){
+    list.innerHTML='<div class="empty">Member error: '+escapeHTML(memberError.message)+'</div>';
+    return;
+  }
+
+  list.innerHTML=conversations.map(c=>{
+    const otherId=c.user_one_id===currentUser.id
+      ? c.user_two_id : c.user_one_id;
+
+    const person=members.find(m=>m.id===otherId);
+
+    if(!person)return "";
+
+    return `
+      <div class="member" data-chat="${c.id}">
+        <div class="avatar">${avatarHTML(person)}</div>
+        <div class="member-info">
+          <strong>${escapeHTML(displayName(person))}</strong>
+          <small>@${escapeHTML(person.username||"member")}</small>
+        </div>
+        <button onclick="openChatFromList('${person.id}')">Open</button>
+      </div>
+    `;
+  }).join("");
+         }
 async function respondToRequest(requestId,status){
   const {data:request,error:requestError}=await db
     .from("uhq_message_requests")
