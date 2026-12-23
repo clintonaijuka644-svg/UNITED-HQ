@@ -342,12 +342,31 @@ async function respondToRequest(requestId,status){
   if(status==="accepted"){
     const ids=[request.sender_id,request.recipient_id].sort();
 
-    const {error:conversationError}=await db
-      .from("uhq_conversations")
-      .insert({
-        user_one_id:ids[0],
-        user_two_id:ids[1]
-      });
+const {data:existingConversation,error:checkError}=await db
+  .from("uhq_conversations")
+  .select("id")
+  .eq("user_one_id",ids[0])
+  .eq("user_two_id",ids[1])
+  .maybeSingle();
+
+if(checkError){
+  alert("Could not check conversation: "+checkError.message);
+  return;
+}
+
+if(!existingConversation){
+  const {error:conversationError}=await db
+    .from("uhq_conversations")
+    .insert({
+      user_one_id:ids[0],
+      user_two_id:ids[1]
+    });
+
+  if(conversationError){
+    alert("Conversation creation failed: "+conversationError.message);
+    return;
+  }
+}
 
     if(conversationError){
       alert("Request accepted, but conversation creation failed: "+conversationError.message);
