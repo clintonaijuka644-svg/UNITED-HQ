@@ -185,8 +185,7 @@ async function loadProfiles(){
 
  profiles=data||[];
  renderList();
-}
-
+  }
 function renderList(){
  const search=document.getElementById("memberSearch").value.toLowerCase();
 
@@ -195,7 +194,12 @@ function renderList(){
  );
 
  if(currentTab==="chats"){
-  results=results.filter(p=>p.connected);
+  results=[];
+ }
+
+ if(currentTab==="requests"){
+  list.innerHTML='<div class="empty">Incoming requests will appear here.</div>';
+  return;
  }
 
  if(!results.length){
@@ -205,20 +209,59 @@ function renderList(){
 
  list.innerHTML=results.map(p=>`
  <div class="member ${selectedUser?.id===p.id?'selected':''}" data-id="${escapeHTML(p.id)}">
-<div class="avatar">${avatarHTML(p)}</div>
+  <div class="avatar">${avatarHTML(p)}</div>
   <div class="member-info">
    <strong>${escapeHTML(displayName(p))}</strong>
    <small>@${escapeHTML(p.username||"member")}</small>
   </div>
   <button class="member-action" data-id="${escapeHTML(p.id)}">
-   ${currentTab==="requests"?"Review":"Open"}
+   Send Request
   </button>
  </div>`).join("");
 
  list.querySelectorAll(".member-action").forEach(button=>{
-  button.addEventListener("click",()=>selectMember(button.dataset.id));
+  button.addEventListener("click",async()=>{
+   await sendRequest(button.dataset.id);
+  });
  });
 }
+
+async function sendRequest(recipientId){
+ const {data:existing,error:checkError}=await db
+  .from("uhq_message_requests")
+  .select("id,status")
+  .eq("sender_id",currentUser.id)
+  .eq("recipient_id",recipientId)
+  .eq("status","pending")
+  .maybeSingle();
+
+ if(checkError){
+  alert("Could not check request: "+checkError.message);
+  return;
+ }
+
+ if(existing){
+  alert("You have already sent a pending request.");
+  return;
+ }
+
+ const {error}=await db
+  .from("uhq_message_requests")
+  .insert({
+   sender_id:currentUser.id,
+   recipient_id:recipientId,
+   status:"pending"
+  });
+
+ if(error){
+  alert("Request failed: "+error.message);
+  console.error(error);
+  return;
+ }
+
+ alert("Message request sent successfully!");
+}
+ 
 
 async function selectMember(id){
  const person=profiles.find(p=>p.id===id);
