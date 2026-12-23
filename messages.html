@@ -311,7 +311,57 @@ return `
 `;
   }).join("");
   }
+async function respondToRequest(requestId,status){
+  const {data:request,error:requestError}=await db
+    .from("uhq_message_requests")
+    .select("id,sender_id,recipient_id")
+    .eq("id",requestId)
+    .eq("recipient_id",currentUser.id)
+    .eq("status","pending")
+    .maybeSingle();
 
+  if(requestError || !request){
+    alert("Could not find this pending request.");
+    return;
+  }
+
+  const {error:updateError}=await db
+    .from("uhq_message_requests")
+    .update({
+      status:status,
+      responded_at:new Date().toISOString()
+    })
+    .eq("id",requestId)
+    .eq("recipient_id",currentUser.id);
+
+  if(updateError){
+    alert("Could not respond: "+updateError.message);
+    return;
+  }
+
+  if(status==="accepted"){
+    const ids=[request.sender_id,request.recipient_id].sort();
+
+    const {error:conversationError}=await db
+      .from("uhq_conversations")
+      .insert({
+        user_one_id:ids[0],
+        user_two_id:ids[1]
+      });
+
+    if(conversationError){
+      alert("Request accepted, but conversation creation failed: "+conversationError.message);
+      await loadIncomingRequests();
+      return;
+    }
+
+    alert("Request accepted! Private conversation created.");
+  }else{
+    alert("Request declined.");
+  }
+
+  await loadIncomingRequests();
+}
 async function selectMember(id){
  const person=profiles.find(p=>p.id===id);
  if(!person)return;
