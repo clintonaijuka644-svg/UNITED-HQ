@@ -269,12 +269,12 @@ async function sendRequest(recipientId){
     .eq("recipient_id",currentUser.id)
     .eq("status","pending")
     .order("created_at",{ascending:false});
-
-  if(error){
-    list.innerHTML='<div class="empty">Could not load requests.</div>';
-    console.error(error);
+if(error){
+    list.innerHTML='<div class="empty">Request error: '+
+      escapeHTML(error.message)+'</div>';
+    console.error("Incoming request error:",error);
     return;
-  }
+}
 
   if(!requests || requests.length===0){
     list.innerHTML='<div class="empty">No incoming requests yet.</div>';
