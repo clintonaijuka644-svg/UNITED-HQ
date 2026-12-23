@@ -227,4 +227,10 @@ document.addEventListener("click", event => {
 });
 
 loadNotifications();
-setInterval(loadNotifications, 30000);
+setInterval(loadNotifications, 5000);
+
+window.addEventListener("focus", loadNotifications);
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) loadNotifications();
+});
