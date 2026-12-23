@@ -192,10 +192,10 @@ function renderList(){
  let results=profiles.filter(p=>
   (displayName(p)+" "+(p.username||"")).toLowerCase().includes(search)
  );
-
- if(currentTab==="chats"){
-  results=[];
- }
+if(currentTab==="chats"){
+  loadChats();
+  return;
+}
 if(currentTab==="requests"){
   loadIncomingRequests();
   return;
