@@ -537,7 +537,59 @@ document.getElementById("messageForm").addEventListener("submit",async e=>{
  input.value="";
  await loadMessages();
 });
+let messageSubscription = null;
 
+function subscribeToMessages(){
+  if(!activeConversation) return;
+
+  // Remove the previous subscription
+  if(messageSubscription){
+    db.removeChannel(messageSubscription);
+    messageSubscription = null;
+  }
+
+  messageSubscription = db
+    .channel("uhq-chat-" + activeConversation.id)
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "uhq_messages",
+        filter: "conversation_id=eq." + activeConversation.id
+      },
+      async (payload)=>{
+        const newMessage = payload.new;
+
+        // Avoid adding duplicates
+        const existing = chatBody.querySelector(
+          '[data-message-id="' + newMessage.id + '"]'
+        );
+
+        if(existing) return;
+
+        const bubble = document.createElement("div");
+
+        bubble.className =
+          "bubble " +
+          (newMessage.sender_id === currentUser.id ? "mine" : "");
+
+        bubble.dataset.messageId = newMessage.id;
+
+        bubble.innerHTML =
+          escapeHTML(newMessage.body || "") +
+          "<small>" +
+          new Date(newMessage.created_at).toLocaleString() +
+          "</small>";
+
+        chatBody.appendChild(bubble);
+        chatBody.scrollTop = chatBody.scrollHeight;
+      }
+    )
+    .subscribe((status)=>{
+      console.log("Realtime status:", status);
+    });
+}
 document.getElementById("memberSearch").addEventListener("input",renderList);
 
 document.querySelectorAll(".tab").forEach(button=>{
