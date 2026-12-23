@@ -476,7 +476,9 @@ if(error){
 
  activeConversation=conversation;
 
- await loadMessages();
+await loadMessages();
+
+subscribeToMessages();
 
  document.getElementById("messageInput").disabled=false;
  document.getElementById("sendButton").disabled=false;
