@@ -56,6 +56,47 @@ body{margin:0;background:#101113;color:#f4f4f5;font-family:Arial,sans-serif}
 .chat-body{min-height:300px}
 .messages-header h1{font-size:22px}
 }
+ 
+/* UNITED HQ navigation on messages page */
+.messages-page .navigation {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 100%;
+  padding: 14px;
+  margin: 0 0 22px;
+  background: #191a1e;
+  border: 1px solid #303035;
+  border-radius: 12px;
+  overflow: visible;
+}
+
+.messages-page .navigation a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 13px;
+  color: #ddd;
+  text-decoration: none;
+  font-size: 13px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.messages-page .navigation a:hover {
+  background: #c8102e;
+  color: #fff;
+}
+
+@media(max-width:600px) {
+  .messages-page .navigation {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+}
+ 
 </style>
 </head>
 
