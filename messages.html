@@ -1,0 +1,329 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101113">
+<title>Messages | UNITED HQ</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101113;color:#f4f4f5;font-family:Arial,sans-serif}
+.messages-page{max-width:1250px;margin:auto;padding:24px}
+.messages-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.messages-header h1{font-size:27px;margin:0}
+.messages-header p{color:#999;margin:7px 0}
+.back-link{color:#fff;text-decoration:none;background:#28282b;padding:11px 16px;border-radius:9px}
+.messages-layout{display:grid;grid-template-columns:350px 1fr;gap:18px;min-height:650px}
+.panel{background:#191a1e;border:1px solid #303035;border-radius:14px;overflow:hidden}
+.panel-title{padding:19px;border-bottom:1px solid #303035}
+.panel-title h2{font-size:17px;margin:0}
+.tabs{display:flex;gap:7px;padding:12px;flex-wrap:wrap}
+.tab{background:#28282d;border:0;color:#aaa;padding:9px 11px;border-radius:7px;cursor:pointer}
+.tab.active{background:#c8102e;color:white}
+.search{width:calc(100% - 24px);margin:0 12px 12px;padding:12px;background:#101113;border:1px solid #36363c;border-radius:8px;color:white}
+.member-list{max-height:490px;overflow-y:auto}
+.member{display:flex;align-items:center;gap:12px;padding:14px;border-top:1px solid #29292e;cursor:pointer}
+.member:hover,.member.selected{background:#29292e}
+.avatar{width:43px;height:43px;border-radius:50%;background:#c8102e;display:grid;place-items:center;font-weight:bold;flex-shrink:0}
+.member-info{min-width:0;flex:1}
+.member-info strong{display:block;font-size:14px}
+.member-info small{color:#999}
+.member button,.action{background:#c8102e;color:white;border:0;border-radius:7px;padding:9px 11px;cursor:pointer}
+.member button:disabled{opacity:.5}
+.chat{display:flex;flex-direction:column;min-height:650px}
+.chat-heading{padding:17px;border-bottom:1px solid #303035;display:flex;align-items:center;gap:12px}
+.chat-heading h3{margin:0;font-size:16px}
+.chat-heading small{color:#999}
+.chat-body{flex:1;padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;min-height:350px}
+.empty{text-align:center;color:#999;margin:auto;padding:25px}
+.bubble{max-width:75%;padding:12px 15px;border-radius:13px;background:#303037;align-self:flex-start;overflow-wrap:anywhere}
+.bubble.mine{background:#a90e29;align-self:flex-end}
+.bubble small{display:block;color:#ddd;font-size:10px;margin-top:7px}
+.chat-form{display:flex;gap:9px;padding:15px;border-top:1px solid #303035}
+.chat-form input{flex:1;min-width:0;background:#101113;color:white;border:1px solid #38383d;border-radius:9px;padding:13px}
+.chat-form button{background:#c8102e;color:white;border:0;border-radius:9px;padding:0 19px}
+.status{color:#aaa;font-size:12px;padding:0 15px 12px}
+.notice{padding:12px;margin:12px;background:#29292e;border-radius:8px;color:#ddd;font-size:13px}
+@media(max-width:750px){
+.messages-page{padding:13px}
+.messages-layout{grid-template-columns:1fr}
+.member-list{max-height:320px}
+.chat{min-height:500px}
+.chat-body{min-height:300px}
+.messages-header h1{font-size:22px}
+}
+</style>
+</head>
+
+<body>
+<main class="messages-page">
+
+<header class="messages-header">
+<div>
+<h1>Messages</h1>
+<p>Connect with the UNITED HQ community.</p>
+</div>
+<a class="back-link" href="index.html">← Dashboard</a>
+</header>
+
+<div class="messages-layout">
+
+<section class="panel">
+<div class="panel-title"><h2>Your connections</h2></div>
+
+<div class="tabs">
+<button class="tab active" data-tab="members">Members</button>
+<button class="tab" data-tab="requests">Requests</button>
+<button class="tab" data-tab="chats">Chats</button>
+</div>
+
+<input class="search" id="memberSearch" placeholder="Search members...">
+
+<div id="memberList" class="member-list">
+<div class="empty">Loading members...</div>
+</div>
+</section>
+
+<section class="panel chat">
+<div class="chat-heading">
+<div class="avatar" id="chatAvatar">U</div>
+<div>
+<h3 id="chatName">Your inbox</h3>
+<small id="chatUsername">Select a member to begin</small>
+</div>
+</div>
+
+<div id="chatBody" class="chat-body">
+<div class="empty">
+<h3>Welcome to UNITED HQ</h3>
+<p>Select a member and start connecting.</p>
+</div>
+</div>
+
+<div class="status" id="chatStatus">Your private conversations appear here.</div>
+
+<form class="chat-form" id="messageForm">
+<input id="messageInput" placeholder="Write a message..." autocomplete="off" disabled>
+<button id="sendButton" disabled>Send</button>
+</form>
+</section>
+
+</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://qmhhiggazbfekxspcogt.supabase.co";
+const SUPABASE_KEY = "sb_publishable_1fyQLrapatb2aoIUAbgNyw_SdNr3Bl2";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUser = null;
+let profiles = [];
+let selectedUser = null;
+let activeConversation = null;
+let currentTab = "members";
+
+const list = document.getElementById("memberList");
+const chatBody = document.getElementById("chatBody");
+
+function escapeHTML(value=""){
+ return String(value).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function displayName(p){
+ return p.full_name || p.username || "UNITED HQ Member";
+}
+
+function initials(name){
+ return name.trim().charAt(0).toUpperCase() || "U";
+}
+
+async function initialize(){
+ try{
+  const {data:{user},error} = await db.auth.getUser();
+  if(error) throw error;
+  if(!user){
+   location.href="account.html";
+   return;
+  }
+  currentUser=user;
+  await loadProfiles();
+ }catch(e){
+  list.innerHTML='<div class="empty">Unable to load account. Please log in again.</div>';
+  console.error(e);
+ }
+}
+
+async function loadProfiles(){
+ const {data,error}=await db
+  .from("uhq_profiles")
+  .select("*")
+  .neq("id",currentUser.id);
+
+ if(error){
+  list.innerHTML='<div class="empty">Could not load members: '+escapeHTML(error.message)+'</div>';
+  return;
+ }
+
+ profiles=data||[];
+ renderList();
+}
+
+function renderList(){
+ const search=document.getElementById("memberSearch").value.toLowerCase();
+
+ let results=profiles.filter(p=>
+  (displayName(p)+" "+(p.username||"")).toLowerCase().includes(search)
+ );
+
+ if(currentTab==="chats"){
+  results=results.filter(p=>p.connected);
+ }
+
+ if(!results.length){
+  list.innerHTML='<div class="empty">No members found.</div>';
+  return;
+ }
+
+ list.innerHTML=results.map(p=>`
+ <div class="member ${selectedUser?.id===p.id?'selected':''}" data-id="${escapeHTML(p.id)}">
+  <div class="avatar">${escapeHTML(initials(displayName(p)))}</div>
+  <div class="member-info">
+   <strong>${escapeHTML(displayName(p))}</strong>
+   <small>@${escapeHTML(p.username||"member")}</small>
+  </div>
+  <button class="member-action" data-id="${escapeHTML(p.id)}">
+   ${currentTab==="requests"?"Review":"Open"}
+  </button>
+ </div>`).join("");
+
+ list.querySelectorAll(".member-action").forEach(button=>{
+  button.addEventListener("click",()=>selectMember(button.dataset.id));
+ });
+}
+
+async function selectMember(id){
+ const person=profiles.find(p=>p.id===id);
+ if(!person)return;
+
+ selectedUser=person;
+ document.getElementById("chatName").textContent=displayName(person);
+ document.getElementById("chatUsername").textContent="@"+(person.username||"member");
+ document.getElementById("chatAvatar").textContent=initials(displayName(person));
+
+ await openConversation();
+}
+
+async function openConversation(){
+ chatBody.innerHTML='<div class="empty">Checking conversation...</div>';
+ document.getElementById("messageInput").disabled=true;
+ document.getElementById("sendButton").disabled=true;
+
+ const {data:conversation,error}=await db
+  .from("uhq_conversations")
+  .select("*")
+  .or(
+   `and(user_one.eq.${currentUser.id},user_two.eq.${selectedUser.id}),and(user_one.eq.${selectedUser.id},user_two.eq.${currentUser.id})`
+  )
+  .maybeSingle();
+
+ if(error){
+  chatBody.innerHTML='<div class="empty">Unable to check conversation.</div>';
+  console.error(error);
+  return;
+ }
+
+ if(!conversation){
+  activeConversation=null;
+  chatBody.innerHTML='<div class="empty">No conversation yet. Send a message request to connect.</div>';
+  document.getElementById("chatStatus").textContent="Connection required before messaging.";
+  return;
+ }
+
+ activeConversation=conversation;
+
+ await loadMessages();
+
+ document.getElementById("messageInput").disabled=false;
+ document.getElementById("sendButton").disabled=false;
+ document.getElementById("chatStatus").textContent="Private conversation";
+}
+
+async function loadMessages(){
+ const {data,error}=await db
+  .from("uhq_messages")
+  .select("*")
+  .eq("conversation_id",activeConversation.id)
+  .order("created_at",{ascending:true});
+
+ if(error){
+  chatBody.innerHTML='<div class="empty">Could not load messages.</div>';
+  console.error(error);
+  return;
+ }
+
+ if(!data?.length){
+  chatBody.innerHTML='<div class="empty">No messages yet. Say hello!</div>';
+  return;
+ }
+
+ chatBody.innerHTML=data.map(m=>`
+ <div class="bubble ${m.sender_id===currentUser.id?'mine':''}">
+  ${escapeHTML(m.content||"")}
+  <small>${new Date(m.created_at).toLocaleString()}</small>
+ </div>`).join("");
+
+ chatBody.scrollTop=chatBody.scrollHeight;
+}
+
+document.getElementById("messageForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ const input=document.getElementById("messageInput");
+ const content=input.value.trim();
+
+ if(!content||!activeConversation)return;
+
+ const button=document.getElementById("sendButton");
+ button.disabled=true;
+
+ const {error}=await db.from("uhq_messages").insert({
+  conversation_id:activeConversation.id,
+  sender_id:currentUser.id,
+  content:content
+ });
+
+ button.disabled=false;
+
+ if(error){
+  alert("Message failed: "+error.message);
+  return;
+ }
+
+ input.value="";
+ await loadMessages();
+});
+
+document.getElementById("memberSearch").addEventListener("input",renderList);
+
+document.querySelectorAll(".tab").forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  button.classList.add("active");
+  currentTab=button.dataset.tab;
+  renderList();
+ });
+});
+
+initialize();
+</script>
+</body>
+</html>
