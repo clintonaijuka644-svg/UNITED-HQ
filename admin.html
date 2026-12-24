@@ -49,11 +49,9 @@ td{color:#eee}
 .member{display:flex;align-items:center;gap:10px}
 .avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#333;display:grid;place-items:center;color:white;font-weight:bold;flex-shrink:0}
 .notice{background:#202126;border:1px solid #35363c;padding:15px;border-radius:10px;color:#bbb;font-size:13px;line-height:1.6;margin-top:20px}
-.error{color:#ff8585;padding:15px;background:#321b1e;border-radius:9px;margin-top:15px}
+.error{color:#ff8585;padding:15px;background:#321b1e;border-radius:9px;margin-top:15px;line-height:1.6}
 .hidden{display:none!important}
 .loading{text-align:center;color:#aaa;padding:35px}
-
-/* LIVE ACTIVITY */
 .live-status{display:flex;align-items:center;gap:7px;color:#aaa;font-size:12px}
 .live-dot{width:9px;height:9px;border-radius:50%;background:#36c979;box-shadow:0 0 10px #36c979}
 .activity-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:15px}
@@ -103,61 +101,50 @@ td{color:#eee}
 <div id="loading" class="loading">
 <i class="fa-solid fa-spinner fa-spin"></i> Checking administrator access...
 </div>
+
 <div id="accessError" class="error hidden"></div>
 
 <main id="dashboard" class="hidden">
 
-<!-- GROWTH OVERVIEW -->
 <h2 class="section-title">Growth overview</h2>
 <div class="stats">
-
 <div class="stat-card">
 <div class="stat-icon"><i class="fa-solid fa-eye"></i></div>
 <div class="stat-value" id="pageViews">0</div>
 <div class="stat-label">Page views — last 30 days</div>
 </div>
-
 <div class="stat-card">
 <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
 <div class="stat-value" id="uniqueVisitors">0</div>
 <div class="stat-label">Unique visitors — last 30 days</div>
 </div>
-
 <div class="stat-card">
 <div class="stat-icon"><i class="fa-solid fa-user-plus"></i></div>
 <div class="stat-value" id="totalMembers">0</div>
 <div class="stat-label">Registered profiles</div>
 </div>
-
 <div class="stat-card">
 <div class="stat-icon"><i class="fa-solid fa-user-check"></i></div>
 <div class="stat-value" id="activeMembers">0</div>
 <div class="stat-label">Members active — last 30 days</div>
 </div>
-
 </div>
 
-<!-- LIVE ACTIVITY MONITOR -->
 <h2 class="section-title">Live activity monitor</h2>
-
 <div class="stats">
-
 <div class="stat-card">
 <div class="stat-icon"><i class="fa-solid fa-circle-dot"></i></div>
 <div class="stat-value" id="liveVisitors">0</div>
 <div class="stat-label">Recently active visitors — last 5 minutes</div>
 </div>
-
 <div class="stat-card">
 <div class="stat-icon"><i class="fa-solid fa-file-lines"></i></div>
 <div class="stat-value" id="livePageViews">0</div>
 <div class="stat-label">Page visits — last 5 minutes</div>
 </div>
-
 </div>
 
 <div class="activity-grid">
-
 <div class="activity-card">
 <div class="panel-heading">
 <h3><i class="fa-solid fa-chart-simple"></i> Recently visited pages</h3>
@@ -177,7 +164,6 @@ td{color:#eee}
 <div class="empty-state">Loading activity...</div>
 </div>
 </div>
-
 </div>
 
 <div class="panel">
@@ -185,13 +171,9 @@ td{color:#eee}
 <span class="live-status"><span class="live-dot"></span> Monitoring enabled</span>
 <span class="last-updated" id="lastUpdated">Waiting for first update...</span>
 </div>
-<div class="muted">
-Activity is based on recorded page visits within the last five minutes.
-It does not guarantee that a visitor is still viewing the page.
-</div>
+<div class="muted">Activity is based on recorded page visits within the last five minutes. It does not guarantee that a visitor is still viewing the page.</div>
 </div>
 
-<!-- VISITOR ACTIVITY -->
 <h2 class="section-title">Visitor activity</h2>
 <div class="panel">
 <div class="panel-heading">
@@ -207,7 +189,6 @@ It does not guarantee that a visitor is still viewing the page.
 <div class="stat-value" id="todayVisitors">0</div>
 <div class="stat-label">Unique visitors today</div>
 </div>
-
 <div class="stat-card">
 <div class="stat-icon"><i class="fa-solid fa-user-plus"></i></div>
 <div class="stat-value" id="newMembers">0</div>
@@ -215,16 +196,13 @@ It does not guarantee that a visitor is still viewing the page.
 </div>
 </div>
 
-<!-- REGISTRATION GROWTH -->
 <h2 class="section-title">Registration growth</h2>
-
 <div class="stats">
 <div class="stat-card">
 <div class="stat-icon"><i class="fa-solid fa-user-plus"></i></div>
 <div class="stat-value" id="todayRegistrations">0</div>
 <div class="stat-label">Registered today</div>
 </div>
-
 <div class="stat-card">
 <div class="stat-icon"><i class="fa-solid fa-calendar-week"></i></div>
 <div class="stat-value" id="weeklyRegistrations">0</div>
@@ -240,7 +218,6 @@ It does not guarantee that a visitor is still viewing the page.
 <div class="chart" id="registrationChart"></div>
 </div>
 
-<!-- MEMBERS -->
 <h2 class="section-title">Recently registered members</h2>
 <div class="panel">
 <div class="panel-heading">
@@ -249,9 +226,7 @@ It does not guarantee that a visitor is still viewing the page.
 </div>
 <div class="table-wrap">
 <table>
-<thead>
-<tr><th>Member</th><th>Username</th><th>Joined</th></tr>
-</thead>
+<thead><tr><th>Member</th><th>Username</th><th>Joined</th></tr></thead>
 <tbody id="membersTable">
 <tr><td colspan="3">Loading members...</td></tr>
 </tbody>
@@ -259,7 +234,6 @@ It does not guarantee that a visitor is still viewing the page.
 </div>
 </div>
 
-<!-- POPULAR PAGES -->
 <h2 class="section-title">Most visited pages</h2>
 <div class="panel">
 <div class="table-wrap">
@@ -272,21 +246,18 @@ It does not guarantee that a visitor is still viewing the page.
 
 <div class="notice">
 <strong>Privacy and data note</strong><br>
-Visitor statistics use randomly generated browser identifiers.
-Anonymous visitors are not identified by name or precise location.
-Registered member information is available only to authorised administrators.
+Visitor statistics use randomly generated browser identifiers. Anonymous visitors are not identified by name or precise location. Registered member information is available only to authorised administrators.
 <br><br>
-Visitor statistics start accumulating after the tracking script is installed.
-Registration history is based on profile creation dates.
+Visitor statistics start accumulating after the tracking script is installed. Registration history is based on profile creation dates.
 <br><br>
-The Live Activity Monitor shows recent recorded page visits. It does not track
-a visitor's exact location or prove that a visitor remains on a page.
+The Live Activity Monitor shows recent recorded page visits. It does not track a visitor's exact location or prove that a visitor remains on a page.
 </div>
-
 </main>
 </div>
 
 <script>
+"use strict";
+
 const SUPABASE_URL="https://qmhhiggazbfekxspcogt.supabase.co";
 const SUPABASE_KEY="sb_publishable_1fyQLrapatb2aoIUAbgNyw_SdNr3Bl2";
 
@@ -295,9 +266,9 @@ const ADMIN_EMAILS=[
 "clintsajuks@gmail.com"
 ];
 
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 
+let db=null;
 let refreshTimer=null;
 let dashboardLoading=false;
 
@@ -318,15 +289,27 @@ return new Date(value).toLocaleDateString();
 
 function timeText(value){
 if(!value)return "Unknown time";
-
 const date=new Date(value);
 const seconds=Math.max(0,Math.floor((Date.now()-date.getTime())/1000));
 
 if(seconds<60)return "Just now";
 if(seconds<3600)return Math.floor(seconds/60)+" min ago";
 if(seconds<86400)return Math.floor(seconds/3600)+" hr ago";
-
 return date.toLocaleString();
+}
+
+/* Prevent a slow request from leaving the page spinning forever. */
+function withTimeout(promise,label,ms=12000){
+let timer;
+
+const timeout=new Promise((_,reject)=>{
+timer=setTimeout(()=>{
+reject(new Error(label+" timed out. Please check your connection and try again."));
+},ms);
+});
+
+return Promise.race([Promise.resolve(promise),timeout])
+.finally(()=>clearTimeout(timer));
 }
 
 function showError(message){
@@ -375,29 +358,27 @@ $(containerId).innerHTML=daily.map(d=>`
 <div class="chart-day">
 <div class="chart-number">${number(d.count)}</div>
 <div class="bar-area">
-<div class="bar ${colorClass}"
-style="height:${Math.max(3,d.count/maximum*100)}%"></div>
+<div class="bar ${colorClass}" style="height:${Math.max(3,d.count/maximum*100)}%"></div>
 </div>
 <div class="chart-label">${escapeHTML(d.label)}</div>
 </div>
 `).join("");
 }
 
-/* LIVE ACTIVITY RENDERING */
 function renderLiveActivity(events){
-
 const fiveMinutesAgo=Date.now()-(5*60*1000);
 
-const recentEvents=events.filter(event=>{
-return new Date(event.visited_at).getTime()>=fiveMinutesAgo;
-});
+const recentEvents=events.filter(event=>
+new Date(event.visited_at).getTime()>=fiveMinutesAgo
+);
 
-const visitors=new Set(recentEvents.map(event=>event.visitor_id));
+const visitors=new Set(
+recentEvents.filter(e=>e.visitor_id).map(e=>e.visitor_id)
+);
 
 $("liveVisitors").textContent=number(visitors.size);
 $("livePageViews").textContent=number(recentEvents.length);
 
-/* Recently visited pages */
 const pageCounts={};
 
 recentEvents.forEach(event=>{
@@ -413,9 +394,7 @@ $("livePages").innerHTML=popularRecentPages.length
 ?popularRecentPages.map(([path,count])=>`
 <div class="activity-item">
 <div class="activity-main">
-<div class="activity-icon">
-<i class="fa-solid fa-file-lines"></i>
-</div>
+<div class="activity-icon"><i class="fa-solid fa-file-lines"></i></div>
 <div>
 <div class="activity-name">${escapeHTML(path)}</div>
 <div class="activity-sub">Recent page activity</div>
@@ -426,16 +405,13 @@ $("livePages").innerHTML=popularRecentPages.length
 `).join("")
 :`<div class="empty-state">No page visits recorded in the last five minutes.</div>`;
 
-/* Latest recorded visits */
 const latest=events.slice(0,15);
 
 $("recentActivity").innerHTML=latest.length
 ?latest.map(event=>`
 <div class="activity-item">
 <div class="activity-main">
-<div class="activity-icon">
-<i class="fa-solid fa-user"></i>
-</div>
+<div class="activity-icon"><i class="fa-solid fa-user"></i></div>
 <div>
 <div class="activity-name">${escapeHTML(event.page_path||"/")}</div>
 <div class="activity-sub">${event.user_id?"Registered visitor":"Anonymous visitor"}</div>
@@ -449,19 +425,68 @@ $("recentActivity").innerHTML=latest.length
 $("lastUpdated").textContent="Last updated: "+new Date().toLocaleTimeString();
 }
 
+function renderVisitorChart(events,now){
+const daily=[];
+
+for(let i=6;i>=0;i--){
+const day=localDayStart(now);
+day.setDate(day.getDate()-i);
+
+const next=new Date(day);
+next.setDate(next.getDate()+1);
+
+const visitors=new Set(
+events.filter(e=>{
+const t=new Date(e.visited_at);
+return t>=day&&t<next&&e.visitor_id;
+}).map(e=>e.visitor_id)
+);
+
+daily.push({
+label:day.toLocaleDateString(undefined,{weekday:"short"}),
+count:visitors.size
+});
+}
+
+const maximum=Math.max(1,...daily.map(d=>d.count));
+
+$("visitorChart").innerHTML=daily.map(d=>`
+<div class="chart-day">
+<div class="chart-number">${number(d.count)}</div>
+<div class="bar-area">
+<div class="bar" style="height:${Math.max(3,d.count/maximum*100)}%"></div>
+</div>
+<div class="chart-label">${escapeHTML(d.label)}</div>
+</div>
+`).join("");
+}
+
 async function loadDashboard(){
 
 if(dashboardLoading)return;
+
 dashboardLoading=true;
 $("refreshButton").disabled=true;
 
 try{
 
-const {data:{user},error:userError}=await db.auth.getUser();
-if(userError)throw userError;
+if(!db){
+throw new Error("Supabase did not initialise. Check your internet connection and reload the page.");
+}
+
+/* Check administrator session */
+const authResult=await withTimeout(
+db.auth.getUser(),
+"Administrator sign-in check",
+12000
+);
+
+if(authResult.error)throw authResult.error;
+
+const user=authResult.data?.user;
 
 if(!user){
-showError("Please sign in first. Open your account page to sign in.");
+showError("You are not signed in. Please sign in using your authorised administrator account.");
 return;
 }
 
@@ -479,14 +504,7 @@ const sevenDaysAgo=new Date(now);
 sevenDaysAgo.setHours(0,0,0,0);
 sevenDaysAgo.setDate(sevenDaysAgo.getDate()-6);
 
-const [
-eventsResult,
-membersResult,
-memberCountResult,
-newMembersResult,
-recentRegistrationsResult,
-todayRegistrationsResult
-]=await Promise.all([
+const queryPromises=[
 
 db.from("uhq_visitor_events")
 .select("visitor_id,user_id,page_path,visited_at")
@@ -516,26 +534,42 @@ db.from("uhq_profiles")
 .select("id",{count:"exact",head:true})
 .gte("created_at",localDayStart(now).toISOString())
 
-]);
+];
 
-if(eventsResult.error)throw eventsResult.error;
-if(membersResult.error)throw membersResult.error;
-if(memberCountResult.error)throw memberCountResult.error;
-if(newMembersResult.error)throw newMembersResult.error;
-if(recentRegistrationsResult.error)throw recentRegistrationsResult.error;
-if(todayRegistrationsResult.error)throw todayRegistrationsResult.error;
+const results=await withTimeout(
+Promise.all(queryPromises),
+"Dashboard database requests",
+15000
+);
+
+const [
+eventsResult,
+membersResult,
+memberCountResult,
+newMembersResult,
+recentRegistrationsResult,
+todayRegistrationsResult
+]=results;
+
+for(const result of results){
+if(result.error)throw result.error;
+}
 
 const events=eventsResult.data||[];
 const members=membersResult.data||[];
 const registrations=recentRegistrationsResult.data||[];
 
-/* Growth statistics */
-const unique=new Set(events.map(e=>e.visitor_id));
+/* Growth overview */
+const unique=new Set(
+events.filter(e=>e.visitor_id).map(e=>e.visitor_id)
+);
+
 const todayKey=now.toLocaleDateString();
 
 const todayUnique=new Set(
-events.filter(e=>new Date(e.visited_at).toLocaleDateString()===todayKey)
-.map(e=>e.visitor_id)
+events.filter(e=>
+new Date(e.visited_at).toLocaleDateString()===todayKey&&e.visitor_id
+).map(e=>e.visitor_id)
 );
 
 const activeUsers=new Set(
@@ -548,7 +582,6 @@ $("totalMembers").textContent=number(memberCountResult.count);
 $("activeMembers").textContent=number(activeUsers.size);
 $("todayVisitors").textContent=number(todayUnique.size);
 $("newMembers").textContent=number(newMembersResult.count);
-
 $("todayRegistrations").textContent=number(todayRegistrationsResult.count);
 $("weeklyRegistrations").textContent=number(registrations.length);
 
@@ -556,44 +589,12 @@ $("weeklyRegistrations").textContent=number(registrations.length);
 renderLiveActivity(events);
 
 /* Visitor chart */
-const visitorDaily=[];
-
-for(let i=6;i>=0;i--){
-const day=localDayStart(now);
-day.setDate(day.getDate()-i);
-
-const next=new Date(day);
-next.setDate(next.getDate()+1);
-
-const visitors=new Set(
-events.filter(e=>{
-const t=new Date(e.visited_at);
-return t>=day&&t<next;
-}).map(e=>e.visitor_id)
-);
-
-visitorDaily.push({
-label:day.toLocaleDateString(undefined,{weekday:"short"}),
-count:visitors.size
-});
-}
-
-const maxVisitors=Math.max(1,...visitorDaily.map(d=>d.count));
-
-$("visitorChart").innerHTML=visitorDaily.map(d=>`
-<div class="chart-day">
-<div class="chart-number">${number(d.count)}</div>
-<div class="bar-area">
-<div class="bar" style="height:${Math.max(3,d.count/maxVisitors*100)}%"></div>
-</div>
-<div class="chart-label">${escapeHTML(d.label)}</div>
-</div>
-`).join("");
+renderVisitorChart(events,now);
 
 /* Registration chart */
 makeDailyChart(registrations,"registrationChart","registration");
 
-/* Members table */
+/* Latest members */
 $("membersTable").innerHTML=members.length
 ?members.map(member=>{
 
@@ -614,7 +615,7 @@ return `
 }).join("")
 :`<tr><td colspan="3">No registered profiles found.</td></tr>`;
 
-/* Popular pages */
+/* Most visited pages */
 const pageCounts={};
 
 events.forEach(event=>{
@@ -634,15 +635,28 @@ $("pagesTable").innerHTML=popularPages.length
 </tr>
 `).join("")
 :`<tr><td colspan="2">No visits recorded yet.</td></tr>`;
-
+/* Show completed dashboard */
 $("loading").classList.add("hidden");
 $("accessError").classList.add("hidden");
 $("dashboard").classList.remove("hidden");
 
+/* Start automatic refresh only once */
+if(!refreshTimer){
+refreshTimer=setInterval(()=>{
+if(!document.hidden){
+loadDashboard();
+}
+},30000);
+}
+
 }catch(error){
 
-console.error(error);
-showError("Could not load dashboard data: "+(error.message||"Unknown error"));
+console.error("UNITED HQ admin dashboard:",error);
+
+showError(
+"Could not load dashboard data: "+
+(error.message||"Unknown error")
+);
 
 }finally{
 
@@ -653,7 +667,52 @@ $("refreshButton").disabled=false;
 }
 
 /* Manual refresh */
-$("refreshButton").addEventListener("click",loadDashboard);
+$("refreshButton").addEventListener("click",()=>{
+$("accessError").classList.add("hidden");
+loadDashboard();
+});
 
 /* Sign out */
-$("logo
+$("logoutButton").addEventListener("click",async()=>{
+$("logoutButton").disabled=true;
+
+try{
+if(db){
+await withTimeout(db.auth.signOut(),"Sign-out request",10000);
+}
+window.location.href="account.html";
+}catch(error){
+console.error(error);
+$("logoutButton").disabled=false;
+showError("Sign-out failed: "+(error.message||"Please try again."));
+}
+});
+
+/* Initialise dashboard */
+async function startDashboard(){
+
+try{
+
+if(!window.supabase){
+throw new Error("The Supabase library did not load. Check your internet connection and reload.");
+}
+
+db=window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+await loadDashboard();
+
+}catch(error){
+console.error(error);
+showError(error.message||"Could not start the admin dashboard.");
+}
+
+}
+
+startDashboard();
+
+</script>
+</body>
+</html>
