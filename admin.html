@@ -8,651 +8,465 @@
 <title>Admin Dashboard | UNITED HQ</title>
 
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet"
- href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
-
-body{
- margin:0;
- background:#101113;
- color:#f5f5f5;
- font-family:Arial,sans-serif;
-}
-
-.admin-wrap{
- width:min(1200px,94%);
- margin:35px auto;
-}
-
-.topbar{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:15px;
- flex-wrap:wrap;
- margin-bottom:28px;
-}
-
-.brand{
- font-size:22px;
- font-weight:800;
-}
-
+body{margin:0;background:#101113;color:#f5f5f5;font-family:Arial,sans-serif}
+.admin-wrap{width:min(1200px,94%);margin:35px auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:28px}
+.brand{font-size:22px;font-weight:800}
 .brand span{color:#c8102e}
-
-.subtitle{
- color:#999;
- font-size:13px;
- margin-top:6px;
-}
-
-.top-actions{
- display:flex;
- gap:10px;
- flex-wrap:wrap;
-}
-
-button,.action-link{
- border:0;
- padding:11px 15px;
- border-radius:8px;
- background:#252629;
- color:white;
- cursor:pointer;
- text-decoration:none;
- font-weight:600;
-}
-
+.subtitle{color:#999;font-size:13px;margin-top:6px}
+.top-actions{display:flex;gap:10px;flex-wrap:wrap}
+button,.action-link{border:0;padding:11px 15px;border-radius:8px;background:#252629;color:white;cursor:pointer;text-decoration:none;font-weight:600}
 button:hover,.action-link:hover{background:#38393d}
-
 .logout{background:#c8102e}
-
-.section-title{
- font-size:18px;
- margin:30px 0 14px;
-}
-
-.stats{
- display:grid;
- grid-template-columns:repeat(4,minmax(0,1fr));
- gap:14px;
-}
-
-.stat-card{
- background:#191a1e;
- border:1px solid #292a2f;
- border-radius:13px;
- padding:19px;
- min-width:0;
-}
-
-.stat-icon{
- width:38px;
- height:38px;
- border-radius:10px;
- display:grid;
- place-items:center;
- background:#292a30;
- color:#e5e5e5;
- margin-bottom:15px;
-}
-
-.stat-value{
- font-size:29px;
- font-weight:800;
- overflow-wrap:anywhere;
-}
-
-.stat-label{
- color:#aaa;
- font-size:13px;
- margin-top:7px;
-}
-
-.panel{
- background:#191a1e;
- border:1px solid #292a2f;
- border-radius:13px;
- padding:19px;
- margin-top:15px;
-}
-
-.panel-heading{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:12px;
- flex-wrap:wrap;
- margin-bottom:17px;
-}
-
-.panel-heading h3{
- margin:0;
- font-size:16px;
-}
-
+.section-title{font-size:18px;margin:30px 0 14px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.stat-card{background:#191a1e;border:1px solid #292a2f;border-radius:13px;padding:19px;min-width:0}
+.stat-icon{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:#292a30;color:#e5e5e5;margin-bottom:15px}
+.stat-value{font-size:29px;font-weight:800;overflow-wrap:anywhere}
+.stat-label{color:#aaa;font-size:13px;margin-top:7px}
+.panel{background:#191a1e;border:1px solid #292a2f;border-radius:13px;padding:19px;margin-top:15px}
+.panel-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:17px}
+.panel-heading h3{margin:0;font-size:16px}
 .muted{color:#999;font-size:12px}
-
-.chart{
- height:180px;
- display:flex;
- align-items:flex-end;
- gap:10px;
- padding-top:15px;
-}
-
-.chart-day{
- flex:1;
- height:100%;
- display:flex;
- flex-direction:column;
- justify-content:flex-end;
- align-items:center;
- gap:8px;
- min-width:0;
-}
-
-.bar-area{
- width:100%;
- height:135px;
- display:flex;
- align-items:flex-end;
- justify-content:center;
-}
-
-.bar{
- width:min(34px,75%);
- min-height:3px;
- background:#c8102e;
- border-radius:5px 5px 0 0;
-}
-
-.chart-number{
- font-size:11px;
- color:#ddd;
-}
-
-.chart-label{
- font-size:11px;
- color:#999;
-}
-
+.chart{height:180px;display:flex;align-items:flex-end;gap:10px;padding-top:15px}
+.chart-day{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px;min-width:0}
+.bar-area{width:100%;height:135px;display:flex;align-items:flex-end;justify-content:center}
+.bar{width:min(34px,75%);min-height:3px;background:#c8102e;border-radius:5px 5px 0 0}
+.bar.registration{background:#3988ed}
+.chart-number{font-size:11px;color:#ddd}
+.chart-label{font-size:11px;color:#999}
 .table-wrap{overflow-x:auto}
-
-table{
- width:100%;
- border-collapse:collapse;
- min-width:540px;
-}
-
-th,td{
- text-align:left;
- padding:13px 10px;
- border-bottom:1px solid #2a2b30;
- font-size:13px;
-}
-
+table{width:100%;border-collapse:collapse;min-width:540px}
+th,td{text-align:left;padding:13px 10px;border-bottom:1px solid #2a2b30;font-size:13px}
 th{color:#999;font-weight:600}
-
 td{color:#eee}
-
-.member{
- display:flex;
- align-items:center;
- gap:10px;
-}
-
-.avatar{
- width:36px;
- height:36px;
- border-radius:50%;
- object-fit:cover;
- background:#333;
- display:grid;
- place-items:center;
- color:white;
- font-weight:bold;
- flex-shrink:0;
-}
-
-.status{
- color:#7dd99a;
- font-size:12px;
-}
-
-.notice{
- background:#202126;
- border:1px solid #35363c;
- padding:15px;
- border-radius:10px;
- color:#bbb;
- font-size:13px;
- line-height:1.6;
- margin-top:20px;
-}
-
-.error{
- color:#ff8585;
- padding:15px;
- background:#321b1e;
- border-radius:9px;
- margin-top:15px;
-}
-
+.member{display:flex;align-items:center;gap:10px}
+.avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#333;display:grid;place-items:center;color:white;font-weight:bold;flex-shrink:0}
+.notice{background:#202126;border:1px solid #35363c;padding:15px;border-radius:10px;color:#bbb;font-size:13px;line-height:1.6;margin-top:20px}
+.error{color:#ff8585;padding:15px;background:#321b1e;border-radius:9px;margin-top:15px}
 .hidden{display:none!important}
-
-.loading{
- text-align:center;
- color:#aaa;
- padding:35px;
-}
-
-@media(max-width:850px){
- .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-
+.loading{text-align:center;color:#aaa;padding:35px}
+@media(max-width:850px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){
- .admin-wrap{width:92%;margin:22px auto}
- .stat-card{padding:14px}
- .stat-value{font-size:24px}
- .brand{font-size:19px}
- .chart{gap:5px}
+.admin-wrap{width:92%;margin:22px auto}
+.stat-card{padding:14px}
+.stat-value{font-size:24px}
+.brand{font-size:19px}
+.chart{gap:5px}
 }
 </style>
 </head>
 
 <body>
-
 <div class="admin-wrap">
 
 <header class="topbar">
- <div>
-  <div class="brand">UNITED <span>HQ</span> / ADMIN</div>
-  <div class="subtitle">Website growth and member monitoring</div>
- </div>
-
- <div class="top-actions">
-  <a href="index.html" class="action-link">
-   <i class="fa-solid fa-house"></i> Website
-  </a>
-  <button id="refreshButton">
-   <i class="fa-solid fa-rotate"></i> Refresh
-  </button>
-  <button id="logoutButton" class="logout">
-   Sign out
-  </button>
- </div>
+<div>
+<div class="brand">UNITED <span>HQ</span> / ADMIN</div>
+<div class="subtitle">Website growth and member monitoring</div>
+</div>
+<div class="top-actions">
+<a href="index.html" class="action-link"><i class="fa-solid fa-house"></i> Website</a>
+<button id="refreshButton"><i class="fa-solid fa-rotate"></i> Refresh</button>
+<button id="logoutButton" class="logout">Sign out</button>
+</div>
 </header>
 
 <div id="loading" class="loading">
- <i class="fa-solid fa-spinner fa-spin"></i>
- Checking administrator access...
+<i class="fa-solid fa-spinner fa-spin"></i> Checking administrator access...
 </div>
-
 <div id="accessError" class="error hidden"></div>
 
 <main id="dashboard" class="hidden">
 
- <h2 class="section-title">Growth overview</h2>
+<h2 class="section-title">Growth overview</h2>
+<div class="stats">
 
- <div class="stats">
+<div class="stat-card">
+<div class="stat-icon"><i class="fa-solid fa-eye"></i></div>
+<div class="stat-value" id="pageViews">0</div>
+<div class="stat-label">Page views — last 30 days</div>
+</div>
 
-  <div class="stat-card">
-   <div class="stat-icon"><i class="fa-solid fa-eye"></i></div>
-   <div class="stat-value" id="pageViews">0</div>
-   <div class="stat-label">Page views — last 30 days</div>
-  </div>
+<div class="stat-card">
+<div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+<div class="stat-value" id="uniqueVisitors">0</div>
+<div class="stat-label">Unique visitors — last 30 days</div>
+</div>
 
-  <div class="stat-card">
-   <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
-   <div class="stat-value" id="uniqueVisitors">0</div>
-   <div class="stat-label">Unique visitors — last 30 days</div>
-  </div>
+<div class="stat-card">
+<div class="stat-icon"><i class="fa-solid fa-user-plus"></i></div>
+<div class="stat-value" id="totalMembers">0</div>
+<div class="stat-label">Registered profiles</div>
+</div>
 
-  <div class="stat-card">
-   <div class="stat-icon"><i class="fa-solid fa-user-plus"></i></div>
-   <div class="stat-value" id="totalMembers">0</div>
-   <div class="stat-label">Registered profiles</div>
-  </div>
+<div class="stat-card">
+<div class="stat-icon"><i class="fa-solid fa-user-check"></i></div>
+<div class="stat-value" id="activeMembers">0</div>
+<div class="stat-label">Members active — last 30 days</div>
+</div>
 
-  <div class="stat-card">
-   <div class="stat-icon"><i class="fa-solid fa-user-check"></i></div>
-   <div class="stat-value" id="activeMembers">0</div>
-   <div class="stat-label">Members active — last 30 days</div>
-  </div>
+</div>
 
- </div>
+<h2 class="section-title">Visitor activity</h2>
+<div class="panel">
+<div class="panel-heading">
+<h3>Daily unique visitors</h3>
+<span class="muted">Last 7 days</span>
+</div>
+<div class="chart" id="visitorChart"></div>
+</div>
 
- <h2 class="section-title">Visitor activity</h2>
+<div class="stats" style="margin-top:15px">
+<div class="stat-card">
+<div class="stat-icon"><i class="fa-solid fa-calendar-day"></i></div>
+<div class="stat-value" id="todayVisitors">0</div>
+<div class="stat-label">Unique visitors today</div>
+</div>
 
- <div class="panel">
-  <div class="panel-heading">
-   <h3>Daily unique visitors</h3>
-   <span class="muted">Last 7 days</span>
-  </div>
-  <div class="chart" id="visitorChart"></div>
- </div>
+<div class="stat-card">
+<div class="stat-icon"><i class="fa-solid fa-user-plus"></i></div>
+<div class="stat-value" id="newMembers">0</div>
+<div class="stat-label">New profiles — last 30 days</div>
+</div>
+</div>
 
- <div class="stats" style="margin-top:15px">
+<!-- REGISTRATION GROWTH -->
+<h2 class="section-title">Registration growth</h2>
 
-  <div class="stat-card">
-   <div class="stat-icon"><i class="fa-solid fa-calendar-day"></i></div>
-   <div class="stat-value" id="todayVisitors">0</div>
-   <div class="stat-label">Unique visitors today</div>
-  </div>
+<div class="stats">
+<div class="stat-card">
+<div class="stat-icon"><i class="fa-solid fa-user-plus"></i></div>
+<div class="stat-value" id="todayRegistrations">0</div>
+<div class="stat-label">Registered today</div>
+</div>
 
-  <div class="stat-card">
-   <div class="stat-icon"><i class="fa-solid fa-user-plus"></i></div>
-   <div class="stat-value" id="newMembers">0</div>
-   <div class="stat-label">New profiles — last 30 days</div>
-  </div>
+<div class="stat-card">
+<div class="stat-icon"><i class="fa-solid fa-calendar-week"></i></div>
+<div class="stat-value" id="weeklyRegistrations">0</div>
+<div class="stat-label">New registrations — last 7 days</div>
+</div>
+</div>
 
- </div>
+<div class="panel">
+<div class="panel-heading">
+<h3>Daily new registrations</h3>
+<span class="muted">Last 7 days</span>
+</div>
+<div class="chart" id="registrationChart"></div>
+</div>
 
- <h2 class="section-title">Recently registered members</h2>
+<h2 class="section-title">Recently registered members</h2>
+<div class="panel">
+<div class="panel-heading">
+<h3>Latest profiles</h3>
+<span class="muted">Most recent first</span>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Member</th><th>Username</th><th>Joined</th></tr>
+</thead>
+<tbody id="membersTable">
+<tr><td colspan="3">Loading members...</td></tr>
+</tbody>
+</table>
+</div>
+</div>
 
- <div class="panel">
-  <div class="panel-heading">
-   <h3>Latest profiles</h3>
-   <span class="muted">Most recent first</span>
-  </div>
+<h2 class="section-title">Most visited pages</h2>
+<div class="panel">
+<div class="table-wrap">
+<table>
+<thead><tr><th>Page</th><th>Views</th></tr></thead>
+<tbody id="pagesTable"></tbody>
+</table>
+</div>
+</div>
 
-  <div class="table-wrap">
-   <table>
-    <thead>
-     <tr>
-      <th>Member</th>
-      <th>Username</th>
-      <th>Joined</th>
-     </tr>
-    </thead>
-    <tbody id="membersTable">
-     <tr><td colspan="3">Loading members...</td></tr>
-    </tbody>
-   </table>
-  </div>
- </div>
-
- <h2 class="section-title">Most visited pages</h2>
-
- <div class="panel">
-  <div class="table-wrap">
-   <table>
-    <thead>
-     <tr><th>Page</th><th>Views</th></tr>
-    </thead>
-    <tbody id="pagesTable"></tbody>
-   </table>
-  </div>
- </div>
-
- <div class="notice">
-  <strong>Privacy and data note</strong><br>
-  Visitor statistics use a randomly generated browser identifier.
-  They do not identify anonymous visitors by name or collect their
-  precise location. Registered member information is shown only
-  to authorised administrators.
-  <br><br>
-  Visitor statistics begin accumulating after the tracking script
-  is installed on the website. They are not historical visitor
-  counts.
- </div>
+<div class="notice">
+<strong>Privacy and data note</strong><br>
+Visitor statistics use randomly generated browser identifiers.
+Anonymous visitors are not identified by name or precise location.
+Registered member information is available only to authorised administrators.
+<br><br>
+Visitor statistics start accumulating after the tracking script is installed.
+Registration history is based on profile creation dates.
+</div>
 
 </main>
 </div>
 
 <script>
-const SUPABASE_URL =
- "https://qmhhiggazbfekxspcogt.supabase.co";
+const SUPABASE_URL="https://qmhhiggazbfekxspcogt.supabase.co";
+const SUPABASE_KEY="sb_publishable_1fyQLrapatb2aoIUAbgNyw_SdNr3Bl2";
 
-const SUPABASE_KEY =
- "sb_publishable_1fyQLrapatb2aoIUAbgNyw_SdNr3Bl2";
-
-const ADMIN_EMAILS = [
- "clintonaijuka1@gmail.com",
- "clintsajuks@gmail.com"
+const ADMIN_EMAILS=[
+"clintonaijuka1@gmail.com",
+"clintsajuks@gmail.com"
 ];
 
-const db = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
-);
-
-const $ = id => document.getElementById(id);
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
 
 function escapeHTML(value){
- return String(value ?? "").replace(/[&<>"']/g, char => ({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#039;"
- })[char]);
+return String(value??"").replace(/[&<>"']/g,char=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+})[char]);
 }
 
 function number(value){
- return Number(value || 0).toLocaleString();
+return Number(value||0).toLocaleString();
 }
 
 function dateText(value){
- if(!value) return "Unknown";
- return new Date(value).toLocaleDateString();
+if(!value)return "Unknown";
+return new Date(value).toLocaleDateString();
 }
 
 function showError(message){
- $("loading").classList.add("hidden");
- $("dashboard").classList.add("hidden");
- $("accessError").textContent = message;
- $("accessError").classList.remove("hidden");
+$("loading").classList.add("hidden");
+$("dashboard").classList.add("hidden");
+$("accessError").textContent=message;
+$("accessError").classList.remove("hidden");
+}
+
+function localDayStart(date){
+const d=new Date(date);
+d.setHours(0,0,0,0);
+return d;
+}
+
+function makeDailyChart(records,containerId,colorClass){
+const now=new Date();
+const daily=[];
+
+for(let i=6;i>=0;i--){
+const day=localDayStart(now);
+day.setDate(day.getDate()-i);
+
+const next=new Date(day);
+next.setDate(next.getDate()+1);
+
+const count=records.filter(record=>{
+const created=new Date(record.created_at);
+return created>=day&&created<next;
+}).length;
+
+daily.push({
+label:day.toLocaleDateString(undefined,{weekday:"short"}),
+count
+});
+}
+
+const maximum=Math.max(1,...daily.map(d=>d.count));
+
+$(containerId).innerHTML=daily.map(d=>`
+<div class="chart-day">
+<div class="chart-number">${number(d.count)}</div>
+<div class="bar-area">
+<div class="bar ${colorClass}"
+style="height:${Math.max(3,d.count/maximum*100)}%"></div>
+</div>
+<div class="chart-label">${escapeHTML(d.label)}</div>
+</div>
+`).join("");
 }
 
 async function loadDashboard(){
+$("refreshButton").disabled=true;
 
- $("refreshButton").disabled = true;
+try{
+const {data:{user},error:userError}=await db.auth.getUser();
+if(userError)throw userError;
 
- try{
+if(!user){
+showError("Please sign in first. Open your account page to sign in.");
+return;
+}
 
-  const {data:{user},error:userError} =
-   await db.auth.getUser();
+const email=(user.email||"").toLowerCase();
+if(!ADMIN_EMAILS.includes(email)){
+showError("Access denied. This account is not an authorised UNITED HQ administrator.");
+return;
+}
 
-  if(userError) throw userError;
+const now=new Date();
+const thirtyDaysAgo=new Date(now.getTime()-30*24*60*60*1000);
+const sevenDaysAgo=new Date(now);
+sevenDaysAgo.setHours(0,0,0,0);
+sevenDaysAgo.setDate(sevenDaysAgo.getDate()-6);
 
-  if(!user){
-   showError("Please sign in first. Open your account page to sign in.");
-   return;
-  }
+const [
+eventsResult,
+membersResult,
+memberCountResult,
+newMembersResult,
+recentRegistrationsResult,
+todayRegistrationsResult
+]=await Promise.all([
 
-  const email = (user.email || "").toLowerCase();
+db.from("uhq_visitor_events")
+.select("visitor_id,user_id,page_path,visited_at")
+.gte("visited_at",thirtyDaysAgo.toISOString())
+.order("visited_at",{ascending:false})
+.limit(10000),
 
-  if(!ADMIN_EMAILS.includes(email)){
-   showError("Access denied. This account is not an authorised UNITED HQ administrator.");
-   return;
-  }
+db.from("uhq_profiles")
+.select("id,full_name,username,avatar_url,created_at")
+.order("created_at",{ascending:false})
+.limit(20),
 
-  const now = new Date();
-  const thirtyDaysAgo = new Date(
-   now.getTime() - 30*24*60*60*1000
-  );
+db.from("uhq_profiles")
+.select("id",{count:"exact",head:true}),
 
-  const sevenDaysAgo = new Date(
-   now.getTime() - 6*24*60*60*1000
-  );
+db.from("uhq_profiles")
+.select("id",{count:"exact",head:true})
+.gte("created_at",thirtyDaysAgo.toISOString()),
 
-  const [
-   eventsResult,
-   membersResult,
-   memberCountResult,
-   newMembersResult
-  ] = await Promise.all([
+db.from("uhq_profiles")
+.select("id,created_at")
+.gte("created_at",sevenDaysAgo.toISOString())
+.order("created_at",{ascending:true})
+.limit(10000),
 
-   db.from("uhq_visitor_events")
-    .select("visitor_id,user_id,page_path,visited_at")
-    .gte("visited_at",thirtyDaysAgo.toISOString())
-    .order("visited_at",{ascending:false})
-    .limit(10000),
+db.from("uhq_profiles")
+.select("id",{count:"exact",head:true})
+.gte("created_at",localDayStart(now).toISOString())
 
-   db.from("uhq_profiles")
-    .select("id,full_name,username,avatar_url,created_at")
-    .order("created_at",{ascending:false})
-    .limit(20),
+]);
 
-   db.from("uhq_profiles")
-    .select("id",{count:"exact",head:true}),
+if(eventsResult.error)throw eventsResult.error;
+if(membersResult.error)throw membersResult.error;
+if(memberCountResult.error)throw memberCountResult.error;
+if(newMembersResult.error)throw newMembersResult.error;
+if(recentRegistrationsResult.error)throw recentRegistrationsResult.error;
+if(todayRegistrationsResult.error)throw todayRegistrationsResult.error;
 
-   db.from("uhq_profiles")
-    .select("id",{count:"exact",head:true})
-    .gte("created_at",thirtyDaysAgo.toISOString())
+const events=eventsResult.data||[];
+const members=membersResult.data||[];
+const registrations=recentRegistrationsResult.data||[];
 
-  ]);
+const unique=new Set(events.map(e=>e.visitor_id));
+const todayKey=now.toLocaleDateString();
 
-  if(eventsResult.error) throw eventsResult.error;
-  if(membersResult.error) throw membersResult.error;
-  if(memberCountResult.error) throw memberCountResult.error;
-  if(newMembersResult.error) throw newMembersResult.error;
+const todayUnique=new Set(
+events.filter(e=>new Date(e.visited_at).toLocaleDateString()===todayKey)
+.map(e=>e.visitor_id)
+);
 
-  const events = eventsResult.data || [];
-  const members = membersResult.data || [];
+const activeUsers=new Set(
+events.filter(e=>e.user_id).map(e=>e.user_id)
+);
 
-  const unique = new Set(
-   events.map(e=>e.visitor_id)
-  );
+$("pageViews").textContent=number(events.length);
+$("uniqueVisitors").textContent=number(unique.size);
+$("totalMembers").textContent=number(memberCountResult.count);
+$("activeMembers").textContent=number(activeUsers.size);
+$("todayVisitors").textContent=number(todayUnique.size);
+$("newMembers").textContent=number(newMembersResult.count);
 
-  const todayKey = now.toLocaleDateString();
+$("todayRegistrations").textContent=number(todayRegistrationsResult.count);
+$("weeklyRegistrations").textContent=number(registrations.length);
 
-  const todayUnique = new Set(
-   events
-    .filter(e=>new Date(e.visited_at).toLocaleDateString()===todayKey)
-    .map(e=>e.visitor_id)
-  );
+// Visitor chart
+const visitorDaily=[];
 
-  const activeUsers = new Set(
-   events.filter(e=>e.user_id).map(e=>e.user_id)
-  );
+for(let i=6;i>=0;i--){
+const day=localDayStart(now);
+day.setDate(day.getDate()-i);
+const next=new Date(day);
+next.setDate(next.getDate()+1);
 
-  $("pageViews").textContent = number(events.length);
-  $("uniqueVisitors").textContent = number(unique.size);
-  $("totalMembers").textContent = number(memberCountResult.count);
-  $("activeMembers").textContent = number(activeUsers.size);
-  $("todayVisitors").textContent = number(todayUnique.size);
-  $("newMembers").textContent = number(newMembersResult.count);
+const visitors=new Set(
+events.filter(e=>{
+const t=new Date(e.visited_at);
+return t>=day&&t<next;
+}).map(e=>e.visitor_id)
+);
 
-  // Daily visitor chart
-  const daily = [];
+visitorDaily.push({
+label:day.toLocaleDateString(undefined,{weekday:"short"}),
+count:visitors.size
+});
+}
 
-  for(let i=6;i>=0;i--){
-   const day = new Date(now);
-   day.setHours(0,0,0,0);
-   day.setDate(day.getDate()-i);
+const maxVisitors=Math.max(1,...visitorDaily.map(d=>d.count));
 
-   const next = new Date(day);
-   next.setDate(next.getDate()+1);
+$("visitorChart").innerHTML=visitorDaily.map(d=>`
+<div class="chart-day">
+<div class="chart-number">${number(d.count)}</div>
+<div class="bar-area">
+<div class="bar" style="height:${Math.max(3,d.count/maxVisitors*100)}%"></div>
+</div>
+<div class="chart-label">${escapeHTML(d.label)}</div>
+</div>
+`).join("");
 
-   const dayVisitors = new Set(
-    events
-     .filter(e=>{
-      const t = new Date(e.visited_at);
-      return t>=day && t<next;
-     })
-     .map(e=>e.visitor_id)
-   );
+// Registration chart
+makeDailyChart(registrations,"registrationChart","registration");
 
-   daily.push({
-    label:day.toLocaleDateString(undefined,{weekday:"short"}),
-    count:dayVisitors.size
-   });
-  }
+// Members table
+$("membersTable").innerHTML=members.length
+?members.map(member=>{
+const name=member.full_name||"Unnamed member";
+const initials=name.trim().charAt(0).toUpperCase()||"?";
 
-  const maximum = Math.max(1,...daily.map(d=>d.count));
+const avatar=member.avatar_url
+?`<img class="avatar" src="${escapeHTML(member.avatar_url)}" alt="">`
+:`<div class="avatar">${escapeHTML(initials)}</div>`;
 
-  $("visitorChart").innerHTML = daily.map(d=>`
-   <div class="chart-day">
-    <div class="chart-number">${number(d.count)}</div>
-    <div class="bar-area">
-     <div class="bar"
-      style="height:${Math.max(3,d.count/maximum*100)}%">
-     </div>
-    </div>
-    <div class="chart-label">${escapeHTML(d.label)}</div>
-   </div>
-  `).join("");
+return `
+<tr>
+<td><div class="member">${avatar}<span>${escapeHTML(name)}</span></div></td>
+<td>${escapeHTML(member.username||"—")}</td>
+<td>${escapeHTML(dateText(member.created_at))}</td>
+</tr>`;
+}).join("")
+:`<tr><td colspan="3">No registered profiles found.</td></tr>`;
 
-  // Members table
-  $("membersTable").innerHTML = members.length
-   ? members.map(member=>{
+// Popular pages
+const pageCounts={};
+events.forEach(event=>{
+const path=event.page_path||"/";
+pageCounts[path]=(pageCounts[path]||0)+1;
+});
 
-    const name = member.full_name || "Unnamed member";
-    const initials = name.trim().charAt(0).toUpperCase() || "?";
+const popularPages=Object.entries(pageCounts)
+.sort((a,b)=>b[1]-a[1]).slice(0,10);
 
-    const avatar = member.avatar_url
-     ? `<img class="avatar" src="${escapeHTML(member.avatar_url)}" alt=""
-          onerror="this.style.display='none'">`
-     : `<div class="avatar">${escapeHTML(initials)}</div>`;
+$("pagesTable").innerHTML=popularPages.length
+?popularPages.map(([page,count])=>`
+<tr><td>${escapeHTML(page)}</td><td>${number(count)}</td></tr>
+`).join("")
+:`<tr><td colspan="2">No visits recorded yet.</td></tr>`;
 
-    return `
-     <tr>
-      <td>
-       <div class="member">
-        ${avatar}
-        <span>${escapeHTML(name)}</span>
-       </div>
-      </td>
-      <td>${escapeHTML(member.username || "—")}</td>
-      <td>${escapeHTML(dateText(member.created_at))}</td>
-     </tr>
-    `;
-   }).join("")
-   : `<tr><td colspan="3">No registered profiles found.</td></tr>`;
+$("loading").classList.add("hidden");
+$("accessError").classList.add("hidden");
+$("dashboard").classList.remove("hidden");
 
-  // Most visited pages
-  const pageCounts = {};
-
-  events.forEach(event=>{
-   const path = event.page_path || "/";
-   pageCounts[path] = (pageCounts[path] || 0)+1;
-  });
-
-  const popularPages = Object.entries(pageCounts)
-   .sort((a,b)=>b[1]-a[1])
-   .slice(0,10);
-
-  $("pagesTable").innerHTML = popularPages.length
-   ? popularPages.map(([page,count])=>`
-      <tr>
-       <td>${escapeHTML(page)}</td>
-       <td>${number(count)}</td>
-      </tr>
-     `).join("")
-   : `<tr><td colspan="2">No visits recorded yet.</td></tr>`;
-
-  $("loading").classList.add("hidden");
-  $("accessError").classList.add("hidden");
-  $("dashboard").classList.remove("hidden");
-
- }catch(error){
-  console.error(error);
-  showError("Could not load dashboard data: "+(error.message || "Unknown error"));
- }finally{
-  $("refreshButton").disabled = false;
- }
+}catch(error){
+console.error(error);
+showError("Could not load dashboard data: "+(error.message||"Unknown error"));
+}finally{
+$("refreshButton").disabled=false;
+}
 }
 
 $("refreshButton").addEventListener("click",loadDashboard);
 
 $("logoutButton").addEventListener("click",async()=>{
- const {error} = await db.auth.signOut();
- if(error){
-  alert(error.message);
-  return;
- }
- location.href="account.html";
+const {error}=await db.auth.signOut();
+if(error){alert(error.message);return;}
+location.href="account.html";
 });
 
 loadDashboard();
 </script>
-
 </body>
 </html>
