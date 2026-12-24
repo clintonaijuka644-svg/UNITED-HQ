@@ -3,24 +3,25 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101113">
-<title>Squad | UNITED HQ</title>
+<title>Manchester United Squad | UNITED HQ</title>
+
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101113;color:#f4f4f4;font-family:Arial,sans-serif}
+body{margin:0;background:#101113;color:#f5f5f5;font-family:Arial,sans-serif}
 .squad-page{max-width:1250px;margin:auto;padding:22px 16px 60px}
 .heading{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin:20px 0}
 .heading h1{font-size:30px;margin:0}
 .heading p{color:#999;font-size:13px}
 .count{background:#c8102e;padding:10px 14px;border-radius:8px;font-size:13px}
 .navigation{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 25px}
-.navigation a{color:#ddd;text-decoration:none;padding:10px 12px;border-radius:7px;background:#1b1d20;font-size:13px}
+.navigation a{color:#ddd;text-decoration:none;padding:10px 12px;border-radius:7px;background:#1b1d20;font-size:13px;white-space:nowrap}
 .navigation a:hover{background:#292c32}
-.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
 .tools input,.tools select{background:#1b1d20;color:white;border:1px solid #333;padding:13px;border-radius:8px;min-width:150px}
 .tools input{flex:1}
 .tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:25px}
@@ -32,17 +33,17 @@ body{margin:0;background:#101113;color:#f4f4f4;font-family:Arial,sans-serif}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:14px}
 .player-card{background:#1a1c20;border:1px solid #2d3036;border-radius:12px;overflow:hidden;cursor:pointer;transition:.2s}
 .player-card:hover{transform:translateY(-4px);border-color:#c8102e}
-.player-art{height:175px;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#64202d,#281116 65%,#151515);overflow:hidden}
+.player-art{height:205px;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#64202d,#281116 65%,#151515);overflow:hidden}
 .player-number{position:absolute;top:10px;left:12px;font-size:25px;font-weight:900;color:#fff;opacity:.8;z-index:2}
+.player-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;z-index:1}
 .initials{height:90px;width:90px;border-radius:50%;background:linear-gradient(145deg,#c8102e,#650817);border:3px solid #ffffff22;display:grid;place-items:center;font-size:27px;font-weight:900}
-.player-photo{width:100%;height:100%;position:absolute;inset:0;object-fit:contain;object-position:center bottom;z-index:1}
 .player-info{padding:13px}
 .player-info h3{font-size:14px;margin:0 0 7px}
 .player-info p{font-size:12px;color:#aaa;margin:0 0 10px}
 .tag{display:inline-block;background:#292c32;padding:5px 8px;border-radius:5px;font-size:10px;color:#ddd}
 .open-profile{display:block;color:#ff6177;font-size:11px;font-weight:bold;margin-top:13px}
 .empty{padding:28px;background:#1b1d20;border-radius:10px;color:#aaa;text-align:center;display:none}
-.academy-info{background:#1a1c20;border:1px solid #303238;padding:17px;border-radius:10px;color:#aaa;font-size:13px;line-height:1.6;margin-top:25px}
+.info{background:#1a1c20;border:1px solid #303238;padding:17px;border-radius:10px;color:#aaa;font-size:13px;line-height:1.6;margin-top:25px}
 .overlay{display:none;position:fixed;inset:0;background:#000d;z-index:9999;padding:12px;overflow-y:auto;align-items:center;justify-content:center}
 .overlay.show{display:flex}
 .modal{width:100%;max-width:520px;background:#191b1f;border:1px solid #383b42;border-radius:15px;overflow:hidden;position:relative;margin:auto}
@@ -59,7 +60,7 @@ body{margin:0;background:#101113;color:#f4f4f4;font-family:Arial,sans-serif}
 .salary{margin-top:18px;background:#26191d;border:1px solid #61313b;border-radius:10px;padding:16px}
 .salary h3{margin:0 0 7px;font-size:16px}
 .salary p{font-size:12px;color:#aaa;line-height:1.6;margin:8px 0}
-.salary-value{font-size:20px;color:#ff6177;font-weight:bold}
+.salary-value{font-size:19px;color:#ff6177;font-weight:bold}
 .source-link{display:inline-block;color:#ff7185;font-size:12px;margin-top:8px}
 .official-link{display:block;margin-top:15px;padding:12px;text-align:center;background:#c8102e;color:white;text-decoration:none;border-radius:8px;font-size:13px}
 .profile-foot{font-size:11px;color:#888;margin-top:15px;line-height:1.5}
@@ -67,11 +68,10 @@ body{margin:0;background:#101113;color:#f4f4f4;font-family:Arial,sans-serif}
  .squad-page{padding:15px 11px 45px}
  .heading h1{font-size:25px}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
- .player-art{height:140px}
+ .player-art{height:155px}
  .player-info{padding:10px}
  .player-info h3{font-size:13px}
  .navigation{flex-wrap:nowrap;overflow-x:auto}
- .navigation a{white-space:nowrap}
 }
 </style>
 </head>
@@ -84,7 +84,7 @@ body{margin:0;background:#101113;color:#f4f4f4;font-family:Arial,sans-serif}
   <h1><i class="fa-solid fa-users"></i> The Squad</h1>
   <p>Every player. Every generation. One United.</p>
  </div>
- <div class="count" id="count">Loading players...</div>
+ <div class="count" id="count">Loading...</div>
 </header>
 
 <nav class="navigation">
@@ -117,23 +117,19 @@ body{margin:0;background:#101113;color:#f4f4f4;font-family:Arial,sans-serif}
 </div>
 
 <div id="playerArea"></div>
-<div class="empty" id="empty">No players match your search.</div>
+<div class="empty" id="empty">No players found.</div>
 
-<div class="academy-info">
- <strong>Squad information</strong><br>
- Squad membership and shirt numbers can change during the season.
- Academy lists are updated separately by the club.
+<div class="info">
+ <strong>UNITED HQ Squad Centre</strong><br>
+ Player images are loaded from Wikimedia Commons search thumbnails where available. Some players may display initials if no matching image is found. Academy membership is subject to change.
  <br><br>
- <a href="https://www.manutd.com/en/teams/mens-team" target="_blank" rel="noopener" style="color:#ff7185">
- Official Manchester United squad
- </a>
+ <a href="https://www.manutd.com/en/teams/mens-team" target="_blank" rel="noopener" style="color:#ff7185">Official Manchester United squad</a>
 </div>
-
 </main>
 
 <div class="overlay" id="overlay">
  <div class="modal">
-  <button class="close" id="close" aria-label="Close">&times;</button>
+  <button class="close" id="close">&times;</button>
   <div class="profile-hero">
    <div class="initials" id="pInitials"></div>
    <h2 id="pName"></h2>
@@ -146,186 +142,185 @@ body{margin:0;background:#101113;color:#f4f4f4;font-family:Arial,sans-serif}
     <div class="detail"><small>Nationality</small><strong id="pCountry"></strong></div>
     <div class="detail"><small>Team</small><strong id="pTeam"></strong></div>
    </div>
-
    <div class="salary">
     <h3><i class="fa-solid fa-sterling-sign"></i> Salary information</h3>
     <div class="salary-value" id="pSalary">Not publicly confirmed</div>
-    <p id="pSalaryNote">
-     Manchester United does not publish individual player salary figures.
-     Any third-party estimates should be treated as estimates, not official wages.
-    </p>
-    <a class="source-link" href="https://www.manutd.com/en/teams/mens-team"
-       target="_blank" rel="noopener">Check official player information</a>
+    <p id="pSalaryNote">No verified salary figure has been added for this player.</p>
+    <a class="source-link" id="salarySource" href="https://www.manutd.com/en/teams/mens-team" target="_blank" rel="noopener">Salary / player information source</a>
    </div>
-
-   <a class="official-link" href="https://www.manutd.com/en/teams/mens-team"
-      target="_blank" rel="noopener">
-    View official club squad <i class="fa-solid fa-arrow-up-right-from-square"></i>
-   </a>
-   <div class="profile-foot">
-    UNITED HQ · 2026/27 season<br>
-    Salary details are only shown when supported by a reliable source.
-   </div>
+   <a class="official-link" href="https://www.manutd.com/en/teams/mens-team" target="_blank" rel="noopener">Official club player information <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+   <div class="profile-foot">UNITED HQ · 2026/27 season</div>
   </div>
  </div>
 </div>
 
 <script>
-/*
- Add a player's photo by setting:
- photo:"https://your-image-address"
-
- Add a verified weekly salary by setting:
- weeklySalary: 100000,
- salarySource:"https://source-address"
-
- Do not add unverified figures.
-*/
-
 const players = [
- // FIRST TEAM
- {name:"Senne Lammens",number:1,position:"Goalkeeper",country:"Belgium",team:"First Team"},
- {name:"Diogo Dalot",number:2,position:"Defender",country:"Portugal",team:"First Team"},
- {name:"Noussair Mazraoui",number:3,position:"Defender",country:"Morocco",team:"First Team"},
- {name:"Matthijs de Ligt",number:4,position:"Defender",country:"Netherlands",team:"First Team"},
- {name:"Harry Maguire",number:5,position:"Defender",country:"England",team:"First Team"},
- {name:"Lisandro Martínez",number:6,position:"Defender",country:"Argentina",team:"First Team"},
- {name:"Mason Mount",number:7,position:"Midfielder",country:"England",team:"First Team"},
- {name:"Bruno Fernandes",number:8,position:"Midfielder",country:"Portugal",team:"First Team"},
- {name:"Marcus Rashford",number:9,position:"Forward",country:"England",team:"First Team"},
- {name:"Matheus Cunha",number:10,position:"Forward",country:"Brazil",team:"First Team"},
- {name:"Joshua Zirkzee",number:11,position:"Forward",country:"Netherlands",team:"First Team"},
- {name:"Karl Darlow",number:12,position:"Goalkeeper",country:"Wales",team:"First Team"},
- {name:"Patrick Dorgu",number:13,position:"Defender",country:"Denmark",team:"First Team"},
- {name:"Leny Yoro",number:15,position:"Defender",country:"France",team:"First Team"},
- {name:"Amad Diallo",number:16,position:"Forward",country:"Ivory Coast",team:"First Team"},
- {name:"Andrey Santos",number:17,position:"Midfielder",country:"Brazil",team:"First Team"},
- {name:"Youri Tielemans",number:18,position:"Midfielder",country:"Belgium",team:"First Team"},
- {name:"Bryan Mbeumo",number:19,position:"Forward",country:"Cameroon",team:"First Team"},
- {name:"Carlos Baleba",number:20,position:"Midfielder",country:"Cameroon",team:"First Team"},
- {name:"Tom Heaton",number:22,position:"Goalkeeper",country:"England",team:"First Team"},
- {name:"Luke Shaw",number:23,position:"Defender",country:"England",team:"First Team"},
- {name:"Manuel Ugarte",number:25,position:"Midfielder",country:"Uruguay",team:"First Team"},
- {name:"Ayden Heaven",number:26,position:"Defender",country:"England",team:"First Team"},
- {name:"Benjamin Šeško",number:30,position:"Forward",country:"Slovenia",team:"First Team"},
- {name:"Kobbie Mainoo",number:37,position:"Midfielder",country:"England",team:"First Team"},
- {name:"Jack Fletcher",number:38,position:"Midfielder",country:"England",team:"First Team"},
- {name:"Tyler Fletcher",number:39,position:"Midfielder",country:"Scotland",team:"First Team"},
- {name:"Harry Amass",number:41,position:"Defender",country:"England",team:"First Team"},
- {name:"Dermot Mee",number:45,position:"Goalkeeper",country:"Northern Ireland",team:"First Team"},
+{name:"Senne Lammens",number:1,position:"Goalkeeper",country:"Belgium",team:"First Team"},
+{name:"Diogo Dalot",number:2,position:"Defender",country:"Portugal",team:"First Team"},
+{name:"Noussair Mazraoui",number:3,position:"Defender",country:"Morocco",team:"First Team"},
+{name:"Matthijs de Ligt",number:4,position:"Defender",country:"Netherlands",team:"First Team"},
+{name:"Harry Maguire",number:5,position:"Defender",country:"England",team:"First Team"},
+{name:"Lisandro Martinez",number:6,position:"Defender",country:"Argentina",team:"First Team"},
+{name:"Mason Mount",number:7,position:"Midfielder",country:"England",team:"First Team"},
+{name:"Bruno Fernandes",number:8,position:"Midfielder",country:"Portugal",team:"First Team"},
+{name:"Marcus Rashford",number:9,position:"Forward",country:"England",team:"First Team"},
+{name:"Matheus Cunha",number:10,position:"Forward",country:"Brazil",team:"First Team"},
+{name:"Joshua Zirkzee",number:11,position:"Forward",country:"Netherlands",team:"First Team"},
+{name:"Karl Darlow",number:12,position:"Goalkeeper",country:"Wales",team:"First Team"},
+{name:"Patrick Dorgu",number:13,position:"Defender",country:"Denmark",team:"First Team"},
+{name:"Leny Yoro",number:15,position:"Defender",country:"France",team:"First Team"},
+{name:"Amad Diallo",number:16,position:"Forward",country:"Ivory Coast",team:"First Team"},
+{name:"Andrey Santos",number:17,position:"Midfielder",country:"Brazil",team:"First Team"},
+{name:"Youri Tielemans",number:18,position:"Midfielder",country:"Belgium",team:"First Team"},
+{name:"Bryan Mbeumo",number:19,position:"Forward",country:"Cameroon",team:"First Team"},
+{name:"Carlos Baleba",number:20,position:"Midfielder",country:"Cameroon",team:"First Team"},
+{name:"Tom Heaton",number:22,position:"Goalkeeper",country:"England",team:"First Team"},
+{name:"Luke Shaw",number:23,position:"Defender",country:"England",team:"First Team"},
+{name:"Manuel Ugarte",number:25,position:"Midfielder",country:"Uruguay",team:"First Team"},
+{name:"Ayden Heaven",number:26,position:"Defender",country:"England",team:"First Team"},
+{name:"Benjamin Sesko",number:30,position:"Forward",country:"Slovenia",team:"First Team"},
+{name:"Kobbie Mainoo",number:37,position:"Midfielder",country:"England",team:"First Team"},
+{name:"Jack Fletcher",number:38,position:"Midfielder",country:"England",team:"First Team"},
+{name:"Tyler Fletcher",number:39,position:"Midfielder",country:"Scotland",team:"First Team"},
+{name:"Harry Amass",number:41,position:"Defender",country:"England",team:"First Team"},
+{name:"Dermot Mee",number:45,position:"Goalkeeper",country:"Northern Ireland",team:"First Team"},
 
- // U21 ACADEMY
- {name:"Cameron Byrne-Hughes",number:"—",position:"Goalkeeper",country:"England",team:"U21"},
- {name:"Jake Ford",number:"—",position:"Goalkeeper",country:"England",team:"U21"},
- {name:"Charlie Hardy",number:"—",position:"Goalkeeper",country:"England",team:"U21"},
- {name:"Elyh Harrison",number:"—",position:"Goalkeeper",country:"England",team:"U21"},
- {name:"Harry Amass",number:41,position:"Defender",country:"England",team:"U21"},
- {name:"Dan Armer",number:"—",position:"Defender",country:"Scotland",team:"U21"},
- {name:"Ayden Heaven",number:26,position:"Defender",country:"England",team:"U21"},
- {name:"Jaydan Kamason",number:"—",position:"Defender",country:"England",team:"U21"},
- {name:"Godwill Kukonki",number:"—",position:"Defender",country:"England",team:"U21"},
- {name:"Diego Leon",number:"—",position:"Defender",country:"Paraguay",team:"U21"},
- {name:"James Overy",number:"—",position:"Defender",country:"Australia",team:"U21"},
- {name:"Kobbie Mainoo",number:37,position:"Midfielder",country:"England",team:"U21"},
- {name:"Jack Fletcher",number:38,position:"Midfielder",country:"England",team:"U21"},
- {name:"Tyler Fletcher",number:39,position:"Midfielder",country:"Scotland",team:"U21"},
- {name:"Sekou Kone",number:"—",position:"Midfielder",country:"Mali",team:"U21"},
- {name:"Jim Thwaites",number:"—",position:"Midfielder",country:"England",team:"U21"},
- {name:"Jacey Carrick",number:"—",position:"Midfielder",country:"England",team:"U21"},
- {name:"Noah Ajayi",number:"—",position:"Forward",country:"England",team:"U21"},
- {name:"Shea Lacey",number:31,position:"Forward",country:"England",team:"U21"},
- {name:"Chido Obi",number:"—",position:"Forward",country:"Denmark",team:"U21"},
- {name:"Ethan Wheatley",number:"—",position:"Forward",country:"England",team:"U21"},
- {name:"Bendito Mantato",number:"—",position:"Forward",country:"England",team:"U21"},
- {name:"Victor Musa",number:"—",position:"Forward",country:"England",team:"U21"}
+{name:"Cameron Byrne-Hughes",number:"—",position:"Goalkeeper",country:"England",team:"U21"},
+{name:"Jake Ford",number:"—",position:"Goalkeeper",country:"England",team:"U21"},
+{name:"Charlie Hardy",number:"—",position:"Goalkeeper",country:"England",team:"U21"},
+{name:"Elyh Harrison",number:"—",position:"Goalkeeper",country:"England",team:"U21"},
+{name:"Harry Amass",number:41,position:"Defender",country:"England",team:"U21"},
+{name:"Dan Armer",number:"—",position:"Defender",country:"England",team:"U21"},
+{name:"Ayden Heaven",number:26,position:"Defender",country:"England",team:"U21"},
+{name:"Jaydan Kamason",number:"—",position:"Defender",country:"England",team:"U21"},
+{name:"Godwill Kukonki",number:"—",position:"Defender",country:"England",team:"U21"},
+{name:"Diego Leon",number:"—",position:"Defender",country:"Paraguay",team:"U21"},
+{name:"James Overy",number:"—",position:"Defender",country:"Australia",team:"U21"},
+{name:"Kobbie Mainoo",number:37,position:"Midfielder",country:"England",team:"U21"},
+{name:"Jack Fletcher",number:38,position:"Midfielder",country:"England",team:"U21"},
+{name:"Tyler Fletcher",number:39,position:"Midfielder",country:"Scotland",team:"U21"},
+{name:"Sekou Kone",number:"—",position:"Midfielder",country:"Mali",team:"U21"},
+{name:"Jim Thwaites",number:"—",position:"Midfielder",country:"England",team:"U21"},
+{name:"Jacey Carrick",number:"—",position:"Midfielder",country:"England",team:"U21"},
+{name:"Noah Ajayi",number:"—",position:"Forward",country:"England",team:"U21"},
+{name:"Shea Lacey",number:31,position:"Forward",country:"England",team:"U21"},
+{name:"Chido Obi",number:"—",position:"Forward",country:"Denmark",team:"U21"},
+{name:"Ethan Wheatley",number:"—",position:"Forward",country:"England",team:"U21"},
+{name:"Bendito Mantato",number:"—",position:"Forward",country:"England",team:"U21"},
+{name:"Victor Musa",number:"—",position:"Forward",country:"England",team:"U21"}
 ];
 
-let activeTeam = "First Team";
+let activeTeam="First Team";
 
-const area = document.getElementById("playerArea");
-const search = document.getElementById("search");
-const position = document.getElementById("position");
-const empty = document.getElementById("empty");
+const area=document.getElementById("playerArea");
+const search=document.getElementById("search");
+const position=document.getElementById("position");
+const empty=document.getElementById("empty");
 
-function getInitials(name){
+function initials(name){
  return name.split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase();
 }
 
-function render(){
- const term = search.value.toLowerCase().trim();
- const pos = position.value;
+/*
+ Wikimedia Commons image service.
+ This performs a search for an image rather than guessing a file URL.
+ The first result is not guaranteed to be the correct player.
+*/
 
- const filtered = players.filter(p =>
-  p.team === activeTeam &&
+async function getPlayerImage(name){
+ const query=encodeURIComponent(name+" footballer Manchester United");
+ const url="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+query+"&gsrnamespace=6&gsrlimit=1&prop=imageinfo&iiprop=url&iiurlwidth=500&format=json&origin=*";
+
+ try{
+  const response=await fetch(url);
+  if(!response.ok) return null;
+  const data=await response.json();
+  const pages=data.query?.pages;
+  if(!pages) return null;
+  const first=Object.values(pages)[0];
+  return first.imageinfo?.[0]?.thumburl || first.imageinfo?.[0]?.url || null;
+ }catch(error){
+  return null;
+ }
+}
+
+function loadPhoto(img,player){
+ getPlayerImage(player.name).then(url=>{
+  if(url){
+   img.src=url;
+   img.style.display="block";
+  }
+ }).catch(()=>{});
+}
+
+function render(){
+ const term=search.value.toLowerCase().trim();
+ const pos=position.value;
+
+ const filtered=players.filter(p=>
+  p.team===activeTeam &&
   p.name.toLowerCase().includes(term) &&
-  (pos === "All" || p.position === pos)
+  (pos==="All" || p.position===pos)
  );
 
- area.innerHTML = "";
- empty.style.display = filtered.length ? "none" : "block";
+ area.innerHTML="";
+ empty.style.display=filtered.length?"none":"block";
 
- document.getElementById("count").textContent =
-  filtered.length + " players shown";
+ document.getElementById("count").textContent=filtered.length+" players";
 
- if(activeTeam === "U18"){
-  area.innerHTML = `
-   <div class="academy-info">
+ if(activeTeam==="U18"){
+  area.innerHTML=`
+   <div class="info">
     <h3>Under-18 Academy</h3>
-    <p>The U18 squad list has not yet been populated in this page.
-    We will add the verified player roster rather than display guessed names.</p>
-    <a href="https://www.manutd.com/en/teams/mens-team"
-    target="_blank" rel="noopener" style="color:#ff7185">
-    Visit Manchester United's official team pages
-    </a>
+    <p>The U18 roster has not yet been populated. We will use the official club roster when adding these players.</p>
+    <a href="https://www.manutd.com/en/teams/mens-team" target="_blank" rel="noopener" style="color:#ff7185">Official Manchester United team pages</a>
    </div>`;
-  empty.style.display = "none";
-  document.getElementById("count").textContent = "U18 Academy";
+  empty.style.display="none";
+  document.getElementById("count").textContent="U18 Academy";
   return;
  }
 
- if(!filtered.length) return;
+ if(!filtered.length)return;
 
- const title = document.createElement("div");
- title.className = "section-title";
- title.innerHTML = `<h2>${activeTeam === "First Team" ? "Senior Team" : "Under-21 Academy"}</h2>
- <span>${filtered.length} players</span>`;
- area.appendChild(title);
+ const heading=document.createElement("div");
+ heading.className="section-title";
+ heading.innerHTML=`<h2>${activeTeam==="First Team"?"Senior Team":"Under-21 Academy"}</h2><span>${filtered.length} players</span>`;
+ area.appendChild(heading);
 
- const grid = document.createElement("div");
- grid.className = "grid";
+ const grid=document.createElement("div");
+ grid.className="grid";
 
  filtered.forEach(player=>{
-  const card = document.createElement("article");
-  card.className = "player-card";
-  card.tabIndex = 0;
+  const card=document.createElement("article");
+  card.className="player-card";
+  card.tabIndex=0;
   card.setAttribute("role","button");
 
-  const art = document.createElement("div");
-  art.className = "player-art";
+  const art=document.createElement("div");
+  art.className="player-art";
 
-  const number = document.createElement("div");
-  number.className = "player-number";
-  number.textContent = player.number;
+  const number=document.createElement("div");
+  number.className="player-number";
+  number.textContent=player.number;
 
-  const initials = document.createElement("div");
-  initials.className = "initials";
-  initials.textContent = getInitials(player.name);
+  const face=document.createElement("div");
+  face.className="initials";
+  face.textContent=initials(player.name);
 
-  art.append(number,initials);
+  const photo=document.createElement("img");
+  photo.className="player-photo";
+  photo.alt=player.name;
+  photo.loading="lazy";
+  photo.style.display="none";
+  photo.onerror=()=>photo.style.display="none";
 
-  if(player.photo){
-   const img = document.createElement("img");
-   img.className = "player-photo";
-   img.src = player.photo;
-   img.alt = player.name;
-   img.loading = "lazy";
-   img.onerror = ()=>img.remove();
-   art.appendChild(img);
-  }
+  art.append(number,face,photo);
+  loadPhoto(photo,player);
 
-  const info = document.createElement("div");
-  info.className = "player-info";
-  info.innerHTML = `
+  const info=document.createElement("div");
+  info.className="player-info";
+  info.innerHTML=`
    <h3>${player.name}</h3>
    <p>${player.position} · ${player.country}</p>
    <span class="tag">${player.team}</span>
@@ -334,7 +329,7 @@ function render(){
   card.append(art,info);
   card.addEventListener("click",()=>openProfile(player));
   card.addEventListener("keydown",e=>{
-   if(e.key==="Enter" || e.key===" "){
+   if(e.key==="Enter"||e.key===" "){
     e.preventDefault();
     openProfile(player);
    }
@@ -346,54 +341,50 @@ function render(){
 }
 
 function openProfile(player){
- document.getElementById("pInitials").textContent = getInitials(player.name);
- document.getElementById("pName").textContent = player.name;
- document.getElementById("pSubtitle").textContent = player.position+" · "+player.country;
- document.getElementById("pNumber").textContent = player.number;
- document.getElementById("pPosition").textContent = player.position;
- document.getElementById("pCountry").textContent = player.country;
- document.getElementById("pTeam").textContent = player.team;
+ document.getElementById("pInitials").textContent=initials(player.name);
+ document.getElementById("pName").textContent=player.name;
+ document.getElementById("pSubtitle").textContent=player.position+" · "+player.country;
+ document.getElementById("pNumber").textContent=player.number;
+ document.getElementById("pPosition").textContent=player.position;
+ document.getElementById("pCountry").textContent=player.country;
+ document.getElementById("pTeam").textContent=player.team;
 
- const salary = document.getElementById("pSalary");
- const note = document.getElementById("pSalaryNote");
+ const salary=document.getElementById("pSalary");
+ const note=document.getElementById("pSalaryNote");
+ const source=document.getElementById("salarySource");
 
- if(Number.isFinite(player.weeklySalary) && player.salarySource){
-  salary.textContent = "£"+player.weeklySalary.toLocaleString("en-GB")+" per week";
-  note.textContent =
-   "Third-party estimate. Not an official club disclosure. " +
-   "Annual equivalent: £"+(player.weeklySalary*52).toLocaleString("en-GB")+".";
-  document.querySelector(".salary .source-link").href = player.salarySource;
+ if(Number.isFinite(player.weeklySalary)&&player.salarySource){
+  salary.textContent="£"+player.weeklySalary.toLocaleString("en-GB")+" per week";
+  note.textContent="Third-party estimate. Annual equivalent: £"+(player.weeklySalary*52).toLocaleString("en-GB")+". Not an official club disclosure.";
+  source.href=player.salarySource;
  }else{
-  salary.textContent = "Not publicly confirmed";
-  note.textContent =
-   "Manchester United does not publish individual player salaries. " +
-   "No verified figure has been entered for this player.";
-  document.querySelector(".salary .source-link").href =
-   "https://www.manutd.com/en/teams/mens-team";
+  salary.textContent="Not publicly confirmed";
+  note.textContent="An independently verifiable salary figure has not been entered for this player. We will not invent one.";
+  source.href="https://www.manutd.com/en/teams/mens-team";
  }
 
  document.getElementById("overlay").classList.add("show");
- document.body.style.overflow = "hidden";
+ document.body.style.overflow="hidden";
 }
 
 function closeProfile(){
  document.getElementById("overlay").classList.remove("show");
- document.body.style.overflow = "";
+ document.body.style.overflow="";
 }
 
 document.getElementById("close").addEventListener("click",closeProfile);
 document.getElementById("overlay").addEventListener("click",e=>{
- if(e.target.id==="overlay") closeProfile();
+ if(e.target.id==="overlay")closeProfile();
 });
 document.addEventListener("keydown",e=>{
- if(e.key==="Escape") closeProfile();
+ if(e.key==="Escape")closeProfile();
 });
 
 document.querySelectorAll(".tab").forEach(button=>{
  button.addEventListener("click",()=>{
   document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
   button.classList.add("active");
-  activeTeam = button.dataset.team;
+  activeTeam=button.dataset.team;
   render();
  });
 });
