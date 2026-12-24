@@ -1,1 +1,419 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101113">
+<title>United News | UNITED HQ</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101113;color:#f5f5f5;font-family:Arial,sans-serif}
+.news-wrap{max-width:1250px;margin:auto;padding:28px 20px 60px}
+.news-top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px;flex-wrap:wrap}
+.news-brand{font-size:13px;color:#aaa;letter-spacing:2px;font-weight:700}
+.news-heading{font-size:38px;font-weight:900;margin:8px 0}
+.news-heading span{color:#c8102e}
+.news-subtitle{color:#999;margin:0}
+.refresh-btn,.category-btn,.search-box,.delete-btn{
+border:1px solid #303033;background:#19191d;color:white;border-radius:9px;padding:11px 15px
+}
+.refresh-btn{cursor:pointer}
+.refresh-btn:hover,.category-btn:hover{border-color:#c8102e}
+.featured{display:grid;grid-template-columns:1.2fr 1fr;background:#19191d;border:1px solid #29292e;border-radius:17px;overflow:hidden;margin-bottom:35px;min-height:270px}
+.featured-image{width:100%;height:100%;min-height:270px;object-fit:cover;background:#252529}
+.featured-content{padding:27px;display:flex;flex-direction:column;justify-content:center}
+.eyebrow{font-size:11px;color:#ef435d;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.featured h2{font-size:27px;line-height:1.25;margin:12px 0}
+.featured p{color:#aaa;line-height:1.6}
+.story-meta{font-size:12px;color:#888;margin:12px 0}
+.read-link{display:inline-block;color:white;background:#c8102e;text-decoration:none;padding:12px 17px;border-radius:8px;font-weight:700;width:max-content}
+.section-heading{display:flex;justify-content:space-between;align-items:center;margin:30px 0 17px;gap:10px}
+.section-heading h2{margin:0;font-size:23px}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:5px 0 15px}
+.category-btn{white-space:nowrap;cursor:pointer;font-size:13px}
+.category-btn.active{background:#c8102e;border-color:#c8102e}
+.search-row{display:flex;gap:10px;margin-bottom:18px}
+.search-box{width:100%;outline:none;font-size:14px}
+.news-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.news-card{background:#19191d;border:1px solid #29292e;border-radius:13px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.news-image{width:100%;height:185px;object-fit:cover;background:#252529}
+.news-card-content{padding:16px;display:flex;flex-direction:column;flex:1}
+.news-category{font-size:10px;color:#f04a62;font-weight:800;text-transform:uppercase;letter-spacing:1px}
+.news-card h3{font-size:17px;line-height:1.4;margin:9px 0}
+.news-card p{font-size:13px;color:#aaa;line-height:1.55;margin:0 0 12px}
+.news-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:12px}
+.news-card-bottom a{color:#fff;text-decoration:none;font-size:13px;font-weight:700}
+.admin-label{color:#ff6378;font-size:11px;font-weight:800}
+.delete-btn{color:#ff7889;border-color:#71303a;padding:8px 10px;font-size:12px;cursor:pointer}
+.delete-btn:hover{background:#421b23}
+.status-message{text-align:center;color:#999;padding:35px 15px;grid-column:1/-1}
+.admin-bar{display:none;background:#25171b;border:1px solid #6c2634;border-radius:10px;padding:13px 15px;margin-bottom:20px;color:#ff9aaa;font-size:13px}
+.footer-note{color:#777;text-align:center;font-size:12px;margin-top:40px}
+@media(max-width:800px){
+.news-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.featured{grid-template-columns:1fr}
+.featured-image{height:230px;min-height:230px}
+}
+@media(max-width:520px){
+.news-wrap{padding:22px 13px 45px}
+.news-heading{font-size:31px}
+.news-grid{grid-template-columns:1fr}
+.news-image{height:210px}
+.featured-content{padding:20px}
+.featured h2{font-size:23px}
+}
+</style>
+</head>
+
+<body>
+
+<main class="news-wrap">
+
+<header class="news-top">
+  <div>
+    <div class="news-brand">UNITED HQ / NEWSROOM</div>
+    <h1 class="news-heading">UNITED <span>NEWS.</span></h1>
+    <p class="news-subtitle">Everything happening around Manchester United.</p>
+  </div>
+  <button class="refresh-btn" id="refreshBtn">↻ Refresh news</button>
+</header>
+
+<div class="admin-bar" id="adminBar">
+  ADMIN MODE — You can remove inappropriate or misleading articles.
+</div>
+
+<section id="featuredSection"></section>
+
+<div class="section-heading">
+  <h2>Latest stories</h2>
+  <span class="admin-label" id="adminStatus"></span>
+</div>
+
+<div class="filters" id="filters">
+  <button class="category-btn active" data-category="All">All News</button>
+  <button class="category-btn" data-category="Transfers">Transfers</button>
+  <button class="category-btn" data-category="First Team">First Team</button>
+  <button class="category-btn" data-category="Academy">Academy</button>
+  <button class="category-btn" data-category="Injury Updates">Injuries</button>
+  <button class="category-btn" data-category="Manager">Manager</button>
+  <button class="category-btn" data-category="Club News">Club News</button>
+</div>
+
+<div class="search-row">
+  <input class="search-box" id="searchInput"
+  type="search" placeholder="Search Manchester United news...">
+</div>
+
+<section class="news-grid" id="newsGrid">
+  <div class="status-message">Loading the latest news...</div>
+</section>
+
+<p class="footer-note">
+  UNITED HQ · Independent Manchester United community platform.
+  News belongs to its original publishers.
+</p>
+
+</main>
+
+<script>
+const SUPABASE_URL = "https://qmhhiggazbfekxspcogt.supabase.co";
+const SUPABASE_KEY = "sb_publishable_1fyQLrapatb2aoIUAbgNyw_SdNr3Bl2";
+
+const ADMIN_EMAILS = [
+  "clintonaijuka1@gmail.com",
+  "clintsajuks@gmail.com"
+];
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const grid = document.getElementById("newsGrid");
+const featured = document.getElementById("featuredSection");
+const adminBar = document.getElementById("adminBar");
+const adminStatus = document.getElementById("adminStatus");
+const searchInput = document.getElementById("searchInput");
+
+let articles = [];
+let selectedCategory = "All";
+let isAdmin = false;
+
+function safeImage(value) {
+  try {
+    const url = new URL(value);
+    return ["https:", "http:"].includes(url.protocol)
+      ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
+function formatDate(value) {
+  if (!value) return "Date unavailable";
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Date unavailable";
+
+  return date.toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  });
+}
+
+function makeElement(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
+function makeArticleLink(article) {
+  const link = document.createElement("a");
+  link.href = article.article_url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = "Read original article ↗";
+  return link;
+}
+
+async function checkAdmin() {
+  const { data, error } = await db.auth.getUser();
+
+  if (error || !data.user) {
+    isAdmin = false;
+    return;
+  }
+
+  const email = (data.user.email || "").toLowerCase();
+  isAdmin = ADMIN_EMAILS.includes(email);
+}
+
+async function loadNews() {
+  grid.innerHTML = "";
+  grid.append(makeElement("div", "status-message", "Loading news..."));
+
+  await checkAdmin();
+
+  let query = db
+    .from("uhq_news")
+    .select("*")
+    .order("published_at", { ascending: false })
+    .limit(100);
+
+  if (!isAdmin) {
+    query = query.eq("status", "published");
+  }
+
+  const { data, error } = await query;
+
+  if (error) {
+    grid.innerHTML = "";
+    grid.append(makeElement(
+      "div",
+      "status-message",
+      "Unable to load news. Please refresh the page."
+    ));
+    console.error(error);
+    return;
+  }
+
+  articles = data || [];
+
+  if (isAdmin) {
+    adminBar.style.display = "block";
+    adminStatus.textContent = "ADMIN ACCESS";
+  } else {
+    adminBar.style.display = "none";
+    adminStatus.textContent = "";
+  }
+
+  renderNews();
+}
+
+function renderFeatured(list) {
+  featured.innerHTML = "";
+
+  if (!list.length) return;
+
+  const article = list[0];
+  const section = makeElement("div", "featured");
+
+  const image = document.createElement("img");
+  image.className = "featured-image";
+  image.alt = article.title;
+  image.loading = "lazy";
+
+  const imageURL = safeImage(article.image_url);
+  image.src = imageURL || "https://placehold.co/900x600/19191d/ffffff?text=UNITED+HQ";
+
+  const content = makeElement("div", "featured-content");
+  content.append(makeElement("div", "eyebrow", "Featured story"));
+  content.append(makeElement("h2", "", article.title));
+  content.append(makeElement(
+    "div",
+    "story-meta",
+    `${article.source_name || "News"} · ${formatDate(article.published_at)}`
+  ));
+
+  if (article.summary) {
+    content.append(makeElement("p", "", article.summary));
+  }
+
+  content.append(makeArticleLink(article));
+
+  if (isAdmin) {
+    const button = makeElement("button", "delete-btn", "Delete article");
+    button.style.marginTop = "15px";
+    button.addEventListener("click", () => deleteArticle(article.id));
+    content.append(button);
+  }
+
+  section.append(image, content);
+  featured.append(section);
+}
+
+function createCard(article) {
+  const card = makeElement("article", "news-card");
+
+  const image = document.createElement("img");
+  image.className = "news-image";
+  image.alt = article.title;
+  image.loading = "lazy";
+  image.src = safeImage(article.image_url) ||
+    "https://placehold.co/700x450/19191d/ffffff?text=UNITED+HQ";
+
+  const content = makeElement("div", "news-card-content");
+
+  content.append(makeElement("div", "news-category", article.category || "Club News"));
+  content.append(makeElement("h3", "", article.title));
+
+  if (article.summary) {
+    content.append(makeElement("p", "", article.summary));
+  }
+
+  content.append(makeElement(
+    "div",
+    "story-meta",
+    `${article.source_name || "News"} · ${formatDate(article.published_at)}`
+  ));
+
+  const bottom = makeElement("div", "news-card-bottom");
+  bottom.append(makeArticleLink(article));
+
+  if (isAdmin) {
+    const button = makeElement("button", "delete-btn", "Delete");
+    button.addEventListener("click", () => deleteArticle(article.id));
+    bottom.append(button);
+  }
+
+  content.append(bottom);
+  card.append(image, content);
+
+  return card;
+}
+
+function renderNews() {
+  const search = searchInput.value.toLowerCase().trim();
+
+  const filtered = articles.filter(article => {
+    const matchesCategory =
+      selectedCategory === "All" ||
+      article.category === selectedCategory;
+
+    const matchesSearch =
+      !search ||
+      (article.title || "").toLowerCase().includes(search) ||
+      (article.summary || "").toLowerCase().includes(search);
+
+    return matchesCategory &&
+      matchesSearch &&
+      (isAdmin || article.status === "published");
+  });
+
+  renderFeatured(filtered);
+
+  grid.innerHTML = "";
+
+  if (!filtered.length) {
+    grid.append(makeElement(
+      "div",
+      "status-message",
+      "No news stories found in this category."
+    ));
+    return;
+  }
+
+  const startIndex = filtered.length > 1 ? 1 : 0;
+
+  filtered.slice(startIndex).forEach(article => {
+    grid.append(createCard(article));
+  });
+
+  if (filtered.length === 1) {
+    grid.append(createCard(filtered[0]));
+  }
+}
+
+async function deleteArticle(id) {
+  if (!isAdmin) {
+    alert("Administrator access required.");
+    return;
+  }
+
+  if (!confirm("Delete this news article permanently?")) return;
+
+  const { error } = await db
+    .from("uhq_news")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    alert("Could not delete article: " + error.message);
+    return;
+  }
+
+  articles = articles.filter(article => article.id !== id);
+  renderNews();
+}
+
+document.getElementById("refreshBtn").addEventListener(
+  "click",
+  loadNews
+);
+
+searchInput.addEventListener("input", renderNews);
+
+document.getElementById("filters").addEventListener("click", event => {
+  const button = event.target.closest("button[data-category]");
+  if (!button) return;
+
+  selectedCategory = button.dataset.category;
+
+  document.querySelectorAll(".category-btn").forEach(item => {
+    item.classList.toggle("active", item === button);
+  });
+
+  renderNews();
+});
+
+loadNews();
+
+// Refresh displayed news every minute.
+setInterval(loadNews, 60000);
+
+// Refresh when the visitor returns to the page.
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) loadNews();
+});
+</script>
+
+</body>
+</html>
+
