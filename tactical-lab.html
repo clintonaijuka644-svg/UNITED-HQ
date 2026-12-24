@@ -1,1 +1,943 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101113">
+<title>Tactical Lab | UNITED HQ</title>
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+<style>
+body {
+ background:#101113;
+ color:#fff;
+ font-family:Arial,sans-serif;
+}
+
+.tl-main {
+ max-width:1400px;
+ margin:auto;
+ padding:25px 18px 50px;
+}
+
+.tl-header {
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:25px;
+ gap:12px;
+}
+
+.tl-header a {
+ color:#ddd;
+ text-decoration:none;
+ font-size:12px;
+}
+
+.kicker {
+ color:#e23b50;
+ font-size:10px;
+ font-weight:bold;
+ letter-spacing:2px;
+}
+
+h1 {
+ font-size:32px;
+ margin:8px 0;
+}
+
+.subtitle {
+ color:#999;
+ font-size:12px;
+}
+
+.tl-layout {
+ display:grid;
+ grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);
+ gap:18px;
+ align-items:start;
+}
+
+.panel {
+ background:#191a1d;
+ border:1px solid #303136;
+ border-radius:12px;
+ padding:17px;
+ min-width:0;
+}
+
+.controls {
+ display:flex;
+ flex-wrap:wrap;
+ gap:12px;
+ margin-bottom:15px;
+}
+
+.field {
+ flex:1;
+ min-width:130px;
+}
+
+.field label {
+ display:block;
+ font-size:9px;
+ color:#999;
+ font-weight:bold;
+ letter-spacing:1px;
+ margin-bottom:7px;
+}
+
+.field select,
+.field input,
+.notes {
+ width:100%;
+ box-sizing:border-box;
+ background:#111214;
+ color:#fff;
+ border:1px solid #393a40;
+ border-radius:7px;
+ padding:11px;
+ font-size:12px;
+}
+
+.actions {
+ display:flex;
+ flex-wrap:wrap;
+ gap:8px;
+ margin:12px 0 16px;
+}
+
+.btn {
+ background:#292a2e;
+ border:1px solid #414147;
+ color:white;
+ border-radius:7px;
+ padding:11px 13px;
+ font-size:10px;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+.btn.primary {
+ background:#c8102e;
+ border-color:#c8102e;
+}
+
+.btn:active {
+ transform:scale(.97);
+}
+
+.status {
+ font-size:10px;
+ color:#aaa;
+ margin-left:auto;
+ align-self:center;
+}
+
+.pitch-wrap {
+ background:#121d18;
+ border:1px solid #34443a;
+ border-radius:10px;
+ padding:9px;
+}
+
+.pitch {
+ position:relative;
+ width:100%;
+ aspect-ratio:.82;
+ max-height:850px;
+ overflow:hidden;
+ border:2px solid #ffffff55;
+ border-radius:4px;
+ background:
+ repeating-linear-gradient(
+  0deg,
+  #17452d 0%,
+  #17452d 12.5%,
+  #194b31 12.5%,
+  #194b31 25%
+ );
+ touch-action:none;
+}
+
+.pitch:before {
+ content:"";
+ position:absolute;
+ left:0;
+ right:0;
+ top:50%;
+ border-top:2px solid #ffffff55;
+}
+
+.pitch:after {
+ content:"";
+ position:absolute;
+ width:26%;
+ aspect-ratio:1;
+ border:2px solid #ffffff55;
+ border-radius:50%;
+ left:37%;
+ top:50%;
+ transform:translateY(-50%);
+}
+
+.mark {
+ position:absolute;
+ border:2px solid #ffffff55;
+ pointer-events:none;
+}
+
+.top-box {
+ left:25%;
+ top:0;
+ width:50%;
+ height:15%;
+}
+
+.bottom-box {
+ left:25%;
+ bottom:0;
+ width:50%;
+ height:15%;
+}
+
+.top-small {
+ left:38%;
+ top:0;
+ width:24%;
+ height:6%;
+}
+
+.bottom-small {
+ left:38%;
+ bottom:0;
+ width:24%;
+ height:6%;
+}
+
+.player {
+ position:absolute;
+ transform:translate(-50%,-50%);
+ width:65px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:4px;
+ z-index:3;
+ cursor:grab;
+ user-select:none;
+ touch-action:none;
+}
+
+.shirt {
+ width:31px;
+ height:31px;
+ background:#d71935;
+ border:2px solid white;
+ border-radius:9px;
+ display:grid;
+ place-items:center;
+ font-size:10px;
+ font-weight:bold;
+ box-shadow:0 3px 8px #0008;
+}
+
+.player-name {
+ max-width:100%;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+ background:#101113e8;
+ padding:3px 5px;
+ border-radius:4px;
+ font-size:8px;
+ font-weight:bold;
+}
+
+.player-role {
+ font-size:7px;
+ color:#eee;
+ text-shadow:0 1px 3px black;
+}
+
+.player.selected .shirt {
+ outline:3px solid #ffd45c;
+ outline-offset:2px;
+}
+
+.legend {
+ display:flex;
+ justify-content:space-between;
+ flex-wrap:wrap;
+ gap:8px;
+ color:#999;
+ font-size:9px;
+ margin-top:12px;
+}
+
+.side h3 {
+ font-size:14px;
+ margin:0 0 12px;
+}
+
+.side p {
+ font-size:11px;
+ line-height:1.6;
+ color:#999;
+}
+
+.search {
+ width:100%;
+ box-sizing:border-box;
+ margin:10px 0;
+ background:#111214;
+ border:1px solid #393a40;
+ border-radius:7px;
+ padding:11px;
+ color:white;
+}
+
+.player-list {
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:7px;
+ max-height:350px;
+ overflow:auto;
+}
+
+.player-option {
+ background:#222327;
+ border:1px solid #38393e;
+ border-radius:7px;
+ padding:10px;
+ color:white;
+ text-align:left;
+ cursor:pointer;
+ min-width:0;
+}
+
+.player-option strong {
+ display:block;
+ font-size:10px;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+
+.player-option span {
+ display:block;
+ font-size:9px;
+ color:#999;
+ margin-top:4px;
+}
+
+.player-option.active {
+ border-color:#e23b50;
+ background:#32151c;
+}
+
+.selected-box {
+ background:#222327;
+ border:1px solid #38393e;
+ border-radius:8px;
+ padding:12px;
+ margin-top:15px;
+}
+
+.selected-box strong {
+ display:block;
+ font-size:11px;
+ margin-bottom:9px;
+}
+
+.selected-box select {
+ width:100%;
+ background:#111214;
+ color:white;
+ border:1px solid #393a40;
+ padding:10px;
+ border-radius:6px;
+}
+
+.notes {
+ min-height:100px;
+ resize:vertical;
+}
+
+.section-label {
+ display:block;
+ color:#999;
+ font-size:9px;
+ font-weight:bold;
+ margin:17px 0 8px;
+}
+
+.hint {
+ font-size:10px;
+ color:#999;
+ line-height:1.6;
+}
+
+@media(max-width:850px) {
+ .tl-layout {
+  grid-template-columns:1fr;
+ }
+
+ .tl-main {
+  padding:18px 12px 40px;
+ }
+
+ .pitch {
+  max-width:570px;
+  margin:auto;
+ }
+
+ .player-list {
+  max-height:250px;
+ }
+}
+
+@media(max-width:430px) {
+ h1 {font-size:27px;}
+ .panel {padding:11px;}
+ .player {width:48px;}
+ .shirt {width:27px;height:27px;}
+ .player-name {font-size:7px;max-width:53px;}
+ .btn {padding:10px;}
+}
+</style>
+</head>
+
+<body>
+
+<main class="tl-main">
+
+<header class="tl-header">
+ <div>
+  <div class="kicker">UNITED HQ • INTERACTIVE WORKSPACE</div>
+  <h1>Tactical Lab</h1>
+  <p class="subtitle">Build your starting XI. Shape your system. Create your game plan.</p>
+ </div>
+
+ <a href="index.html">
+  <i class="fa-solid fa-arrow-left"></i> Dashboard
+ </a>
+</header>
+
+<div class="tl-layout">
+
+<section class="panel">
+
+ <div class="controls">
+
+  <div class="field">
+   <label>FORMATION</label>
+   <select id="formation">
+    <option>4-3-3</option>
+    <option>4-2-3-1</option>
+    <option>4-4-2</option>
+    <option>3-4-2-1</option>
+    <option>3-5-2</option>
+   </select>
+  </div>
+
+  <div class="field">
+   <label>PLAN NAME</label>
+   <input id="teamName" maxlength="40" value="My United XI">
+  </div>
+
+ </div>
+
+ <div class="actions">
+  <button class="btn primary" id="saveBtn">
+   <i class="fa-solid fa-floppy-disk"></i> Save XI
+  </button>
+
+  <button class="btn" id="resetBtn">
+   <i class="fa-solid fa-rotate-left"></i> Reset
+  </button>
+
+  <button class="btn" id="shareBtn">
+   <i class="fa-solid fa-share-nodes"></i> Copy lineup
+  </button>
+
+  <span class="status" id="status">Ready to build</span>
+ </div>
+
+ <div class="pitch-wrap">
+  <div class="pitch" id="pitch">
+
+   <div class="mark top-box"></div>
+   <div class="mark bottom-box"></div>
+   <div class="mark top-small"></div>
+   <div class="mark bottom-small"></div>
+
+  </div>
+ </div>
+
+ <div class="legend">
+  <span><i class="fa-solid fa-shirt" style="color:#e32636"></i> Starting XI</span>
+  <span>Drag shirts to reposition players</span>
+ </div>
+
+ <label class="section-label">TACTICAL APPROACH</label>
+
+ <select id="tactics" class="field" style="width:100%;padding:11px;background:#111214;color:white;border:1px solid #393a40;border-radius:7px">
+  <option>Balanced possession</option>
+  <option>High press</option>
+  <option>Fast counter-attacks</option>
+  <option>Wide attacking play</option>
+  <option>Low defensive block</option>
+  <option>Control the midfield</option>
+ </select>
+
+ <label class="section-label" for="notes">MATCH NOTES</label>
+ <textarea id="notes" class="notes" maxlength="500" placeholder="Add your instructions, key roles or match plan..."></textarea>
+
+</section>
+
+<aside class="panel side">
+
+ <h3><i class="fa-solid fa-users" style="color:#e23b50"></i> United player pool</h3>
+
+ <p>Select a player and assign them to a position on the pitch. You can also select a shirt first and then choose a player.</p>
+
+ <input class="search" id="playerSearch" placeholder="Search players...">
+
+ <div class="player-list" id="playerList"></div>
+
+ <div class="selected-box">
+  <strong id="selectedTitle">Select a position</strong>
+
+  <select id="assignSelect">
+   <option value="">Choose a player</option>
+  </select>
+ </div>
+
+ <p class="hint">
+  Saved lineups are stored in this browser on this device. They are not published to your UNITED HQ account.
+ </p>
+
+</aside>
+
+</div>
+
+<footer style="text-align:center;color:#777;font-size:9px;margin-top:25px">
+ UNITED HQ • TACTICAL LAB
+</footer>
+
+</main>
+
+<script>
+const players = [
+ ["Senne Lammens","GK"],
+ ["Diogo Dalot","DEF"],
+ ["Noussair Mazraoui","DEF"],
+ ["Matthijs de Ligt","DEF"],
+ ["Harry Maguire","DEF"],
+ ["Lisandro Martínez","DEF"],
+ ["Luke Shaw","DEF"],
+ ["Patrick Dorgu","DEF"],
+ ["Leny Yoro","DEF"],
+ ["Ayden Heaven","DEF"],
+ ["Bruno Fernandes","MID"],
+ ["Kobbie Mainoo","MID"],
+ ["Mason Mount","MID"],
+ ["Manuel Ugarte","MID"],
+ ["Amad","FWD"],
+ ["Bryan Mbeumo","FWD"],
+ ["Matheus Cunha","FWD"],
+ ["Benjamin Šeško","FWD"],
+ ["Joshua Zirkzee","FWD"],
+ ["Shea Lacey","FWD"],
+ ["Jack Fletcher","MID"],
+ ["Tyler Fletcher","MID"],
+ ["Harry Amass","DEF"]
+].map(p=>({name:p[0],pos:p[1]}));
+
+const formations = {
+
+ "4-3-3":[
+  ["GK",50,91],["RB",82,75],["RCB",61,79],
+  ["LCB",39,79],["LB",18,75],["CM",67,57],
+  ["DM",50,64],["CM",33,57],["RW",80,28],
+  ["ST",50,17],["LW",20,28]
+ ],
+
+ "4-2-3-1":[
+  ["GK",50,91],["RB",82,75],["RCB",61,79],
+  ["LCB",39,79],["LB",18,75],["DM",62,62],
+  ["DM",38,62],["RW",80,37],["AM",50,43],
+  ["LW",20,37],["ST",50,16]
+ ],
+
+ "4-4-2":[
+  ["GK",50,91],["RB",82,75],["RCB",61,79],
+  ["LCB",39,79],["LB",18,75],["RM",80,50],
+  ["CM",61,58],["CM",39,58],["LM",20,50],
+  ["ST",60,20],["ST",40,20]
+ ],
+
+ "3-4-2-1":[
+  ["GK",50,91],["CB",70,78],["CB",50,81],
+  ["CB",30,78],["RWB",83,55],["CM",62,62],
+  ["CM",38,62],["LWB",17,55],["AM",65,34],
+  ["AM",35,34],["ST",50,16]
+ ],
+
+ "3-5-2":[
+  ["GK",50,91],["CB",70,78],["CB",50,81],
+  ["CB",30,78],["RWB",84,55],["CM",68,62],
+  ["DM",50,68],["CM",32,62],["LWB",16,55],
+  ["ST",60,19],["ST",40,19]
+ ]
+
+};
+
+const defaults = [
+ "Senne Lammens",
+ "Diogo Dalot",
+ "Matthijs de Ligt",
+ "Lisandro Martínez",
+ "Luke Shaw",
+ "Bruno Fernandes",
+ "Kobbie Mainoo",
+ "Mason Mount",
+ "Amad",
+ "Benjamin Šeško",
+ "Bryan Mbeumo"
+];
+
+let formation = "4-3-3";
+let selectedSlot = 0;
+let slots = [];
+let dragIndex = -1;
+
+const pitch = document.getElementById("pitch");
+const playerList = document.getElementById("playerList");
+const assignSelect = document.getElementById("assignSelect");
+const statusEl = document.getElementById("status");
+
+const storageKey = "uhq_tactical_lab_v1";
+
+function setStatus(text) {
+ statusEl.textContent = text;
+}
+
+function buildSlots(resetNames=true) {
+
+ const shape = formations[formation];
+
+ slots = shape.map((p,i)=>({
+  role:p[0],
+  x:p[1],
+  y:p[2],
+  name:resetNames ? (defaults[i] || "") : (slots[i]?.name || defaults[i] || "")
+ }));
+
+ selectedSlot = 0;
+
+ renderPitch();
+ updateSelection();
+}
+
+function renderPitch() {
+
+ pitch.querySelectorAll(".player").forEach(el=>el.remove());
+
+ slots.forEach((slot,i)=>{
+
+  const token = document.createElement("button");
+
+  token.type = "button";
+  token.className = "player" + (i===selectedSlot ? " selected" : "");
+  token.style.left = slot.x + "%";
+  token.style.top = slot.y + "%";
+  token.dataset.index = i;
+
+  const shirt = document.createElement("span");
+  shirt.className = "shirt";
+  shirt.textContent = String(i+1).padStart(2,"0");
+
+  const name = document.createElement("span");
+  name.className = "player-name";
+  name.textContent = slot.name || "Choose player";
+
+  const role = document.createElement("span");
+  role.className = "player-role";
+  role.textContent = slot.role;
+
+  token.append(shirt,name,role);
+
+  token.addEventListener("click",()=>{
+   if(dragIndex===i) return;
+
+   selectedSlot=i;
+   renderPitch();
+   updateSelection();
+  });
+
+  token.addEventListener("pointerdown",e=>{
+   dragIndex=i;
+   token.setPointerCapture(e.pointerId);
+  });
+
+  token.addEventListener("pointermove",e=>{
+
+   if(dragIndex!==i || !(e.buttons & 1)) return;
+
+   const rect=pitch.getBoundingClientRect();
+
+   slots[i].x=Math.max(7,Math.min(93,
+    ((e.clientX-rect.left)/rect.width)*100
+   ));
+
+   slots[i].y=Math.max(5,Math.min(95,
+    ((e.clientY-rect.top)/rect.height)*100
+   ));
+
+   token.style.left=slots[i].x+"%";
+   token.style.top=slots[i].y+"%";
+
+  });
+
+  token.addEventListener("pointerup",()=>{
+   if(dragIndex===i){
+    dragIndex=-1;
+    selectedSlot=i;
+    renderPitch();
+    updateSelection();
+   }
+  });
+
+  token.addEventListener("pointercancel",()=>{
+   dragIndex=-1;
+  });
+
+  pitch.appendChild(token);
+
+ });
+
+}
+
+function updateSelection() {
+
+ const slot=slots[selectedSlot];
+
+ if(!slot) return;
+
+ document.getElementById("selectedTitle").textContent =
+  "Position "+(selectedSlot+1)+" • "+slot.role;
+
+ assignSelect.innerHTML =
+  '<option value="">Choose a player</option>' +
+  players.map(p=>
+   '<option value="'+escapeHTML(p.name)+'">'+
+   escapeHTML(p.name)+' • '+p.pos+
+   '</option>'
+  ).join("");
+
+ assignSelect.value=slot.name || "";
+
+ renderPlayers();
+}
+
+function renderPlayers() {
+
+ const query=document.getElementById("playerSearch")
+  .value.toLowerCase().trim();
+
+ playerList.innerHTML="";
+
+ players
+ .filter(p=>p.name.toLowerCase().includes(query))
+ .forEach(p=>{
+
+  const button=document.createElement("button");
+
+  button.type="button";
+  button.className="player-option";
+
+  const strong=document.createElement("strong");
+  strong.textContent=p.name;
+
+  const span=document.createElement("span");
+  span.textContent=p.pos;
+
+  button.append(strong,span);
+
+  button.addEventListener("click",()=>{
+
+   slots[selectedSlot].name=p.name;
+
+   renderPitch();
+   updateSelection();
+
+   setStatus(p.name+" assigned");
+
+  });
+
+  playerList.appendChild(button);
+
+ });
+
+}
+
+function escapeHTML(value) {
+ return String(value).replace(/[&<>"']/g,char=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[char]));
+}
+
+assignSelect.addEventListener("change",()=>{
+
+ slots[selectedSlot].name=assignSelect.value;
+
+ renderPitch();
+ updateSelection();
+
+ setStatus("Position updated");
+
+});
+
+document.getElementById("formation")
+.addEventListener("change",event=>{
+
+ formation=event.target.value;
+
+ buildSlots(true);
+
+ setStatus("Formation changed to "+formation);
+
+});
+
+document.getElementById("playerSearch")
+.addEventListener("input",renderPlayers);
+
+document.getElementById("saveBtn")
+.addEventListener("click",()=>{
+
+ const data={
+  formation,
+  name:document.getElementById("teamName").value,
+  tactics:document.getElementById("tactics").value,
+  notes:document.getElementById("notes").value,
+  slots
+ };
+
+ try {
+
+  localStorage.setItem(storageKey,JSON.stringify(data));
+
+  setStatus("XI saved on this device");
+
+ } catch(error) {
+
+  setStatus("Could not save in this browser");
+
+ }
+
+});
+
+document.getElementById("resetBtn")
+.addEventListener("click",()=>{
+
+ formation="4-3-3";
+
+ document.getElementById("formation").value=formation;
+ document.getElementById("teamName").value="My United XI";
+ document.getElementById("tactics").selectedIndex=0;
+ document.getElementById("notes").value="";
+
+ buildSlots(true);
+
+ setStatus("Board reset");
+
+});
+
+document.getElementById("shareBtn")
+.addEventListener("click",async()=>{
+
+ const textOut =
+  document.getElementById("teamName").value+
+  " • "+formation+"\n"+
+  slots.map((s,i)=>
+   (i+1)+". "+s.role+": "+(s.name||"Unassigned")
+  ).join("\n")+
+  "\nApproach: "+
+  document.getElementById("tactics").value+
+  "\nNotes: "+
+  document.getElementById("notes").value;
+
+ try {
+
+  await navigator.clipboard.writeText(textOut);
+
+  setStatus("Lineup copied to clipboard");
+
+ } catch(error) {
+
+  setStatus("Clipboard unavailable");
+
+ }
+
+});
+
+function loadSaved() {
+
+ try {
+
+  const raw=localStorage.getItem(storageKey);
+
+  if(!raw) return false;
+
+  const data=JSON.parse(raw);
+
+  if(!formations[data.formation] || !Array.isArray(data.slots))
+   return false;
+
+  formation=data.formation;
+
+  document.getElementById("formation").value=formation;
+  document.getElementById("teamName").value=data.name || "My United XI";
+  document.getElementById("tactics").value=data.tactics || "Balanced possession";
+  document.getElementById("notes").value=data.notes || "";
+
+  slots=data.slots.map((s,i)=>({
+   role:s.role || formations[formation][i]?.[0] || "POS",
+   x:Number(s.x) || 50,
+   y:Number(s.y) || 50,
+   name:s.name || ""
+  }));
+
+  selectedSlot=0;
+
+  renderPitch();
+  updateSelection();
+
+  return true;
+
+ } catch(error) {
+
+  return false;
+
+ }
+
+}
+
+if(!loadSaved()) {
+ buildSlots(true);
+}
+
+</script>
+
+</body>
+</html>
+
