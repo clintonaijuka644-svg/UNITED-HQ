@@ -22,6 +22,7 @@ body{margin:0;background:#101113;color:#f5f5f5;font-family:Arial,sans-serif}
 .top-actions{display:flex;gap:10px;flex-wrap:wrap}
 button,.action-link{border:0;padding:11px 15px;border-radius:8px;background:#252629;color:white;cursor:pointer;text-decoration:none;font-weight:600}
 button:hover,.action-link:hover{background:#38393d}
+button:disabled{opacity:.6;cursor:wait}
 .logout{background:#c8102e}
 .section-title{font-size:18px;margin:30px 0 14px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
@@ -51,13 +52,35 @@ td{color:#eee}
 .error{color:#ff8585;padding:15px;background:#321b1e;border-radius:9px;margin-top:15px}
 .hidden{display:none!important}
 .loading{text-align:center;color:#aaa;padding:35px}
-@media(max-width:850px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* LIVE ACTIVITY */
+.live-status{display:flex;align-items:center;gap:7px;color:#aaa;font-size:12px}
+.live-dot{width:9px;height:9px;border-radius:50%;background:#36c979;box-shadow:0 0 10px #36c979}
+.activity-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:15px}
+.activity-card{background:#191a1e;border:1px solid #292a2f;border-radius:13px;padding:19px;min-width:0}
+.activity-card h3{font-size:15px;margin:0 0 15px}
+.activity-list{display:flex;flex-direction:column;gap:0}
+.activity-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #2a2b30}
+.activity-item:last-child{border-bottom:0}
+.activity-main{display:flex;align-items:center;gap:10px;min-width:0}
+.activity-icon{width:34px;height:34px;flex-shrink:0;border-radius:9px;background:#292a30;display:grid;place-items:center;color:#ddd}
+.activity-name{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.activity-sub{font-size:11px;color:#999;margin-top:4px}
+.activity-count{font-size:13px;font-weight:700;color:#eee;white-space:nowrap}
+.activity-time{font-size:11px;color:#999;white-space:nowrap}
+.empty-state{color:#888;font-size:13px;padding:15px 0}
+.last-updated{color:#999;font-size:11px}
+@media(max-width:850px){
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.activity-grid{grid-template-columns:1fr}
+}
 @media(max-width:480px){
 .admin-wrap{width:92%;margin:22px auto}
 .stat-card{padding:14px}
 .stat-value{font-size:24px}
 .brand{font-size:19px}
 .chart{gap:5px}
+.panel,.activity-card{padding:14px}
 }
 </style>
 </head>
@@ -84,6 +107,7 @@ td{color:#eee}
 
 <main id="dashboard" class="hidden">
 
+<!-- GROWTH OVERVIEW -->
 <h2 class="section-title">Growth overview</h2>
 <div class="stats">
 
@@ -113,6 +137,61 @@ td{color:#eee}
 
 </div>
 
+<!-- LIVE ACTIVITY MONITOR -->
+<h2 class="section-title">Live activity monitor</h2>
+
+<div class="stats">
+
+<div class="stat-card">
+<div class="stat-icon"><i class="fa-solid fa-circle-dot"></i></div>
+<div class="stat-value" id="liveVisitors">0</div>
+<div class="stat-label">Recently active visitors — last 5 minutes</div>
+</div>
+
+<div class="stat-card">
+<div class="stat-icon"><i class="fa-solid fa-file-lines"></i></div>
+<div class="stat-value" id="livePageViews">0</div>
+<div class="stat-label">Page visits — last 5 minutes</div>
+</div>
+
+</div>
+
+<div class="activity-grid">
+
+<div class="activity-card">
+<div class="panel-heading">
+<h3><i class="fa-solid fa-chart-simple"></i> Recently visited pages</h3>
+<span class="live-status"><span class="live-dot"></span> Recent activity</span>
+</div>
+<div id="livePages" class="activity-list">
+<div class="empty-state">Waiting for visitor activity...</div>
+</div>
+</div>
+
+<div class="activity-card">
+<div class="panel-heading">
+<h3><i class="fa-solid fa-clock-rotate-left"></i> Recent visits</h3>
+<span class="muted">Latest 15 events</span>
+</div>
+<div id="recentActivity" class="activity-list">
+<div class="empty-state">Loading activity...</div>
+</div>
+</div>
+
+</div>
+
+<div class="panel">
+<div class="panel-heading">
+<span class="live-status"><span class="live-dot"></span> Monitoring enabled</span>
+<span class="last-updated" id="lastUpdated">Waiting for first update...</span>
+</div>
+<div class="muted">
+Activity is based on recorded page visits within the last five minutes.
+It does not guarantee that a visitor is still viewing the page.
+</div>
+</div>
+
+<!-- VISITOR ACTIVITY -->
 <h2 class="section-title">Visitor activity</h2>
 <div class="panel">
 <div class="panel-heading">
@@ -161,6 +240,7 @@ td{color:#eee}
 <div class="chart" id="registrationChart"></div>
 </div>
 
+<!-- MEMBERS -->
 <h2 class="section-title">Recently registered members</h2>
 <div class="panel">
 <div class="panel-heading">
@@ -179,6 +259,7 @@ td{color:#eee}
 </div>
 </div>
 
+<!-- POPULAR PAGES -->
 <h2 class="section-title">Most visited pages</h2>
 <div class="panel">
 <div class="table-wrap">
@@ -197,6 +278,9 @@ Registered member information is available only to authorised administrators.
 <br><br>
 Visitor statistics start accumulating after the tracking script is installed.
 Registration history is based on profile creation dates.
+<br><br>
+The Live Activity Monitor shows recent recorded page visits. It does not track
+a visitor's exact location or prove that a visitor remains on a page.
 </div>
 
 </main>
@@ -214,6 +298,9 @@ const ADMIN_EMAILS=[
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 
+let refreshTimer=null;
+let dashboardLoading=false;
+
 function escapeHTML(value){
 return String(value??"").replace(/[&<>"']/g,char=>({
 "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
@@ -229,11 +316,29 @@ if(!value)return "Unknown";
 return new Date(value).toLocaleDateString();
 }
 
+function timeText(value){
+if(!value)return "Unknown time";
+
+const date=new Date(value);
+const seconds=Math.max(0,Math.floor((Date.now()-date.getTime())/1000));
+
+if(seconds<60)return "Just now";
+if(seconds<3600)return Math.floor(seconds/60)+" min ago";
+if(seconds<86400)return Math.floor(seconds/3600)+" hr ago";
+
+return date.toLocaleString();
+}
+
 function showError(message){
 $("loading").classList.add("hidden");
 $("dashboard").classList.add("hidden");
 $("accessError").textContent=message;
 $("accessError").classList.remove("hidden");
+
+if(refreshTimer){
+clearInterval(refreshTimer);
+refreshTimer=null;
+}
 }
 
 function localDayStart(date){
@@ -278,10 +383,80 @@ style="height:${Math.max(3,d.count/maximum*100)}%"></div>
 `).join("");
 }
 
+/* LIVE ACTIVITY RENDERING */
+function renderLiveActivity(events){
+
+const fiveMinutesAgo=Date.now()-(5*60*1000);
+
+const recentEvents=events.filter(event=>{
+return new Date(event.visited_at).getTime()>=fiveMinutesAgo;
+});
+
+const visitors=new Set(recentEvents.map(event=>event.visitor_id));
+
+$("liveVisitors").textContent=number(visitors.size);
+$("livePageViews").textContent=number(recentEvents.length);
+
+/* Recently visited pages */
+const pageCounts={};
+
+recentEvents.forEach(event=>{
+const path=event.page_path||"/";
+pageCounts[path]=(pageCounts[path]||0)+1;
+});
+
+const popularRecentPages=Object.entries(pageCounts)
+.sort((a,b)=>b[1]-a[1])
+.slice(0,8);
+
+$("livePages").innerHTML=popularRecentPages.length
+?popularRecentPages.map(([path,count])=>`
+<div class="activity-item">
+<div class="activity-main">
+<div class="activity-icon">
+<i class="fa-solid fa-file-lines"></i>
+</div>
+<div>
+<div class="activity-name">${escapeHTML(path)}</div>
+<div class="activity-sub">Recent page activity</div>
+</div>
+</div>
+<div class="activity-count">${number(count)} visits</div>
+</div>
+`).join("")
+:`<div class="empty-state">No page visits recorded in the last five minutes.</div>`;
+
+/* Latest recorded visits */
+const latest=events.slice(0,15);
+
+$("recentActivity").innerHTML=latest.length
+?latest.map(event=>`
+<div class="activity-item">
+<div class="activity-main">
+<div class="activity-icon">
+<i class="fa-solid fa-user"></i>
+</div>
+<div>
+<div class="activity-name">${escapeHTML(event.page_path||"/")}</div>
+<div class="activity-sub">${event.user_id?"Registered visitor":"Anonymous visitor"}</div>
+</div>
+</div>
+<div class="activity-time">${escapeHTML(timeText(event.visited_at))}</div>
+</div>
+`).join("")
+:`<div class="empty-state">No recent visits recorded.</div>`;
+
+$("lastUpdated").textContent="Last updated: "+new Date().toLocaleTimeString();
+}
+
 async function loadDashboard(){
+
+if(dashboardLoading)return;
+dashboardLoading=true;
 $("refreshButton").disabled=true;
 
 try{
+
 const {data:{user},error:userError}=await db.auth.getUser();
 if(userError)throw userError;
 
@@ -291,6 +466,7 @@ return;
 }
 
 const email=(user.email||"").toLowerCase();
+
 if(!ADMIN_EMAILS.includes(email)){
 showError("Access denied. This account is not an authorised UNITED HQ administrator.");
 return;
@@ -298,6 +474,7 @@ return;
 
 const now=new Date();
 const thirtyDaysAgo=new Date(now.getTime()-30*24*60*60*1000);
+
 const sevenDaysAgo=new Date(now);
 sevenDaysAgo.setHours(0,0,0,0);
 sevenDaysAgo.setDate(sevenDaysAgo.getDate()-6);
@@ -352,6 +529,7 @@ const events=eventsResult.data||[];
 const members=membersResult.data||[];
 const registrations=recentRegistrationsResult.data||[];
 
+/* Growth statistics */
 const unique=new Set(events.map(e=>e.visitor_id));
 const todayKey=now.toLocaleDateString();
 
@@ -374,12 +552,16 @@ $("newMembers").textContent=number(newMembersResult.count);
 $("todayRegistrations").textContent=number(todayRegistrationsResult.count);
 $("weeklyRegistrations").textContent=number(registrations.length);
 
-// Visitor chart
+/* Live activity */
+renderLiveActivity(events);
+
+/* Visitor chart */
 const visitorDaily=[];
 
 for(let i=6;i>=0;i--){
 const day=localDayStart(now);
 day.setDate(day.getDate()-i);
+
 const next=new Date(day);
 next.setDate(next.getDate()+1);
 
@@ -408,12 +590,13 @@ $("visitorChart").innerHTML=visitorDaily.map(d=>`
 </div>
 `).join("");
 
-// Registration chart
+/* Registration chart */
 makeDailyChart(registrations,"registrationChart","registration");
 
-// Members table
+/* Members table */
 $("membersTable").innerHTML=members.length
 ?members.map(member=>{
+
 const name=member.full_name||"Unnamed member";
 const initials=name.trim().charAt(0).toUpperCase()||"?";
 
@@ -427,22 +610,28 @@ return `
 <td>${escapeHTML(member.username||"—")}</td>
 <td>${escapeHTML(dateText(member.created_at))}</td>
 </tr>`;
+
 }).join("")
 :`<tr><td colspan="3">No registered profiles found.</td></tr>`;
 
-// Popular pages
+/* Popular pages */
 const pageCounts={};
+
 events.forEach(event=>{
 const path=event.page_path||"/";
 pageCounts[path]=(pageCounts[path]||0)+1;
 });
 
 const popularPages=Object.entries(pageCounts)
-.sort((a,b)=>b[1]-a[1]).slice(0,10);
+.sort((a,b)=>b[1]-a[1])
+.slice(0,10);
 
 $("pagesTable").innerHTML=popularPages.length
 ?popularPages.map(([page,count])=>`
-<tr><td>${escapeHTML(page)}</td><td>${number(count)}</td></tr>
+<tr>
+<td>${escapeHTML(page)}</td>
+<td>${number(count)}</td>
+</tr>
 `).join("")
 :`<tr><td colspan="2">No visits recorded yet.</td></tr>`;
 
@@ -451,22 +640,20 @@ $("accessError").classList.add("hidden");
 $("dashboard").classList.remove("hidden");
 
 }catch(error){
+
 console.error(error);
 showError("Could not load dashboard data: "+(error.message||"Unknown error"));
+
 }finally{
+
+dashboardLoading=false;
 $("refreshButton").disabled=false;
+
 }
 }
 
+/* Manual refresh */
 $("refreshButton").addEventListener("click",loadDashboard);
 
-$("logoutButton").addEventListener("click",async()=>{
-const {error}=await db.auth.signOut();
-if(error){alert(error.message);return;}
-location.href="account.html";
-});
-
-loadDashboard();
-</script>
-</body>
-</html>
+/* Sign out */
+$("logo
