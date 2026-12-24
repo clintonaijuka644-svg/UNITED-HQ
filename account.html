@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#101113">
   <title>UNITED HQ | Account</title>
   <link rel="stylesheet" href="style.css">
+
   <style>
     .account-page {
       min-height: 100vh;
@@ -15,6 +16,7 @@
       padding: 24px;
       background: #101113;
     }
+
     .account-card {
       width: 100%;
       max-width: 440px;
@@ -23,9 +25,20 @@
       border: 1px solid #303239;
       border-radius: 16px;
     }
+
     .account-card h1 { margin: 0 0 8px; }
-    .account-subtitle { color: #a4a6ad; margin-bottom: 25px; }
-    .account-tabs { display: flex; gap: 10px; margin-bottom: 22px; }
+
+    .account-subtitle {
+      color: #a4a6ad;
+      margin-bottom: 25px;
+    }
+
+    .account-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
     .account-tabs button {
       flex: 1;
       padding: 11px;
@@ -35,17 +48,21 @@
       color: #fff;
       cursor: pointer;
     }
+
     .account-tabs button.active {
       background: #da2028;
       border-color: #da2028;
     }
+
     .account-field { margin-bottom: 16px; }
+
     .account-field label {
       display: block;
       margin-bottom: 7px;
       color: #c7c8cd;
       font-size: 13px;
     }
+
     .account-field input {
       width: 100%;
       padding: 13px;
@@ -55,6 +72,7 @@
       color: #fff;
       box-sizing: border-box;
     }
+
     .account-submit {
       width: 100%;
       padding: 13px;
@@ -65,12 +83,19 @@
       font-weight: 700;
       cursor: pointer;
     }
+
+    .account-submit:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
     .account-message {
       margin-top: 16px;
       font-size: 13px;
       line-height: 1.5;
       color: #c7c8cd;
     }
+
     .account-back {
       display: block;
       margin-top: 22px;
@@ -79,187 +104,308 @@
       text-decoration: none;
       font-size: 13px;
     }
-    [hidden] { display: none !important; }
+
+    [hidden] {
+      display: none !important;
+    }
   </style>
 </head>
-<body>
-  <main class="account-page">
-    <section class="account-card">
-      <h1>UNITED HQ</h1>
-      <p class="account-subtitle">Join the Manchester United community.</p>
 
-      <div class="account-tabs">
-        <button type="button" id="login-tab" class="active">Log in</button>
-        <button type="button" id="register-tab">Create account</button>
+<body>
+
+<main class="account-page">
+  <section class="account-card">
+
+    <h1>UNITED HQ</h1>
+    <p class="account-subtitle">
+      Join the Manchester United community.
+    </p>
+
+    <div class="account-tabs">
+      <button type="button" id="login-tab" class="active">
+        Log in
+      </button>
+
+      <button type="button" id="register-tab">
+        Create account
+      </button>
+    </div>
+
+    <form id="login-form">
+
+      <div class="account-field">
+        <label for="login-email">Email address</label>
+        <input
+          id="login-email"
+          type="email"
+          required
+          autocomplete="email">
       </div>
 
-      <form id="login-form">
-        <div class="account-field">
-          <label for="login-email">Email address</label>
-          <input id="login-email" type="email" required autocomplete="email">
-        </div>
-        <div class="account-field">
-          <label for="login-password">Password</label>
-          <input id="login-password" type="password" required autocomplete="current-password">
-        </div>
-        <button class="account-submit" type="submit">Log in</button>
-      </form>
+      <div class="account-field">
+        <label for="login-password">Password</label>
+        <input
+          id="login-password"
+          type="password"
+          required
+          autocomplete="current-password">
+      </div>
 
-      <form id="register-form" hidden>
-        <div class="account-field">
-          <label for="register-name">Full name</label>
-          <input id="register-name" type="text" required maxlength="60" autocomplete="name">
-        </div>
-        <div class="account-field">
-          <label for="register-username">Username</label>
-          <input id="register-username" type="text" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" placeholder="e.g. unitedfan10" autocomplete="username">
-        </div>
-        <div class="account-field">
-          <label for="register-email">Email address</label>
-          <input id="register-email" type="email" required autocomplete="email">
-        </div>
-        <div class="account-field">
-          <label for="register-password">Password</label>
-          <input id="register-password" type="password" required minlength="8" autocomplete="new-password">
-        </div>
-        <button class="account-submit" type="submit">Create account</button>
-      </form>
+      <button class="account-submit" type="submit">
+        Log in
+      </button>
 
-      <p id="account-message" class="account-message" aria-live="polite"></p>
-      <a class="account-back" href="index.html">← Back to dashboard</a>
-    </section>
-  </main>
+    </form>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-client.js?v=1"></script>
- <script>
+    <form id="register-form" hidden>
+
+      <div class="account-field">
+        <label for="register-name">Full name</label>
+        <input
+          id="register-name"
+          type="text"
+          required
+          maxlength="60"
+          autocomplete="name">
+      </div>
+
+      <div class="account-field">
+        <label for="register-username">Username</label>
+        <input
+          id="register-username"
+          type="text"
+          required
+          minlength="3"
+          maxlength="24"
+          pattern="[A-Za-z0-9_]+"
+          placeholder="e.g. unitedfan10"
+          autocomplete="username">
+      </div>
+
+      <div class="account-field">
+        <label for="register-email">Email address</label>
+        <input
+          id="register-email"
+          type="email"
+          required
+          autocomplete="email">
+      </div>
+
+      <div class="account-field">
+        <label for="register-password">Password</label>
+        <input
+          id="register-password"
+          type="password"
+          required
+          minlength="8"
+          autocomplete="new-password">
+      </div>
+
+      <button class="account-submit" type="submit">
+        Create account
+      </button>
+
+    </form>
+
+    <p
+      id="account-message"
+      class="account-message"
+      aria-live="polite">
+    </p>
+
+    <a class="account-back" href="index.html">
+      ← Back to dashboard
+    </a>
+
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-client.js?v=1"></script>
+
+<script>
 document.addEventListener("DOMContentLoaded", async () => {
+
   const client = window.uhqSupabase;
+
   const loginForm = document.getElementById("login-form");
   const registerForm = document.getElementById("register-form");
+
+  const loginTab = document.getElementById("login-tab");
+  const registerTab = document.getElementById("register-tab");
+
   const tabs = document.querySelector(".account-tabs");
   const message = document.getElementById("account-message");
-
-  const panel = document.createElement("div");
-  panel.hidden = true;
-  panel.style.cssText = "margin-top:20px;padding:18px;background:#101216;border:1px solid #383a42;border-radius:12px;";
-  panel.innerHTML = `
-    <h2>You're signed in</h2>
-    <p id="current-account-email" style="color:#aaa;overflow-wrap:anywhere"></p>
-    <button id="account-signout" type="button"
-      style="width:100%;padding:12px;background:#da2028;color:white;border:0;border-radius:8px;font-weight:bold">
-      Sign out
-    </button>
-  `;
-  message.before(panel);
 
   function showMessage(text, color = "#c7c8cd") {
     message.textContent = text;
     message.style.color = color;
   }
 
-  function showSession(session) {
-    const active = Boolean(session);
+  function redirectToProfile() {
+    showMessage("Login successful. Opening your profile...", "#55c987");
 
-    tabs.hidden = active;
-    loginForm.hidden = active;
-    registerForm.hidden = active;
-    panel.hidden = !active;
-
-    if (active) {
-      panel.querySelector("#current-account-email").textContent =
-        session.user.email || "Signed-in account";
-      showMessage("Your UNITED HQ account is active.", "#55c987");
-    } else {
-      showMessage("You are signed out.");
-    }
+    window.location.replace("profile.html");
   }
 
-  document.getElementById("login-tab").onclick = () => {
+  if (!client) {
+    showMessage(
+      "Account connection failed. Please refresh the page.",
+      "#ff7373"
+    );
+    return;
+  }
+
+  // If a member is already signed in, open their profile.
+  const { data: sessionData, error: sessionError } =
+    await client.auth.getSession();
+
+  if (sessionError) {
+    showMessage(sessionError.message, "#ff7373");
+    return;
+  }
+
+  if (sessionData.session) {
+    redirectToProfile();
+    return;
+  }
+
+  // Switch to login.
+  loginTab.addEventListener("click", () => {
     loginForm.hidden = false;
     registerForm.hidden = true;
-    document.getElementById("login-tab").classList.add("active");
-    document.getElementById("register-tab").classList.remove("active");
-    showMessage("");
-  };
 
-  document.getElementById("register-tab").onclick = () => {
+    loginTab.classList.add("active");
+    registerTab.classList.remove("active");
+
+    showMessage("");
+  });
+
+  // Switch to registration.
+  registerTab.addEventListener("click", () => {
     loginForm.hidden = true;
     registerForm.hidden = false;
-    document.getElementById("register-tab").classList.add("active");
-    document.getElementById("login-tab").classList.remove("active");
-    showMessage("");
-  };
 
+    registerTab.classList.add("active");
+    loginTab.classList.remove("active");
+
+    showMessage("");
+  });
+
+  // LOGIN
   loginForm.addEventListener("submit", async event => {
     event.preventDefault();
-    const button = loginForm.querySelector("button[type='submit']");
+
+    const button = loginForm.querySelector(
+      "button[type='submit']"
+    );
+
     button.disabled = true;
     showMessage("Signing in...");
 
-    const { data, error } = await client.auth.signInWithPassword({
-      email: document.getElementById("login-email").value.trim(),
-      password: document.getElementById("login-password").value
-    });
+    try {
 
-    button.disabled = false;
+      const { data, error } =
+        await client.auth.signInWithPassword({
+          email: document
+            .getElementById("login-email")
+            .value.trim(),
 
-    if (error) {
-      showMessage(error.message, "#ff7373");
-      return;
+          password: document
+            .getElementById("login-password")
+            .value
+        });
+
+      if (error) {
+        showMessage(error.message, "#ff7373");
+        return;
+      }
+
+      if (data.session) {
+        redirectToProfile();
+      } else {
+        showMessage(
+          "Login completed, but no active session was returned.",
+          "#ff7373"
+        );
+      }
+
+    } catch (error) {
+      showMessage(
+        error.message || "Unable to sign in. Please try again.",
+        "#ff7373"
+      );
+
+    } finally {
+      button.disabled = false;
     }
-
-    showSession(data.session);
   });
 
+  // REGISTRATION
   registerForm.addEventListener("submit", async event => {
     event.preventDefault();
-    const button = registerForm.querySelector("button[type='submit']");
+
+    const button = registerForm.querySelector(
+      "button[type='submit']"
+    );
+
     button.disabled = true;
     showMessage("Creating your account...");
 
-    const { data, error } = await client.auth.signUp({
-      email: document.getElementById("register-email").value.trim(),
-      password: document.getElementById("register-password").value,
-      options: {
-        data: {
-          full_name: document.getElementById("register-name").value.trim(),
-          username: document.getElementById("register-username").value.trim().toLowerCase()
-        }
+    try {
+
+      const { data, error } =
+        await client.auth.signUp({
+
+          email: document
+            .getElementById("register-email")
+            .value.trim(),
+
+          password: document
+            .getElementById("register-password")
+            .value,
+
+          options: {
+            data: {
+              full_name: document
+                .getElementById("register-name")
+                .value.trim(),
+
+              username: document
+                .getElementById("register-username")
+                .value.trim()
+                .toLowerCase()
+            }
+          }
+        });
+
+      if (error) {
+        showMessage(error.message, "#ff7373");
+        return;
       }
-    });
 
-    button.disabled = false;
+      if (data.session) {
+        redirectToProfile();
+      } else {
+        showMessage(
+          "Your account has been created. Check your email for the verification link. Once verified, return here to log in.",
+          "#55c987"
+        );
+      }
 
-    if (error) {
-      showMessage(error.message, "#ff7373");
-      return;
-    }
+    } catch (error) {
+      showMessage(
+        error.message || "Unable to create your account.",
+        "#ff7373"
+      );
 
-    if (data.session) {
-      showSession(data.session);
-    } else {
-      showMessage("Account created. Check your email for the verification link before logging in.", "#55c987");
+    } finally {
+      button.disabled = false;
     }
   });
 
-  panel.querySelector("#account-signout").onclick = async () => {
-    const { error } = await client.auth.signOut();
-
-    if (error) {
-      showMessage(error.message, "#ff7373");
-      return;
-    }
-
-    showSession(null);
-  };
-
-  const { data, error } = await client.auth.getSession();
-
-  if (error) showMessage(error.message, "#ff7373");
-
-  showSession(data?.session || null);
 });
- </script>
+</script>
+
 </body>
 </html>
