@@ -418,209 +418,286 @@ UNITED HQ <span>·</span> AN UNOFFICIAL MANCHESTER UNITED FAN PROJECT
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-client.js?v=1"></script>
 
-<script>
-document.addEventListener("DOMContentLoaded",async()=>{
+<script>;
 
-const client=window.uhqSupabase;
 
-const $=id=>document.getElementById(id);
+document.addEventListener("DOMContentLoaded", async () => {
 
-const loading=$("profileLoading");
-const loginRequired=$("loginRequired");
-const profileContent=$("profileContent");
-const status=$("profile-save-status");
+  const client = window.uhqSupabase;
+  const $ = id => document.getElementById(id);
 
-if(!client){
-loading.textContent="Unable to connect to the UNITED HQ account service. Please refresh the page.";
-return;
-}
+  const loading = $("profileLoading");
+  const loginRequired = $("loginRequired");
+  const profileContent = $("profileContent");
+  const status = $("profile-save-status");
 
-function setStatus(text,color="#aaa"){
-status.textContent=text;
-status.style.color=color;
-}
+  let currentAvatarUrl = null;
 
-function initials(name){
-return (name||"U").trim().charAt(0).toUpperCase()||"U";
-}
+  if (!client) {
+    loading.textContent =
+      "Unable to connect to UNITED HQ. Please refresh the page.";
+    return;
+  }
 
-function updateAvatar(name,avatarUrl){
+  function setStatus(text, color = "#aaa") {
+    status.textContent = text;
+    status.style.color = color;
+  }
 
-const letter=initials(name);
+  function initials(name) {
+    return (name || "U").trim().charAt(0).toUpperCase() || "U";
+  }
 
-$("topAvatar").textContent=letter;
+  function updateAvatar(name, avatarUrl) {
+    const letter = initials(name);
 
-if(avatarUrl){
-$("largeAvatar").innerHTML=
-`<img src="${String(avatarUrl).replace(/"/g,"&quot;")}" alt="Profile photo">`;
-}else{
-$("largeAvatar").textContent=letter;
-}
-}
+    $("topAvatar").textContent = letter;
 
-async function loadProfile(){
+    if (avatarUrl) {
+      $("largeAvatar").replaceChildren();
 
-try{
+      const img = document.createElement("img");
+      img.src = avatarUrl;
+      img.alt = "Profile photo";
 
-const {data:{user},error:authError}=await client.auth.getUser();
+      $("largeAvatar").appendChild(img);
+    } else {
+      $("largeAvatar").textContent = letter;
+    }
+  }
 
-if(authError)throw authError;
+  function requireLogin() {
+    loading.hidden = true;
+    profileContent.hidden = true;
+    loginRequired.hidden = false;
 
-if(!user){
-loading.hidden=true;
-loginRequired.hidden=false;
-return;
-}
+    // Send signed-out visitors to the shared login page.
+    setTimeout(() => {
+      window.location.replace("account.html?next=profile.html");
+    }, 1200);
+  }
 
-const {data:profile,error}=await client
-.from("uhq_profiles")
-.select("id,full_name,username,bio,avatar_url")
-.eq("id",user.id)
-.maybeSingle();
+  async function loadProfile() {
 
-if(error)throw error;
+    try {
 
-const metadata=user.user_metadata||{};
+      const { data: sessionData, error: sessionError } =
+        await client.auth.getSession();
 
-const fullName=profile?.full_name||metadata.full_name||"";
-const username=profile?.username||metadata.username||"";
-const bio=profile?.bio||"";
+      if (sessionError) throw sessionError;
 
-$("profile-name").value=fullName;
-$("profile-username").value=username;
-$("profile-bio").value=bio;
+      if (!sessionData.session) {
+        requireLogin();
+        return;
+      }
 
-$("displayName").textContent=fullName||"UNITED HQ Member";
-$("displayUsername").textContent=username?"@"+username:"Set your username";
+      const { data: userData, error: authError } =
+        await client.auth.getUser();
 
-$("accountEmail").textContent=user.email||"Email unavailable";
+      if (authError) throw authError;
 
-updateAvatar(fullName,profile?.avatar_url);
+      const user = userData.user;
 
-loading.hidden=true;
-profileContent.hidden=false;
+      if (!user) {
+        requireLogin();
+        return;
+      }
 
-}catch(error){
+      const { data: profile, error } = await client
+        .from("uhq_profiles")
+        .select("id,full_name,username,bio,avatar_url")
+        .eq("id", user.id)
+        .maybeSingle();
 
-console.error(error);
-loading.textContent="Could not load your profile: "+error.message;
+      if (error) throw error;
 
-}
-}
+      const metadata = user.user_metadata || {};
 
-$("save-profile").addEventListener("click",async()=>{
+      const fullName =
+        profile?.full_name || metadata.full_name || "";
 
-const button=$("save-profile");
+      const username =
+        profile?.username || metadata.username || "";
 
-const fullName=$("profile-name").value.trim();
-const username=$("profile-username").value.trim().toLowerCase();
-const bio=$("profile-bio").value.trim();
+      const bio = profile?.bio || "";
 
-if(!fullName){
-setStatus("Please enter your full name.","#ff7373");
-return;
-}
+      currentAvatarUrl = profile?.avatar_url || null;
 
-if(!/^[a-zA-Z0-9_]{3,24}$/.test(username)){
-setStatus("Username must be 3–24 characters using letters, numbers or underscores.","#ff7373");
-return;
-}
+      $("profile-name").value = fullName;
+      $("profile-username").value = username;
+      $("profile-bio").value = bio;
 
-button.disabled=true;
-setStatus("Saving your profile...");
+      $("displayName").textContent =
+        fullName || "UNITED HQ Member";
 
-try{
+      $("displayUsername").textContent =
+        username ? "@" + username : "Set your username";
 
-const {data:{user},error:authError}=await client.auth.getUser();
+      $("accountEmail").textContent =
+        user.email || "Email unavailable";
 
-if(authError)throw authError;
-if(!user)throw new Error("Your session has expired. Please sign in again.");
+      updateAvatar(fullName, currentAvatarUrl);
 
-const {data:existing,error:readError}=await client
-.from("uhq_profiles")
-.select("id")
-.eq("id",user.id)
-.maybeSingle();
+      loading.hidden = true;
+      profileContent.hidden = false;
 
-if(readError)throw readError;
+    } catch (error) {
 
-let result;
+      console.error("Profile loading error:", error);
 
-const profileData={
-full_name:fullName,
-username:username,
-bio:bio,
-updated_at:new Date().toISOString()
-};
+      const message = error.message || "";
 
-if(existing){
+      if (
+        error.name === "AuthSessionMissingError" ||
+        message.toLowerCase().includes("auth session missing")
+      ) {
+        requireLogin();
+        return;
+      }
 
-result=await client
-.from("uhq_profiles")
-.update(profileData)
-.eq("id",user.id);
+      loading.textContent =
+        "Could not load your profile: " + message;
 
-}else{
+    }
+  }
 
-result=await client
-.from("uhq_profiles")
-.insert({
-id:user.id,
-...profileData
+  $("save-profile").addEventListener("click", async () => {
+
+    const button = $("save-profile");
+
+    const fullName = $("profile-name").value.trim();
+
+    const username = $("profile-username")
+      .value.trim().toLowerCase();
+
+    const bio = $("profile-bio").value.trim();
+
+    if (!fullName) {
+      setStatus("Please enter your full name.", "#ff7373");
+      return;
+    }
+
+    if (!/^[a-zA-Z0-9_]{3,24}$/.test(username)) {
+      setStatus(
+        "Username must be 3–24 characters using letters, numbers or underscores.",
+        "#ff7373"
+      );
+      return;
+    }
+
+    button.disabled = true;
+    setStatus("Saving your profile...");
+
+    try {
+
+      const { data: sessionData, error: sessionError } =
+        await client.auth.getSession();
+
+      if (sessionError) throw sessionError;
+
+      if (!sessionData.session) {
+        requireLogin();
+        return;
+      }
+
+      const user = sessionData.session.user;
+
+      const profileData = {
+        full_name: fullName,
+        username: username,
+        bio: bio,
+        updated_at: new Date().toISOString()
+      };
+
+      const { data: existing, error: readError } = await client
+        .from("uhq_profiles")
+        .select("id")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (readError) throw readError;
+
+      let result;
+
+      if (existing) {
+
+        result = await client
+          .from("uhq_profiles")
+          .update(profileData)
+          .eq("id", user.id);
+
+      } else {
+
+        result = await client
+          .from("uhq_profiles")
+          .insert({
+            id: user.id,
+            ...profileData
+          });
+
+      }
+
+      if (result.error) throw result.error;
+
+      const { error: metadataError } =
+        await client.auth.updateUser({
+          data: {
+            full_name: fullName,
+            username: username
+          }
+        });
+
+      if (metadataError) throw metadataError;
+
+      $("displayName").textContent = fullName;
+      $("displayUsername").textContent = "@" + username;
+
+      // Keep the existing profile photo.
+      updateAvatar(fullName, currentAvatarUrl);
+
+      setStatus(
+        "Your profile has been saved successfully.",
+        "#55c987"
+      );
+
+    } catch (error) {
+
+      console.error(error);
+
+      setStatus(
+        "Unable to save: " + error.message,
+        "#ff7373"
+      );
+
+    } finally {
+
+      button.disabled = false;
+
+    }
+
+  });
+
+  $("profileSignout").addEventListener("click", async () => {
+
+    const button = $("profileSignout");
+    button.disabled = true;
+
+    const { error } = await client.auth.signOut();
+
+    if (error) {
+      alert("Sign out failed: " + error.message);
+      button.disabled = false;
+      return;
+    }
+
+    window.location.replace("account.html");
+
+  });
+
+  await loadProfile();
+
 });
 
-}
-
-if(result.error)throw result.error;
-
-/* Keep account metadata aligned */
-await client.auth.updateUser({
-data:{
-full_name:fullName,
-username:username
-}
-});
-
-$("displayName").textContent=fullName;
-$("displayUsername").textContent="@"+username;
-
-updateAvatar(fullName,null);
-
-setStatus("Your profile has been saved successfully.","#55c987");
-
-}catch(error){
-
-console.error(error);
-setStatus("Unable to save: "+error.message,"#ff7373");
-
-}finally{
-
-button.disabled=false;
-
-}
-
-});
-
-$("profileSignout").addEventListener("click",async()=>{
-
-const button=$("profileSignout");
-button.disabled=true;
-
-const {error}=await client.auth.signOut();
-
-if(error){
-alert("Sign out failed: "+error.message);
-button.disabled=false;
-return;
-}
-
-location.href="account.html";
-
-});
-
-await loadProfile();
-
-});
 </script>
 
 </body>
