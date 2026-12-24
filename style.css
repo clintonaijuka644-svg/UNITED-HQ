@@ -195,17 +195,26 @@ button, a {
   border-radius: 7px;
   cursor: pointer;
 }
-
 .user-avatar {
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 50%;
-  background: #393a3e;
-  font-weight: 700;
+  background: #1c1c1f;
+  border: 1px solid #c8102e;
+  color: #ffffff;
+  font-size: 18px;
+  text-decoration: none;
+  transition: 0.25s ease;
 }
 
+.user-avatar:hover {
+  background: #c8102e;
+  color: #ffffff;
+  transform: scale(1.06);
+}
 .welcome {
   min-height: 155px;
   background: linear-gradient(110deg, #301217, #191a1d 75%);
