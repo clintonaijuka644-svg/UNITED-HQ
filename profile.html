@@ -2,225 +2,626 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101113">
-  <title>My Profile | UNITED HQ</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101113">
+<title>My Profile | UNITED HQ</title>
 
-  <link rel="stylesheet" href="style.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+<style>
+*{box-sizing:border-box}
+
+.profile-header{
+display:flex;
+align-items:center;
+gap:22px;
+flex-wrap:wrap;
+padding:25px;
+background:linear-gradient(120deg,#202127,#17181d);
+border:1px solid #303239;
+border-radius:16px;
+margin-bottom:22px;
+}
+
+.profile-avatar-large{
+width:90px;
+height:90px;
+border-radius:50%;
+background:#c8102e;
+display:grid;
+place-items:center;
+font-size:32px;
+font-weight:800;
+color:white;
+overflow:hidden;
+flex-shrink:0;
+}
+
+.profile-avatar-large img{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+.profile-header-info h2{
+margin:8px 0;
+font-size:25px;
+}
+
+.profile-header-info p{
+color:#aaa;
+margin:0;
+font-size:13px;
+}
+
+.eyebrow{
+font-size:10px;
+letter-spacing:1.5px;
+font-weight:800;
+color:#c8102e;
+}
+
+.profile-header-action{
+margin-left:auto;
+color:#55c987;
+font-size:12px;
+}
+
+.profile-layout{
+display:grid;
+grid-template-columns:1.4fr 1fr;
+gap:18px;
+}
+
+.profile-main-panel,.profile-section-card{
+padding:22px;
+}
+
+.profile-field{
+margin-top:20px;
+}
+
+.profile-field label{
+display:block;
+font-size:12px;
+color:#bbb;
+margin-bottom:8px;
+}
+
+.profile-field input,
+.profile-field textarea{
+width:100%;
+padding:13px;
+border:1px solid #383a42;
+border-radius:9px;
+background:#101216;
+color:white;
+font:inherit;
+font-size:13px;
+outline:none;
+}
+
+.profile-field input:focus,
+.profile-field textarea:focus{
+border-color:#c8102e;
+}
+
+.profile-field textarea{
+resize:vertical;
+}
+
+.profile-save-button{
+margin-top:20px;
+width:100%;
+cursor:pointer;
+}
+
+.profile-setting-row{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:12px;
+padding:15px 0;
+border-bottom:1px solid #303239;
+color:#ddd;
+font-size:12px;
+text-decoration:none;
+}
+
+.profile-setting-row:last-child{
+border-bottom:0;
+}
+
+.profile-setting-row strong{
+color:#aaa;
+font-size:11px;
+}
+
+.profile-heading-icon{
+color:#c8102e;
+}
+
+.profile-side-column{
+display:flex;
+flex-direction:column;
+gap:18px;
+}
+
+.account-email{
+overflow-wrap:anywhere;
+color:#ddd;
+font-size:12px;
+}
+
+.account-action{
+width:100%;
+padding:12px;
+margin-top:15px;
+border:1px solid #383a42;
+border-radius:8px;
+background:#24252a;
+color:white;
+cursor:pointer;
+font-weight:700;
+}
+
+.account-action.logout{
+background:#c8102e;
+border-color:#c8102e;
+}
+
+.profile-message{
+font-size:12px;
+margin-top:13px;
+line-height:1.5;
+}
+
+.auth-required{
+max-width:520px;
+margin:70px auto;
+padding:30px;
+background:#191b20;
+border:1px solid #303239;
+border-radius:15px;
+text-align:center;
+}
+
+.auth-required i{
+font-size:35px;
+color:#c8102e;
+margin-bottom:15px;
+}
+
+.auth-required p{
+color:#aaa;
+line-height:1.6;
+font-size:13px;
+}
+
+.auth-required a{
+display:inline-block;
+padding:12px 20px;
+background:#c8102e;
+border-radius:8px;
+color:white;
+text-decoration:none;
+font-weight:700;
+margin-top:10px;
+}
+
+@media(max-width:850px){
+.profile-layout{grid-template-columns:1fr}
+}
+
+@media(max-width:480px){
+.profile-header{padding:17px}
+.profile-main-panel,.profile-section-card{padding:16px}
+.profile-avatar-large{width:70px;height:70px}
+.profile-header-info h2{font-size:21px}
+}
+</style>
 </head>
 
 <body>
+
 <div class="app">
 
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-mark">U</div>
-      <div>
-        <h2>UNITED<span>HQ</span></h2>
-        <small>FOOTBALL INTELLIGENCE</small>
-      </div>
-    </div>
+<aside class="sidebar">
 
-    <div class="club-label">CLUB</div>
-
-    <nav class="navigation">
-      <a href="index.html"><i class="fa-solid fa-house"></i> Overview</a>
-      <a href="fixtures.html"><i class="fa-regular fa-calendar"></i> Fixtures</a>
-      <a href="live.html"><i class="fa-solid fa-bolt"></i> Live Centre</a>
-      <a href="standings.html"><i class="fa-solid fa-ranking-star"></i> Standings</a>
-      <a href="squad.html"><i class="fa-solid fa-users"></i> Squad</a>
-      <a href="analytics.html"><i class="fa-solid fa-chart-line"></i> Analytics</a>
-      <a href="tactical-lab.html"><i class="fa-solid fa-chess-board"></i> Tactical Lab</a>
-      <a href="news.html"><i class="fa-regular fa-newspaper"></i> News</a>
-    </nav>
-
-    <div class="sidebar-bottom">
-      <div class="season-card">
-        <span>SEASON</span>
-        <strong>2026 / 27</strong>
-        <small>Premier League</small>
-      </div>
-      <div class="sidebar-footer">UNOFFICIAL FAN PLATFORM</div>
-    </div>
-  </aside>
-
-  <main class="main-content">
-
-    <header class="topbar">
-      <div class="page-heading">
-        <span>ACCOUNT / PERSONAL SPACE</span>
-        <h1>My Profile</h1>
-      </div>
-
-      <div class="top-actions">
-        <a href="index.html" class="icon-button" aria-label="Back to overview">
-          <i class="fa-solid fa-house"></i>
-        </a>
-        <div class="user-avatar">U</div>
-      </div>
-    </header>
-
-    <section class="profile-header">
-      <div class="profile-avatar-large">U</div>
-
-      <div class="profile-header-info">
-        <span class="eyebrow">UNITED HQ MEMBER</span>
-        <h2>My Profile</h2>
-        <p>Your personal space on UNITED HQ.</p>
-      </div>
-
-      <div class="profile-header-action">
-        <span><i class="fa-solid fa-circle-check"></i> Account profile</span>
-      </div>
-    </section>
-
-    <section class="profile-layout">
-
-      <article class="panel profile-main-panel">
-        <div class="panel-heading">
-          <div>
-            <span class="eyebrow">PERSONAL DETAILS</span>
-            <h3>Personal information</h3>
-          </div>
-          <i class="fa-regular fa-user profile-heading-icon"></i>
-        </div>
-
-        <div class="profile-field">
-          <label for="profile-name">Full name</label>
-          <input id="profile-name" type="text" placeholder="Enter your full name">
-        </div>
-
-        <div class="profile-field">
-          <label for="profile-username">Username</label>
-          <input id="profile-username" type="text" placeholder="@username">
-        </div>
-
-        <div class="profile-field">
-          <label for="profile-bio">About me</label>
-          <textarea id="profile-bio" rows="4" placeholder="Tell us a little about yourself..."></textarea>
-        </div>
-<button class="primary-button profile-save-button" id="save-profile" type="button">
-  SAVE PROFILE <i class="fa-solid fa-arrow-right"></i>
-</button>
-
-<p id="profile-save-status" style="margin-top:12px;font-size:11px;color:#aaa;"></p>
-      </article>
-
-      <div class="profile-side-column">
-
-        <article class="panel profile-section-card">
-          <div class="panel-heading">
-            <div>
-              <span class="eyebrow">ACCOUNT</span>
-              <h3>Account settings</h3>
-            </div>
-            <i class="fa-solid fa-gear profile-heading-icon"></i>
-          </div>
-
-          <a href="#" class="profile-setting-row">
-            <span><i class="fa-regular fa-envelope"></i> Email address</span>
-            <i class="fa-solid fa-chevron-right"></i>
-          </a>
-
-          <a href="#" class="profile-setting-row">
-            <span><i class="fa-solid fa-lock"></i> Password and security</span>
-            <i class="fa-solid fa-chevron-right"></i>
-          </a>
-
-          <a href="#" class="profile-setting-row">
-            <span><i class="fa-regular fa-bell"></i> Notifications</span>
-            <i class="fa-solid fa-chevron-right"></i>
-          </a>
-        </article>
-
-        <article class="panel profile-section-card">
-          <div class="panel-heading">
-            <div>
-              <span class="eyebrow">PREFERENCES</span>
-              <h3>My preferences</h3>
-            </div>
-            <i class="fa-solid fa-sliders profile-heading-icon"></i>
-          </div>
-
-          <a href="#" class="profile-setting-row">
-            <span><i class="fa-solid fa-futbol"></i> Favourite club</span>
-            <strong>Manchester United</strong>
-          </a>
-
-          <a href="#" class="profile-setting-row">
-            <span><i class="fa-solid fa-palette"></i> Appearance</span>
-            <strong>Dark</strong>
-          </a>
-        </article>
-
-      </div>
-    </section>
-
-    <footer class="main-footer">
-      UNITED HQ <span>·</span> AN UNOFFICIAL MANCHESTER UNITED FAN PROJECT
-    </footer>
-
-  </main>
+<div class="brand">
+<div class="brand-mark">U</div>
+<div>
+<h2>UNITED<span>HQ</span></h2>
+<small>FOOTBALL INTELLIGENCE</small>
+</div>
 </div>
 
+<div class="club-label">CLUB</div>
+
+<nav class="navigation">
+<a href="index.html"><i class="fa-solid fa-house"></i> Overview</a>
+<a href="fixtures.html"><i class="fa-regular fa-calendar"></i> Fixtures</a>
+<a href="live.html"><i class="fa-solid fa-bolt"></i> Live Centre</a>
+<a href="standings.html"><i class="fa-solid fa-ranking-star"></i> Standings</a>
+<a href="squad.html"><i class="fa-solid fa-users"></i> Squad</a>
+<a href="analytics.html"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+<a href="tactical-lab.html"><i class="fa-solid fa-chess-board"></i> Tactical Lab</a>
+<a href="news.html"><i class="fa-regular fa-newspaper"></i> News</a>
+<a href="messages.html"><i class="fa-solid fa-envelope"></i> Messages</a>
+</nav>
+
+<div class="sidebar-bottom">
+<div class="season-card">
+<span>SEASON</span>
+<strong>2026 / 27</strong>
+<small>Premier League</small>
+</div>
+<div class="sidebar-footer">UNOFFICIAL FAN PLATFORM</div>
+</div>
+
+</aside>
+
+<main class="main-content">
+
+<header class="topbar">
+<div class="page-heading">
+<span>ACCOUNT / PERSONAL SPACE</span>
+<h1>My Profile</h1>
+</div>
+
+<div class="top-actions">
+<a href="index.html" class="icon-button" aria-label="Back to overview">
+<i class="fa-solid fa-house"></i>
+</a>
+<div class="user-avatar" id="topAvatar">U</div>
+</div>
+</header>
+
+<div id="profileLoading" style="padding:40px;text-align:center;color:#aaa">
+<i class="fa-solid fa-spinner fa-spin"></i>
+Loading your account...
+</div>
+
+<div id="loginRequired" class="auth-required" hidden>
+<i class="fa-solid fa-user-lock"></i>
+<h2>Sign in to your profile</h2>
+<p>Your UNITED HQ profile is connected to your main website account. Sign in once to access your personal space.</p>
+<a href="account.html">Go to login / registration</a>
+</div>
+
+<div id="profileContent" hidden>
+
+<section class="profile-header">
+
+<div class="profile-avatar-large" id="largeAvatar">U</div>
+
+<div class="profile-header-info">
+<span class="eyebrow">UNITED HQ MEMBER</span>
+<h2 id="displayName">Member</h2>
+<p id="displayUsername">@username</p>
+</div>
+
+<div class="profile-header-action">
+<i class="fa-solid fa-circle-check"></i> Account connected
+</div>
+
+</section>
+
+<section class="profile-layout">
+
+<article class="panel profile-main-panel">
+
+<div class="panel-heading">
+<div>
+<span class="eyebrow">PERSONAL DETAILS</span>
+<h3>Personal information</h3>
+</div>
+<i class="fa-regular fa-user profile-heading-icon"></i>
+</div>
+
+<div class="profile-field">
+<label for="profile-name">Full name</label>
+<input id="profile-name" type="text" maxlength="60" placeholder="Enter your full name">
+</div>
+
+<div class="profile-field">
+<label for="profile-username">Username</label>
+<input id="profile-username" type="text" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" placeholder="Your username">
+</div>
+
+<div class="profile-field">
+<label for="profile-bio">About me</label>
+<textarea id="profile-bio" rows="4" maxlength="300" placeholder="Tell the UNITED HQ community about yourself..."></textarea>
+</div>
+
+<button class="primary-button profile-save-button" id="save-profile" type="button">
+SAVE PROFILE <i class="fa-solid fa-arrow-right"></i>
+</button>
+
+<p id="profile-save-status" class="profile-message" aria-live="polite"></p>
+
+</article>
+
+<div class="profile-side-column">
+
+<article class="panel profile-section-card">
+
+<div class="panel-heading">
+<div>
+<span class="eyebrow">ACCOUNT</span>
+<h3>Account settings</h3>
+</div>
+<i class="fa-solid fa-gear profile-heading-icon"></i>
+</div>
+
+<div class="profile-setting-row">
+<span><i class="fa-regular fa-envelope"></i> Email address</span>
+</div>
+
+<div class="account-email" id="accountEmail">Loading...</div>
+
+<div class="profile-setting-row">
+<span><i class="fa-solid fa-shield-halved"></i> Authentication</span>
+<strong>Supabase</strong>
+</div>
+
+<a href="account.html" class="profile-setting-row">
+<span><i class="fa-solid fa-lock"></i> Account and password</span>
+<i class="fa-solid fa-chevron-right"></i>
+</a>
+
+<button class="account-action logout" id="profileSignout" type="button">
+<i class="fa-solid fa-right-from-bracket"></i> Sign out
+</button>
+
+</article>
+
+<article class="panel profile-section-card">
+
+<div class="panel-heading">
+<div>
+<span class="eyebrow">PREFERENCES</span>
+<h3>My preferences</h3>
+</div>
+<i class="fa-solid fa-sliders profile-heading-icon"></i>
+</div>
+
+<div class="profile-setting-row">
+<span><i class="fa-solid fa-futbol"></i> Favourite club</span>
+<strong>Manchester United</strong>
+</div>
+
+<div class="profile-setting-row">
+<span><i class="fa-solid fa-palette"></i> Appearance</span>
+<strong>Dark</strong>
+</div>
+
+</article>
+
+</div>
+</section>
+
+</div>
+
+<footer class="main-footer">
+UNITED HQ <span>·</span> AN UNOFFICIAL MANCHESTER UNITED FAN PROJECT
+</footer>
+
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-client.js?v=1"></script>
+
 <script>
-document.addEventListener("DOMContentLoaded", () => {
-  const nameInput = document.getElementById("profile-name");
-  const usernameInput = document.getElementById("profile-username");
-  const bioInput = document.getElementById("profile-bio");
-  const saveButton = document.getElementById("save-profile");
-  const status = document.getElementById("profile-save-status");
+document.addEventListener("DOMContentLoaded",async()=>{
 
-  const fields = {
-    name: nameInput,
-    username: usernameInput,
-    bio: bioInput
-  };
+const client=window.uhqSupabase;
 
-  // Restore saved profile
-  try {
-    const saved = JSON.parse(
-      localStorage.getItem("unitedHQProfile") || "{}"
-    );
+const $=id=>document.getElementById(id);
 
-    nameInput.value = saved.name || "";
-    usernameInput.value = saved.username || "";
-    bioInput.value = saved.bio || "";
-  } catch (error) {
-    console.error("Profile loading error:", error);
-  }
+const loading=$("profileLoading");
+const loginRequired=$("loginRequired");
+const profileContent=$("profileContent");
+const status=$("profile-save-status");
 
-  saveButton.addEventListener("click", () => {
-    const profile = {
-      name: fields.name.value.trim(),
-      username: fields.username.value.trim(),
-      bio: fields.bio.value.trim()
-    };
+if(!client){
+loading.textContent="Unable to connect to the UNITED HQ account service. Please refresh the page.";
+return;
+}
 
-    try {
-      localStorage.setItem(
-        "unitedHQProfile",
-        JSON.stringify(profile)
-      );
+function setStatus(text,color="#aaa"){
+status.textContent=text;
+status.style.color=color;
+}
 
-      status.textContent = "Profile saved successfully.";
-      status.style.color = "#55c987";
+function initials(name){
+return (name||"U").trim().charAt(0).toUpperCase()||"U";
+}
 
-    } catch (error) {
-      console.error("Profile saving error:", error);
-      status.textContent = "Unable to save profile.";
-      status.style.color = "#e32636";
-    }
-  });
+function updateAvatar(name,avatarUrl){
+
+const letter=initials(name);
+
+$("topAvatar").textContent=letter;
+
+if(avatarUrl){
+$("largeAvatar").innerHTML=
+`<img src="${String(avatarUrl).replace(/"/g,"&quot;")}" alt="Profile photo">`;
+}else{
+$("largeAvatar").textContent=letter;
+}
+}
+
+async function loadProfile(){
+
+try{
+
+const {data:{user},error:authError}=await client.auth.getUser();
+
+if(authError)throw authError;
+
+if(!user){
+loading.hidden=true;
+loginRequired.hidden=false;
+return;
+}
+
+const {data:profile,error}=await client
+.from("uhq_profiles")
+.select("id,full_name,username,bio,avatar_url")
+.eq("id",user.id)
+.maybeSingle();
+
+if(error)throw error;
+
+const metadata=user.user_metadata||{};
+
+const fullName=profile?.full_name||metadata.full_name||"";
+const username=profile?.username||metadata.username||"";
+const bio=profile?.bio||"";
+
+$("profile-name").value=fullName;
+$("profile-username").value=username;
+$("profile-bio").value=bio;
+
+$("displayName").textContent=fullName||"UNITED HQ Member";
+$("displayUsername").textContent=username?"@"+username:"Set your username";
+
+$("accountEmail").textContent=user.email||"Email unavailable";
+
+updateAvatar(fullName,profile?.avatar_url);
+
+loading.hidden=true;
+profileContent.hidden=false;
+
+}catch(error){
+
+console.error(error);
+loading.textContent="Could not load your profile: "+error.message;
+
+}
+}
+
+$("save-profile").addEventListener("click",async()=>{
+
+const button=$("save-profile");
+
+const fullName=$("profile-name").value.trim();
+const username=$("profile-username").value.trim().toLowerCase();
+const bio=$("profile-bio").value.trim();
+
+if(!fullName){
+setStatus("Please enter your full name.","#ff7373");
+return;
+}
+
+if(!/^[a-zA-Z0-9_]{3,24}$/.test(username)){
+setStatus("Username must be 3–24 characters using letters, numbers or underscores.","#ff7373");
+return;
+}
+
+button.disabled=true;
+setStatus("Saving your profile...");
+
+try{
+
+const {data:{user},error:authError}=await client.auth.getUser();
+
+if(authError)throw authError;
+if(!user)throw new Error("Your session has expired. Please sign in again.");
+
+const {data:existing,error:readError}=await client
+.from("uhq_profiles")
+.select("id")
+.eq("id",user.id)
+.maybeSingle();
+
+if(readError)throw readError;
+
+let result;
+
+const profileData={
+full_name:fullName,
+username:username,
+bio:bio,
+updated_at:new Date().toISOString()
+};
+
+if(existing){
+
+result=await client
+.from("uhq_profiles")
+.update(profileData)
+.eq("id",user.id);
+
+}else{
+
+result=await client
+.from("uhq_profiles")
+.insert({
+id:user.id,
+...profileData
+});
+
+}
+
+if(result.error)throw result.error;
+
+/* Keep account metadata aligned */
+await client.auth.updateUser({
+data:{
+full_name:fullName,
+username:username
+}
+});
+
+$("displayName").textContent=fullName;
+$("displayUsername").textContent="@"+username;
+
+updateAvatar(fullName,null);
+
+setStatus("Your profile has been saved successfully.","#55c987");
+
+}catch(error){
+
+console.error(error);
+setStatus("Unable to save: "+error.message,"#ff7373");
+
+}finally{
+
+button.disabled=false;
+
+}
+
+});
+
+$("profileSignout").addEventListener("click",async()=>{
+
+const button=$("profileSignout");
+button.disabled=true;
+
+const {error}=await client.auth.signOut();
+
+if(error){
+alert("Sign out failed: "+error.message);
+button.disabled=false;
+return;
+}
+
+location.href="account.html";
+
+});
+
+await loadProfile();
+
 });
 </script>
-</body>
-</html>
 
 </body>
 </html>
