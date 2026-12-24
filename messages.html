@@ -270,19 +270,25 @@ function avatarHTML(profile){
 }
 
 async function initialize(){
- try{
-  const {data:{user},error} = await db.auth.getUser();
-  if(error) throw error;
-  if(!user){
-   location.href="account.html";
-   return;
+  try {
+    const { data: { session }, error } =
+      await db.auth.getSession();
+
+    if (error) throw error;
+
+    if (!session) {
+      location.replace("account.html?next=messages.html");
+      return;
+    }
+
+    currentUser = session.user;
+
+    await loadProfiles();
+
+  } catch (e) {
+    console.error("Authentication error:", e);
+    location.replace("account.html?next=messages.html");
   }
-  currentUser=user;
-  await loadProfiles();
- }catch(e){
-  list.innerHTML='<div class="empty">Unable to load account. Please log in again.</div>';
-  console.error(e);
- }
 }
 
 async function loadProfiles(){
