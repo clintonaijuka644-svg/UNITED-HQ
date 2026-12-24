@@ -166,78 +166,11 @@ Salary figures are not officially published by Manchester United. Academy player
   </div>
  </div>
 </div>
+<script src="squad-data.js?v=1"></script>
 
 <script>
-const firstTeam=[
-{n:"Senne Lammens",no:1,pos:"Goalkeeper",nat:"Belgium"},
-{n:"Diogo Dalot",no:2,pos:"Defender",nat:"Portugal"},
-{n:"Noussair Mazraoui",no:3,pos:"Defender",nat:"Morocco"},
-{n:"Matthijs de Ligt",no:4,pos:"Defender",nat:"Netherlands"},
-{n:"Harry Maguire",no:5,pos:"Defender",nat:"England"},
-{n:"Lisandro Martínez",no:6,pos:"Defender",nat:"Argentina"},
-{n:"Mason Mount",no:7,pos:"Midfielder",nat:"England"},
-{n:"Bruno Fernandes",no:8,pos:"Midfielder",nat:"Portugal"},
-{n:"Marcus Rashford",no:9,pos:"Forward",nat:"England"},
-{n:"Matheus Cunha",no:10,pos:"Forward",nat:"Brazil"},
-{n:"Joshua Zirkzee",no:11,pos:"Forward",nat:"Netherlands"},
-{n:"Karl Darlow",no:12,pos:"Goalkeeper",nat:"England"},
-{n:"Patrick Dorgu",no:13,pos:"Defender",nat:"Denmark"},
-{n:"Leny Yoro",no:15,pos:"Defender",nat:"France"},
-{n:"Amad",no:16,pos:"Forward",nat:"Ivory Coast"},
-{n:"Andrey Santos",no:17,pos:"Midfielder",nat:"Brazil"},
-{n:"Youri Tielemans",no:18,pos:"Midfielder",nat:"Belgium"},
-{n:"Bryan Mbeumo",no:19,pos:"Forward",nat:"Cameroon"},
-{n:"Carlos Baleba",no:20,pos:"Midfielder",nat:"Cameroon"},
-{n:"Tom Heaton",no:22,pos:"Goalkeeper",nat:"England"},
-{n:"Luke Shaw",no:23,pos:"Defender",nat:"England"},
-{n:"Manuel Ugarte",no:25,pos:"Midfielder",nat:"Uruguay"},
-{n:"Ayden Heaven",no:26,pos:"Defender",nat:"England"},
-{n:"Benjamin Šeško",no:30,pos:"Forward",nat:"Slovenia"},
-{n:"Shea Lacey",no:31,pos:"Forward",nat:"England"},
-{n:"Kobbie Mainoo",no:37,pos:"Midfielder",nat:"England"},
-{n:"Jack Fletcher",no:38,pos:"Midfielder",nat:"England"},
-{n:"Tyler Fletcher",no:39,pos:"Midfielder",nat:"England"},
-{n:"Harry Amass",no:41,pos:"Defender",nat:"England"},
-{n:"Dermot Mee",no:45,pos:"Goalkeeper",nat:"England"}
-];
-
-const academy=[
-{n:"Cameron Byrne-Hughes",pos:"Goalkeeper",nat:"England"},
-{n:"Jake Ford",pos:"Goalkeeper",nat:"England"},
-{n:"Charlie Hardy",pos:"Goalkeeper",nat:"England"},
-{n:"Elyh Harrison",pos:"Goalkeeper",nat:"England"},
-{n:"Fred Heath",pos:"Goalkeeper",nat:"England"},
-{n:"Solomon Honor",pos:"Goalkeeper",nat:"England"},
-{n:"Kit Margetson",pos:"Goalkeeper",nat:"England"},
-{n:"Will Murdock",pos:"Goalkeeper",nat:"England"},
-{n:"Zachary Watson",pos:"Goalkeeper",nat:"England"},
-{n:"Dan Armer",pos:"Defender",nat:"England"},
-{n:"Harley Emsden-James",pos:"Defender",nat:"England"},
-{n:"Idris Fabiyi",pos:"Defender",nat:"England"},
-{n:"Godwill Kukonki",pos:"Defender",nat:"England"},
-{n:"Jaydan Kamason",pos:"Defender",nat:"England"},
-{n:"Diego Leon",pos:"Defender",nat:"Paraguay"},
-{n:"James Overy",pos:"Defender",nat:"Australia"},
-{n:"Dante Plunkett",pos:"Defender",nat:"England"},
-{n:"Jacob Devaney",pos:"Midfielder",nat:"England"},
-{n:"Jacey Carrick",pos:"Midfielder",nat:"England"},
-{n:"Jayce Fitzgerald",pos:"Midfielder",nat:"England"},
-{n:"Sekou Kone",pos:"Midfielder",nat:"Mali"},
-{n:"Jack Moorhouse",pos:"Midfielder",nat:"England"},
-{n:"Jodie Nganga",pos:"Midfielder",nat:"England"},
-{n:"Cristian Orozco",pos:"Midfielder",nat:"Colombia"},
-{n:"Jim Thwaites",pos:"Midfielder",nat:"England"},
-{n:"Noah Ajayi",pos:"Forward",nat:"England"},
-{n:"Neithan Barbosa",pos:"Forward",nat:"Portugal"},
-{n:"Enzo Kana Biyik",pos:"Forward",nat:"France"},
-{n:"Samuel Lusale",pos:"Forward",nat:"Slovakia"},
-{n:"Bendito Mantato",pos:"Forward",nat:"England"},
-{n:"Ashton Missin",pos:"Forward",nat:"England"},
-{n:"Chido Obi",pos:"Forward",nat:"Denmark"},
-{n:"Kai Rooney",pos:"Forward",nat:"England"},
-{n:"Tynan Thompson",pos:"Forward",nat:"England"},
-{n:"Ethan Wheatley",pos:"Forward",nat:"England"}
-];
+const firstTeam = window.UHQ_SQUAD.firstTeam;
+const academy = window.UHQ_SQUAD.academy;
 
 let currentView="first";
 
