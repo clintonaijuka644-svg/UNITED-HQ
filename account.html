@@ -234,7 +234,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   const loginTab = document.getElementById("login-tab");
   const registerTab = document.getElementById("register-tab");
 
-  const tabs = document.querySelector(".account-tabs");
   const message = document.getElementById("account-message");
 
   function showMessage(text, color = "#c7c8cd") {
@@ -242,10 +241,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     message.style.color = color;
   }
 
-  function redirectToProfile() {
-    showMessage("Login successful. Opening your profile...", "#55c987");
+  // Only allow redirects to known internal pages.
+  const requestedPage = new URLSearchParams(
+    window.location.search
+  ).get("next");
 
-    window.location.replace("profile.html");
+  const allowedPages = [
+    "messages.html",
+    "profile.html"
+  ];
+
+  const destination = allowedPages.includes(requestedPage)
+    ? requestedPage
+    : "profile.html";
+
+  function redirectAfterLogin() {
+    showMessage("Login successful. Opening your page...", "#55c987");
+    window.location.replace(destination);
   }
 
   if (!client) {
@@ -256,7 +268,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     return;
   }
 
-  // If a member is already signed in, open their profile.
+  // Check existing session.
   const { data: sessionData, error: sessionError } =
     await client.auth.getSession();
 
@@ -266,7 +278,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   if (sessionData.session) {
-    redirectToProfile();
+    redirectAfterLogin();
     return;
   }
 
@@ -304,7 +316,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     showMessage("Signing in...");
 
     try {
-
       const { data, error } =
         await client.auth.signInWithPassword({
           email: document
@@ -322,7 +333,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
 
       if (data.session) {
-        redirectToProfile();
+        redirectAfterLogin();
       } else {
         showMessage(
           "Login completed, but no active session was returned.",
@@ -353,7 +364,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     showMessage("Creating your account...");
 
     try {
-
       const { data, error } =
         await client.auth.signUp({
 
@@ -385,7 +395,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
 
       if (data.session) {
-        redirectToProfile();
+        redirectAfterLogin();
       } else {
         showMessage(
           "Your account has been created. Check your email for the verification link. Once verified, return here to log in.",
