@@ -906,50 +906,223 @@ requestAnimationFrame(frame);
 })();
 
 </script>
-<!-- END UNITED HQ LIVE 2D MATCH ENGINE -->
+<!-- END UNITED HQ LIVE 2D MATCH ENGINE -->  
+ 
  
 <style id="uhq-workspace-design">
 body{margin:0!important;background:#0d0f13!important}
 .tl-main{display:none!important}
-.uhq-shell{min-height:100vh;color:#f7f7f8;font-family:Arial,sans-serif}
-.uhq-topbar{height:62px;position:sticky;top:0;z-index:100;background:#15171c;border-bottom:1px solid #2b2e36;display:flex;align-items:center;gap:14px;padding:0 20px}
-.uhq-brand{font-size:16px;font-weight:900;letter-spacing:.8px}
+
+.uhq-shell{
+  min-height:100vh;
+  color:#f7f7f8;
+  font-family:Arial,sans-serif
+}
+
+.uhq-topbar{
+  height:62px;
+  position:sticky;
+  top:0;
+  z-index:120;
+  background:#15171c;
+  border-bottom:1px solid #2b2e36;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:0 18px
+}
+
+.uhq-menu-toggle{
+  width:42px;
+  height:42px;
+  border:1px solid #383b44;
+  border-radius:9px;
+  background:#24272e;
+  color:#fff;
+  font-size:19px;
+  cursor:pointer
+}
+
+.uhq-menu-toggle:hover{background:#343740}
+
+.uhq-brand{
+  font-size:16px;
+  font-weight:900;
+  letter-spacing:.8px
+}
+
 .uhq-brand span{color:#e32645}
-.uhq-top-title{font-size:12px;color:#aeb2bc;border-left:1px solid #3a3d45;padding-left:14px}
-.uhq-dashboard{margin-left:auto;color:#fff;text-decoration:none;font-size:12px;font-weight:700;background:#272a31;border:1px solid #3a3d45;border-radius:8px;padding:9px 12px}
-.uhq-body{display:flex;min-height:calc(100vh - 62px)}
-.uhq-rail{width:76px;flex:0 0 76px;background:#15171c;border-right:1px solid #292c33;padding:18px 10px;display:flex;flex-direction:column;align-items:center;gap:12px}
-.uhq-navbtn{width:54px;min-height:58px;border:1px solid transparent;border-radius:10px;background:transparent;color:#b9bdc7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:9px;cursor:pointer}
-.uhq-navbtn i{font-size:18px}
-.uhq-navbtn:hover,.uhq-navbtn.active{background:#302027;border-color:#61303b;color:#fff}
-.uhq-stage{min-width:0;flex:1;padding:20px;max-width:1500px;margin:0 auto;width:100%}
-#uhq-live-match{margin:0!important;max-width:none;border-radius:15px}
-.uhq-stage-hint{font-size:11px;color:#9297a2;margin:0 0 12px}
-.uhq-drawer-backdrop{position:fixed;inset:62px 0 0;background:#0009;z-index:110;display:none}
-.uhq-drawer{position:fixed;z-index:111;top:62px;bottom:0;left:76px;width:min(590px,calc(100vw - 76px));background:#121419;border-right:1px solid #343741;box-shadow:18px 0 45px #0008;transform:translateX(-110%);transition:transform .22s ease;display:flex;flex-direction:column}
+
+.uhq-top-title{
+  font-size:12px;
+  color:#aeb2bc;
+  border-left:1px solid #3a3d45;
+  padding-left:14px
+}
+
+.uhq-dashboard{
+  margin-left:auto;
+  color:#fff;
+  text-decoration:none;
+  font-size:12px;
+  font-weight:700;
+  background:#272a31;
+  border:1px solid #3a3d45;
+  border-radius:8px;
+  padding:10px 13px
+}
+
+.uhq-stage{
+  min-width:0;
+  width:100%;
+  padding:18px;
+  box-sizing:border-box
+}
+
+#uhq-live-match{
+  margin:0!important;
+  max-width:none;
+  width:100%;
+  border-radius:15px
+}
+
+/* Sliding sidebar */
+.uhq-drawer-backdrop{
+  position:fixed;
+  inset:62px 0 0;
+  z-index:130;
+  background:rgba(0,0,0,.62);
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .25s,visibility .25s
+}
+
+.uhq-drawer-backdrop.open{
+  opacity:1;
+  visibility:visible
+}
+
+.uhq-drawer{
+  position:fixed;
+  z-index:140;
+  top:62px;
+  bottom:0;
+  left:0;
+  width:360px;
+  max-width:88vw;
+  background:#15171c;
+  border-right:1px solid #343741;
+  box-shadow:18px 0 45px #0008;
+  transform:translateX(-105%);
+  transition:transform .28s ease;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden
+}
+
 .uhq-drawer.open{transform:translateX(0)}
-.uhq-drawer-backdrop.open{display:block}
-.uhq-drawer-head{height:58px;flex:0 0 58px;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid #2b2e36}
+
+.uhq-drawer-head{
+  min-height:58px;
+  display:flex;
+  align-items:center;
+  padding:0 16px;
+  border-bottom:1px solid #2b2e36
+}
+
 .uhq-drawer-head strong{font-size:14px}
-.uhq-drawer-close{margin-left:auto;border:0;background:#292c33;color:#fff;border-radius:8px;padding:8px 11px;font-size:12px}
-.uhq-drawer-content{overflow:auto;padding:14px}
+
+.uhq-drawer-close{
+  margin-left:auto;
+  border:0;
+  background:#292c33;
+  color:#fff;
+  border-radius:8px;
+  padding:9px 12px;
+  cursor:pointer
+}
+
+.uhq-drawer-nav{
+  display:flex;
+  gap:8px;
+  padding:12px;
+  border-bottom:1px solid #2b2e36
+}
+
+.uhq-drawer-nav button{
+  flex:1;
+  padding:11px 8px;
+  border:1px solid #383b44;
+  border-radius:9px;
+  background:#22252b;
+  color:#c7cad2;
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer
+}
+
+.uhq-drawer-nav button.active{
+  background:#46232d;
+  border-color:#a6384e;
+  color:#fff
+}
+
+.uhq-drawer-content{
+  flex:1;
+  overflow-y:auto;
+  padding:14px
+}
+
 .uhq-pane{display:none}
 .uhq-pane.active{display:block}
-.uhq-pane .panel{margin:0 0 12px;background:#191a1e}
-.uhq-first-grid{display:grid;grid-template-columns:1fr;gap:12px}
+
+.uhq-pane .panel{
+  margin:0 0 12px;
+  background:#191a1e;
+  min-width:0
+}
+
+.uhq-first-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:12px
+}
+
 .uhq-game-panel .experiment-box{margin-top:10px}
+
 @media(max-width:650px){
-.uhq-topbar{height:56px;padding:0 12px}
-.uhq-top-title{display:none}
-.uhq-body{min-height:calc(100vh - 56px)}
-.uhq-rail{width:62px;flex-basis:62px;padding:14px 5px}
-.uhq-navbtn{width:50px;min-height:55px}
-.uhq-stage{padding:10px 8px}
-.uhq-drawer-backdrop{top:56px}
-.uhq-drawer{top:56px;left:62px;width:calc(100vw - 62px)}
-#uhq-live-match{padding:10px}
-#uhq-live-match .lm-scoreboard{padding:9px}
-#uhq-live-match .lm-team{font-size:8px}
+  .uhq-topbar{
+    height:56px;
+    padding:0 10px;
+    gap:10px
+  }
+
+  .uhq-menu-toggle{
+    width:39px;
+    height:39px
+  }
+
+  .uhq-top-title{display:none}
+
+  .uhq-dashboard{
+    padding:9px 10px;
+    font-size:11px
+  }
+
+  .uhq-drawer-backdrop{top:56px}
+
+  .uhq-drawer{
+    top:56px;
+    width: min(350px,88vw)
+  }
+
+  .uhq-stage{padding:9px 7px}
+
+  #uhq-live-match{padding:10px}
+
+  #uhq-live-match .lm-scoreboard{padding:9px}
+
+  #uhq-live-match .lm-team{font-size:8px}
 }
 </style>
 
@@ -959,50 +1132,63 @@ body{margin:0!important;background:#0d0f13!important}
   const layout=oldMain?.querySelector('.tl-layout');
   const live=document.getElementById('uhq-live-match');
 
-  if(!oldMain||!layout||!live||document.querySelector('.uhq-shell'))return;
+  if(!oldMain||!layout||!live||
+     document.querySelector('.uhq-shell'))return;
 
   const section=layout.querySelector('section.panel');
   const roster=layout.querySelector('aside.panel.side');
+
+  if(!section||!roster)return;
 
   const shell=document.createElement('div');
   shell.className='uhq-shell';
 
   shell.innerHTML=`
     <header class="uhq-topbar">
-      <div class="uhq-brand"><span>UNITED</span> HQ</div>
+      <button class="uhq-menu-toggle"
+        type="button"
+        aria-label="Open Tactical Lab sidebar"
+        aria-expanded="false">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+
+      <div class="uhq-brand">
+        <span>UNITED</span> HQ
+      </div>
+
       <div class="uhq-top-title">TACTICAL LAB</div>
+
       <a class="uhq-dashboard" href="index.html">
-        <i class="fa-solid fa-arrow-left"></i> Dashboard
+        <i class="fa-solid fa-arrow-left"></i>
+        Dashboard
       </a>
     </header>
 
-    <div class="uhq-body">
-      <nav class="uhq-rail" aria-label="Tactical Lab navigation">
-        <button class="uhq-navbtn" type="button" data-pane="first">
-          <i class="fa-solid fa-users"></i>
-          <span>First Team</span>
-        </button>
-        <button class="uhq-navbtn" type="button" data-pane="game">
-          <i class="fa-solid fa-sliders"></i>
-          <span>Game Plan</span>
-        </button>
-      </nav>
-
-      <main class="uhq-stage">
-        <p class="uhq-stage-hint">
-          Your match workspace · Set up your team from the sidebar,
-          then run the live simulation here.
-        </p>
-      </main>
-    </div>
+    <main class="uhq-stage"></main>
 
     <div class="uhq-drawer-backdrop"></div>
 
-    <aside class="uhq-drawer" aria-label="Tactical tools">
+    <aside class="uhq-drawer"
+      aria-label="Tactical Lab sidebar">
+
       <div class="uhq-drawer-head">
-        <strong class="uhq-drawer-title">Tactical tools</strong>
-        <button class="uhq-drawer-close" type="button">Close ✕</button>
+        <strong>TACTICAL WORKSPACE</strong>
+        <button class="uhq-drawer-close" type="button">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
+
+      <nav class="uhq-drawer-nav">
+        <button type="button" data-pane="first">
+          <i class="fa-solid fa-users"></i>
+          First Team
+        </button>
+
+        <button type="button" data-pane="game">
+          <i class="fa-solid fa-sliders"></i>
+          Game Plan
+        </button>
+      </nav>
 
       <div class="uhq-drawer-content">
         <div class="uhq-pane uhq-pane-first"></div>
@@ -1017,92 +1203,107 @@ body{margin:0!important;background:#0d0f13!important}
   const firstPane=shell.querySelector('.uhq-pane-first');
   const gamePane=shell.querySelector('.uhq-pane-game');
 
-  const firstGrid=document.createElement('div');
-  firstGrid.className='uhq-first-grid';
-
   const builder=document.createElement('section');
   builder.className='panel';
 
   const gamePanel=document.createElement('section');
   gamePanel.className='panel uhq-game-panel';
 
-  // Existing formation builder.
-  ['.controls','.actions','.pitch-wrap','.legend'].forEach(selector=>{
+  const firstGrid=document.createElement('div');
+  firstGrid.className='uhq-first-grid';
+
+  // Move existing formation builder controls.
+  [
+    '.controls',
+    '.actions',
+    '.pitch-wrap',
+    '.legend'
+  ].forEach(selector=>{
     const node=section.querySelector(selector);
     if(node)builder.appendChild(node);
   });
 
-  // Existing Game Plan controls.
-  ['label[for="tactics"]','#tactics',
-   '.experiment-box','label[for="notes"]','#notes'].forEach(selector=>{
+  // Move existing game plan controls.
+  [
+    'label[for="tactics"]',
+    '#tactics',
+    '.experiment-box',
+    'label[for="notes"]',
+    '#notes'
+  ].forEach(selector=>{
     const node=section.querySelector(selector);
     if(node)gamePanel.appendChild(node);
   });
 
   firstGrid.appendChild(builder);
-
-  if(roster)firstGrid.appendChild(roster);
+  firstGrid.appendChild(roster);
 
   firstPane.appendChild(firstGrid);
   gamePane.appendChild(gamePanel);
 
-  // Main workspace displays the existing live engine.
+  // Keep live match in the main workspace.
   stage.appendChild(live);
 
   oldMain.remove();
 
-  const buttons=[...shell.querySelectorAll('.uhq-navbtn')];
   const drawer=shell.querySelector('.uhq-drawer');
   const backdrop=shell.querySelector('.uhq-drawer-backdrop');
-  const title=shell.querySelector('.uhq-drawer-title');
+  const toggle=shell.querySelector('.uhq-menu-toggle');
+  const close=shell.querySelector('.uhq-drawer-close');
+  const navButtons=[
+    ...shell.querySelectorAll('.uhq-drawer-nav button')
+  ];
 
   function closeDrawer(){
     drawer.classList.remove('open');
     backdrop.classList.remove('open');
-    buttons.forEach(button=>button.classList.remove('active'));
+    toggle.setAttribute('aria-expanded','false');
   }
 
-  function openPane(name){
-    const isFirst=name==='first';
-
-    firstPane.classList.toggle('active',isFirst);
-    gamePane.classList.toggle('active',!isFirst);
-
-    title.textContent=isFirst
-      ?'First Team & Formation'
-      :'Game Plan';
-
+  function openDrawer(){
     drawer.classList.add('open');
     backdrop.classList.add('open');
+    toggle.setAttribute('aria-expanded','true');
+  }
 
-    buttons.forEach(button=>{
-      button.classList.toggle('active',button.dataset.pane===name);
+  function showPane(name){
+    firstPane.classList.toggle('active',name==='first');
+    gamePane.classList.toggle('active',name==='game');
+
+    navButtons.forEach(button=>{
+      button.classList.toggle(
+        'active',
+        button.dataset.pane===name
+      );
     });
 
     shell.querySelector('.uhq-drawer-content').scrollTop=0;
   }
 
-  buttons.forEach(button=>{
+  toggle.addEventListener('click',()=>{
+    if(drawer.classList.contains('open')){
+      closeDrawer();
+    }else{
+      showPane('first');
+      openDrawer();
+    }
+  });
+
+  navButtons.forEach(button=>{
     button.addEventListener('click',()=>{
-      if(drawer.classList.contains('open')&&button.classList.contains('active')){
-        closeDrawer();
-      }else{
-        openPane(button.dataset.pane);
-      }
+      showPane(button.dataset.pane);
     });
   });
 
-  shell.querySelector('.uhq-drawer-close')
-    .addEventListener('click',closeDrawer);
-
+  close.addEventListener('click',closeDrawer);
   backdrop.addEventListener('click',closeDrawer);
 
   document.addEventListener('keydown',event=>{
     if(event.key==='Escape')closeDrawer();
   });
+
 })();
 </script>
- 
  
  <script src="opposition-squads.js?v=1"></script>
 <script src="season-competition.js?v=3"></script>
