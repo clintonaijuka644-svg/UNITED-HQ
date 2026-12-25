@@ -508,11 +508,52 @@ if (typeof window.UHQ_SEASON_RECORD_RESULT === 'function') {
     ctx.fillStyle='rgba(255,255,255,.7)';ctx.font='bold 12px Arial';ctx.fillText('UNITED',36,45);ctx.fillText('OPPOSITION',820,45);
   }
   function drawPlayers(team,color,outline){
-    team.forEach((p,i)=>{
-      ctx.beginPath();ctx.fillStyle=color;ctx.strokeStyle=outline;ctx.lineWidth=3;ctx.arc(p.x,p.y,15,0,Math.PI*2);ctx.fill();ctx.stroke();
-      ctx.fillStyle='#fff';ctx.font='bold 10px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(p.number),p.x,p.y);
-      if(i===ownerIndex&&((team===home&&owner===0)||(team===away&&owner===1))){ctx.beginPath();ctx.strokeStyle='#ffe36a';ctx.lineWidth=3;ctx.arc(p.x,p.y,21,0,Math.PI*2);ctx.stroke();}
-    });
+  team.forEach((p,i)=>{
+    // Player shirt
+    ctx.beginPath();
+    ctx.fillStyle=color;
+    ctx.strokeStyle=outline;
+    ctx.lineWidth=3;
+    ctx.arc(p.x,p.y,15,0,Math.PI*2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Shirt number
+    ctx.fillStyle='#fff';
+    ctx.font='bold 10px Arial';
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText(String(p.number),p.x,p.y);
+
+    // Player name
+    const fullName = p.name || 'Unknown';
+    const parts = fullName.trim().split(/\s+/);
+    const shortName = parts.length > 1
+      ? parts[parts.length - 1]
+      : parts[0];
+
+    ctx.font='bold 11px Arial';
+    const labelWidth = ctx.measureText(shortName).width + 8;
+
+    ctx.fillStyle='rgba(0,0,0,0.8)';
+    ctx.fillRect(p.x-labelWidth/2,p.y+18,labelWidth,15);
+
+    ctx.fillStyle='#fff';
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText(shortName,p.x,p.y+25);
+
+    // Highlight player with possession
+    if(i===ownerIndex &&
+       ((team===home && owner===0) ||
+        (team===away && owner===1))){
+      ctx.beginPath();
+      ctx.strokeStyle='#ffe36a';
+      ctx.lineWidth=3;
+      ctx.arc(p.x,p.y,21,0,Math.PI*2);
+      ctx.stroke();
+    }
+  });
   }
   function draw(){
     drawPitch();drawPlayers(home,'#c8102e','#fff');drawPlayers(away,'#f1f1f1','#20242b');
