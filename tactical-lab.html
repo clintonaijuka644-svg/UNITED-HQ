@@ -73,6 +73,11 @@ h1{font-size:clamp(27px,4vw,38px);margin:7px 0}
 .tactic-summary strong{font-size:10px}.tactic-summary p{font-size:10px;line-height:1.5;color:#bdb4b7;margin:5px 0 0}
 
 </style>
+ <style>
+#uhq-simulator {
+  display: none !important;
+}
+ </style>
 </head>
 <body>
 <main class="tl-main">
@@ -342,6 +347,12 @@ if(!squad.length){status('Player data could not load — check squad-data.js');}
     <div><div class="lm-score" id="lm-score">0 – 0</div><div class="lm-clock" id="lm-clock">00:00</div></div>
     <div class="lm-team" id="lm-opponent-label">OPPOSITION<br>TEAM</div>
   </div>
+ <div style="margin-top:12px">
+  <label for="lm-opponent">OPPONENT</label>
+  <input id="lm-opponent" value="Manchester City"
+    maxlength="35"
+    style="display:block;width:100%;padding:11px;margin-top:6px;background:#22252b;color:white;border:1px solid #484c55;border-radius:8px">
+ </div>
   <canvas id="lm-pitch" width="960" height="600" aria-label="Animated top-down football match"></canvas>
   <div class="lm-controls">
     <button class="lm-primary" id="lm-start">▶ Start match</button>
@@ -378,7 +389,7 @@ if(!squad.length){status('Player data could not load — check squad-data.js');}
     if(names.length!==11||names.some(n=>!n||n==='United player')) return false;
     home=homeFormation.map((p,i)=>({x:p[0],y:p[1],bx:p[0],by:p[1],name:names[i],number:i+1}));
     away=awayFormation.map((p,i)=>({x:p[0],y:p[1],bx:p[0],by:p[1],name:['Opposition GK','Opposition Defender','Opposition Defender','Opposition Defender','Opposition Defender','Opposition Midfielder','Opposition Midfielder','Opposition Midfielder','Opposition Forward','Opposition Forward','Opposition Forward'][i],number:i+1}));
-    $('lm-opponent-label').innerHTML=(($('uhqOpponent')?.value||'OPPOSITION').trim().toUpperCase())+'<br>TEAM';
+    $('lm-opponent-label').innerHTML=(($('lm-opponent')?.value||'OPPOSITION').trim().toUpperCase())+'<br>TEAM';
     return true;
   }
   function log(text){
