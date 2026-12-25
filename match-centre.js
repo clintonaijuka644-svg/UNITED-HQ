@@ -223,7 +223,7 @@ async function mcLoadStatistics(homeName, awayName, competition, matchDate) {
     container.innerHTML = `
       <div class="mc-stats-message">
         <i class="fa-solid fa-triangle-exclamation"></i>
-        <p>Unable to load team statistics.</p>
+        <p>Statistics error: ${mcEscape(error.message)}</p>
         <button type="button" id="mc-retry-stats">Try again</button>
       </div>
     `;
