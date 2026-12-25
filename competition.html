@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101113">
+<title>Manager Competition | UNITED HQ</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<style>
+body{background:#101113;color:#f5f5f6}.competition-main{max-width:1400px;margin:auto;padding:24px 20px 48px}
+.comp-kicker{font-size:10px;letter-spacing:2px;color:#f05a70;font-weight:900}.comp-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:22px}
+.comp-heading h1{font-size:clamp(25px,4vw,36px);margin:7px 0}.comp-heading p{font-size:12px;color:#a8abb4;margin:0}.comp-season{border:1px solid #44303a;background:#21151b;color:#ff9baa;padding:9px 12px;border-radius:9px;font-size:10px;font-weight:900;white-space:nowrap}
+.comp-hero{background:linear-gradient(115deg,#32101b,#191b22 62%,#171a20);border:1px solid #4a2833;border-radius:16px;padding:22px;margin-bottom:15px;position:relative;overflow:hidden}
+.hero-top{display:flex;justify-content:space-between;gap:12px;align-items:center}.hero-label{font-size:9px;letter-spacing:1.7px;color:#ff9baa;font-weight:900}.hero-status{font-size:9px;color:#c9cbd1;background:#ffffff10;border:1px solid #ffffff1c;border-radius:20px;padding:7px 10px}
+.hero-main{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;margin-top:16px}.hero-main h2{font-size:clamp(22px,4vw,32px);margin:0 0 7px}.hero-main p{font-size:11px;color:#c4c5cb;line-height:1.6;margin:0}.hero-count{text-align:right}.hero-count strong{display:block;font-size:36px}.hero-count span{font-size:9px;color:#c1c3ca;letter-spacing:1px}
+.progress-track{height:7px;background:#ffffff18;border-radius:20px;overflow:hidden;margin-top:20px}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#c8102e,#ff7188);border-radius:20px;transition:width .3s}
+.comp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:15px 0}.comp-stat{background:#191b20;border:1px solid #30343d;border-radius:12px;padding:15px;min-width:0}.comp-stat span{font-size:9px;color:#aeb2bc;font-weight:800;letter-spacing:.7px}.comp-stat strong{display:block;font-size:25px;margin:8px 0 3px}.comp-stat small{font-size:9px;color:#858b97}
+.comp-columns{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:14px;align-items:start}.comp-panel{background:#191b20;border:1px solid #30343d;border-radius:13px;padding:16px;min-width:0}.comp-panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}.comp-panel-head h3{font-size:14px;margin:0}.comp-panel-head span{font-size:9px;color:#969ba6}
+.next-fixture{background:linear-gradient(135deg,#24252c,#1a1c22);border:1px solid #393d47;border-radius:11px;padding:16px}.fixture-meta{font-size:9px;color:#ff9baa;font-weight:900;letter-spacing:1px}.fixture-teams{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center;margin:18px 0}.fixture-team strong{font-size:clamp(13px,2vw,17px);display:block}.fixture-team small{font-size:9px;color:#9da2ad}.fixture-vs{font-size:10px;color:#8f949e;font-weight:900}.fixture-date{font-size:10px;color:#aeb3bd;text-align:center}
+.comp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.comp-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;border:1px solid #444954;background:#292c33;color:#fff;border-radius:8px;padding:10px 13px;font-size:10px;font-weight:900}.comp-btn.primary{background:#c8102e;border-color:#c8102e}
+.result-list{display:grid;gap:8px}.result-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;background:#22252b;border:1px solid #343842;border-radius:9px;padding:11px}.result-row strong{font-size:11px;display:block}.result-row small{font-size:9px;color:#969ca8}.result-score{font-size:16px;font-weight:900;white-space:nowrap}
+.result-empty,.comp-message{font-size:11px;color:#aeb3bd;line-height:1.6;padding:14px;background:#22252b;border-radius:9px}.leaderboard-note{display:flex;gap:12px;align-items:center;background:#22252b;border:1px solid #343842;border-radius:10px;padding:13px}.leaderboard-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:10px;background:#35202a;color:#ff8da0;font-size:16px;flex:0 0 auto}.leaderboard-note strong{font-size:11px}.leaderboard-note p{font-size:10px;color:#aeb3bd;line-height:1.5;margin:5px 0 0}.comp-footer{text-align:center;color:#707580;font-size:9px;margin-top:25px}
+@media(max-width:850px){.comp-columns{grid-template-columns:1fr}.comp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.competition-main{padding:17px 11px 35px}.comp-hero{padding:16px}.comp-panel{padding:12px}.comp-stat{padding:12px}.comp-stat strong{font-size:22px}.hero-count strong{font-size:30px}.comp-heading{align-items:flex-start}.comp-season{font-size:8px;padding:8px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><span class="brand-mark">U</span><div><strong>UNITED HQ</strong><small>THE RED DEVILS</small></div></div>
+ <div class="club-label">CLUB CENTRAL</div>
+ <nav class="navigation">
+  <a href="index.html"><i class="fa-solid fa-house"></i> Overview</a>
+  <a href="fixtures.html"><i class="fa-regular fa-calendar"></i> Fixtures</a>
+  <a href="live.html"><i class="fa-solid fa-bolt"></i> Live Centre</a>
+  <a href="standings.html"><i class="fa-solid fa-ranking-star"></i> Standings</a>
+  <a href="squad.html"><i class="fa-solid fa-users"></i> Squad</a>
+  <a href="analytics.html"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+  <a href="tactical-lab.html"><i class="fa-solid fa-chess-board"></i> Tactical Lab</a>
+  <a class="active" href="competition.html"><i class="fa-solid fa-trophy"></i> Manager Competition</a>
+  <a href="news.html"><i class="fa-regular fa-newspaper"></i> News</a>
+ </nav>
+ <div class="sidebar-bottom"><span>2026 / 27 SEASON</span><small>UNITED HQ · FAN PLATFORM</small></div>
+</aside>
+<main class="main-content">
+<header class="topbar"><div><span class="eyebrow">MANAGER MODE / SEASON</span><h1>Competition Dashboard</h1></div></header>
+<div class="competition-main">
+ <div class="comp-heading"><div><div class="comp-kicker">UNITED HQ • MANAGER CHAMPIONSHIP</div><h1>Your Season</h1><p>One club. One fixed fixture list. Your decisions shape the campaign.</p></div><span class="comp-season">2026 / 27 • PREMIER LEAGUE</span></div>
+ <section class="comp-hero">
+  <div class="hero-top"><span class="hero-label">SEASON CAMPAIGN</span><span class="hero-status" id="seasonState">LOADING FIXTURES</span></div>
+  <div class="hero-main"><div><h2 id="heroTitle">Your United journey starts here.</h2><p id="heroDescription">Loading the official fixture list...</p></div><div class="hero-count"><strong id="playedCount">0/38</strong><span>MATCHES PLAYED</span></div></div>
+  <div class="progress-track"><div class="progress-fill" id="seasonProgress"></div></div>
+ </section>
+ <section class="comp-grid">
+  <article class="comp-stat"><span>POINTS</span><strong id="statPoints">0</strong><small>From completed matches</small></article>
+  <article class="comp-stat"><span>WINS</span><strong id="statWins">0</strong><small>Victories earned</small></article>
+  <article class="comp-stat"><span>GOAL DIFFERENCE</span><strong id="statGD">0</strong><small>Goals for minus against</small></article>
+  <article class="comp-stat"><span>WIN RATE</span><strong id="statWinRate">0%</strong><small>Of matches played</small></article>
+ </section>
+ <div class="comp-columns"><div>
+  <section class="comp-panel"><div class="comp-panel-head"><h3><i class="fa-solid fa-flag-checkered" style="color:#f05a70"></i> Next scheduled fixture</h3><span id="fixtureCounter">FIXTURE LOCKED</span></div><div id="nextFixture" class="next-fixture"><div class="comp-message">Connecting to the official fixture list...</div></div></section>
+  <section class="comp-panel" style="margin-top:14px"><div class="comp-panel-head"><h3><i class="fa-solid fa-clock-rotate-left" style="color:#f05a70"></i> Recent results</h3><span id="resultCount">0 COMPLETED</span></div><div id="recentResults" class="result-list"><div class="result-empty">Your completed match results will appear here.</div></div></section>
+ </div><div>
+  <section class="comp-panel"><div class="comp-panel-head"><h3><i class="fa-solid fa-chart-simple" style="color:#f05a70"></i> Manager record</h3><span>SEASON TOTALS</span></div><div class="result-list">
+   <div class="result-row"><div><strong>Matches played</strong><small>Completed fixtures</small></div><b class="result-score" id="recordPlayed">0</b></div>
+   <div class="result-row"><div><strong>Draws</strong><small>Points shared</small></div><b class="result-score" id="recordDraws">0</b></div>
+   <div class="result-row"><div><strong>Losses</strong><small>Matches lost</small></div><b class="result-score" id="recordLosses">0</b></div>
+   <div class="result-row"><div><strong>Goals scored</strong><small>United goals</small></div><b class="result-score" id="recordFor">0</b></div>
+   <div class="result-row"><div><strong>Goals conceded</strong><small>Opponent goals</small></div><b class="result-score" id="recordAgainst">0</b></div>
+  </div></section>
+  <section class="comp-panel" style="margin-top:14px"><div class="comp-panel-head"><h3><i class="fa-solid fa-ranking-star" style="color:#f05a70"></i> Manager leaderboard</h3><span>GLOBAL RANKING</span></div><div class="leaderboard-note"><div class="leaderboard-icon"><i class="fa-solid fa-users"></i></div><div><strong>Shared rankings are the next stage</strong><p>This first version reads your saved season on this device. Account-linked results and live manager rankings will be connected after the dashboard is tested.</p></div></div></section>
+ </div></div>
+ <footer class="comp-footer">UNITED HQ • MANAGER COMPETITION • PLAY AT YOUR OWN PACE</footer>
+</div>
+</main></div>
+<script>
+(() => {
+'use strict';
+const API='https://qmhhiggazbfekxspcogt.supabase.co/functions/v1/united-fixtures';
+const STORAGE='uhq_manager_season_2026_27';
+const $=id=>document.getElementById(id);
+const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let fixtures=[],progress={results:{}};
+try{progress=JSON.parse(localStorage.getItem(STORAGE)||'{"results":{}}');if(!progress.results)progress.results={};}catch{progress={results:{}};}
+const isUnitedName=n=>/\bman united\b|\bmanchester united\b/i.test(n||'');
+const isUnited=m=>isUnitedName(m.homeTeam?.name)||isUnitedName(m.awayTeam?.name);
+const opponent=m=>isUnitedName(m.homeTeam?.name)?m.awayTeam?.name:m.homeTeam?.name;
+const venue=m=>isUnitedName(m.homeTeam?.name)?'HOME':'AWAY';
+function dateText(v){if(!v)return 'Date not announced';const d=new Date(v);if(Number.isNaN(d.getTime()))return 'Date not announced';return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'Africa/Kampala'});}
+function render(){
+ const entries=Object.entries(progress.results),played=entries.length;
+ let wins=0,draws=0,losses=0,gf=0,ga=0,points=0;
+ entries.forEach(([,r])=>{const a=Number(r.homeGoals)||0,b=Number(r.awayGoals)||0;gf+=a;ga+=b;if(a>b){wins++;points+=3;}else if(a===b){draws++;points++;}else losses++;});
+ const total=fixtures.length||38,next=fixtures.find(m=>!progress.results[String(m.id)]);
+ $('playedCount').textContent=played+'/'+total;$('seasonProgress').style.width=Math.min(100,played/total*100)+'%';
+ $('statPoints').textContent=points;$('statWins').textContent=wins;$('statGD').textContent=(gf-ga>0?'+':'')+(gf-ga);$('statWinRate').textContent=played?Math.round(wins/played*100)+'%':'0%';
+ $('recordPlayed').textContent=played;$('recordDraws').textContent=draws;$('recordLosses').textContent=losses;$('recordFor').textContent=gf;$('recordAgainst').textContent=ga;$('resultCount').textContent=played+' COMPLETED';
+ if(!fixtures.length)return;
+ if(next){const n=fixtures.indexOf(next)+1,opp=opponent(next),v=venue(next);
+  $('seasonState').textContent='SEASON IN PROGRESS';$('heroTitle').textContent='Your next challenge awaits.';$('heroDescription').textContent='Complete every scheduled fixture in order. Play whenever you are ready.';$('fixtureCounter').textContent='MATCH '+n+' OF '+total;
+  $('nextFixture').innerHTML='<div class="fixture-meta">MATCH '+n+' OF '+total+' • '+v+' • FIXTURE LOCKED</div><div class="fixture-teams"><div class="fixture-team"><strong>Manchester United</strong><small>YOUR TEAM</small></div><div class="fixture-vs">VS</div><div class="fixture-team"><strong>'+safe(opp)+'</strong><small>OPPOSITION</small></div></div><div class="fixture-date">'+safe(dateText(next.date))+'</div><div class="comp-actions"><a class="comp-btn primary" href="tactical-lab.html"><i class="fa-solid fa-chess-board"></i> Prepare & play match</a><a class="comp-btn" href="fixtures.html"><i class="fa-regular fa-calendar"></i> View fixtures</a></div>';
+ }else{$('seasonState').textContent='SEASON COMPLETE';$('heroTitle').textContent='You completed the season.';$('heroDescription').textContent='Every scheduled Manchester United league fixture is complete.';$('fixtureCounter').textContent=total+' OF '+total+' COMPLETE';$('nextFixture').innerHTML='<div class="comp-message">FULL TIME ON THE SEASON. Your final manager record is shown here.</div>';}
+ $('recentResults').innerHTML=entries.length?entries.slice(-5).reverse().map(([id,r])=>'<div class="result-row"><div><strong>'+safe(r.opponent||'Manchester United fixture')+'</strong><small>Completed '+safe(dateText(r.completedAt))+'</small></div><b class="result-score">'+(Number(r.homeGoals)||0)+' - '+(Number(r.awayGoals)||0)+'</b></div>').join(''):'<div class="result-empty">No completed matches yet. Your first result appears after full-time in Tactical Lab.</div>';
+}
+async function init(){try{const res=await fetch(API);if(!res.ok)throw new Error('Fixture service returned '+res.status);const data=await res.json();if(!Array.isArray(data.matches))throw new Error('Fixture list was not returned.');fixtures=data.matches.filter(isUnited).filter(m=>m.id!==undefined&&m.id!==null).sort((a,b)=>new Date(a.date)-new Date(b.date));if(!fixtures.length)throw new Error('No Manchester United fixtures were found.');render();}catch(e){$('seasonState').textContent='CONNECTION ERROR';$('heroTitle').textContent='Could not load the season schedule';$('heroDescription').textContent=e.message||'Refresh and try again.';$('nextFixture').innerHTML='<div class="comp-message">The official fixture list could not be loaded. Check your connection and refresh this page.</div>';}}
+render();init();
+window.addEventListener('storage',e=>{if(e.key===STORAGE){try{progress=JSON.parse(e.newValue||'{"results":{}}');if(!progress.results)progress.results={};}catch{progress={results:{}};}render();}});
+})();
+</script>
+</body>
+</html>
