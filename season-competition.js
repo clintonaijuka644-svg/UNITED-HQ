@@ -215,16 +215,27 @@
       }
 
       render();
+    
     } catch (error) {
       console.error('Season competition:', error);
-      $('uhq-season-status').textContent =
-        'Unable to load the season fixtures. Please try again.';
-      $('uhq-season-fixture').innerHTML = `
-        <button id="uhq-season-retry"
-          style="background:#c8102e;color:white;border:0;padding:10px 14px;border-radius:8px">
-          Retry loading fixtures
-        </button>
-      `;
+
+      const statusBox = $('uhq-season-status');
+      const fixtureBox = $('uhq-season-fixture');
+
+      if (statusBox) {
+        statusBox.textContent =
+          'Fixture loading error: ' + (error?.message || String(error));
+      }
+
+      if (fixtureBox) {
+        fixtureBox.innerHTML = `
+          <button id="uhq-season-retry"
+            style="background:#c8102e;color:white;border:0;padding:10px 14px;border-radius:8px">
+            Retry loading fixtures
+          </button>
+        `;
+      }
+
       $('uhq-season-retry')?.addEventListener('click', init);
     }
   }
