@@ -27,20 +27,20 @@
 
   return /\bman united\b|\bmanchester united\b/i.test(home) ||
          /\bman united\b|\bmanchester united\b/i.test(away);
-  }
-function getOpponent(match) {
-  const home = match.homeTeam?.name || '';
-  const away = match.awayTeam?.name || '';
+  }function isUnitedName(name) {
+  return /\bman united\b|\bmanchester united\b/i.test(name || '');
+}
 
-  return /\bman united\b|\bmanchester united\b/i.test(home)
-    ? away
-    : home;
+function getOpponent(match) {
+  return isUnitedName(match.homeTeam?.name)
+    ? match.awayTeam?.name
+    : match.homeTeam?.name;
 }
 
 function getVenue(match) {
-  return /\bman united\b|\bmanchester united\b/i.test(
-    match.homeTeam?.name || ''
-  ) ? 'HOME' : 'AWAY';
+  return isUnitedName(match.homeTeam?.name)
+    ? 'HOME'
+    : 'AWAY';
 }
 
   function getDate(match) {
