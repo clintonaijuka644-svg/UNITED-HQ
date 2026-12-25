@@ -21,12 +21,12 @@
       '&': '&amp;', '<': '&lt;', '>': '&gt;',
       '"': '&quot;', "'": '&#39;'
     }[c]));
-  }
+  }function isUnited(match) {
+  const home = match.homeTeam?.name || '';
+  const away = match.awayTeam?.name || '';
 
-  function isUnited(match) {
-    const home = match.homeTeam?.name || '';
-    const away = match.awayTeam?.name || '';
-    return /manchester united/i.test(home) || /manchester united/i.test(away);
+  return /\bman united\b|\bmanchester united\b/i.test(home) ||
+         /\bman united\b|\bmanchester united\b/i.test(away);
   }
 
   function getOpponent(match) {
