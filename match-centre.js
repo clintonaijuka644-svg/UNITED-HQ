@@ -1,90 +1,310 @@
 
-// =====================================
-// UNITED HQ - MATCH CENTRE ENGINE
-// =====================================
+// =============================================
+// UNITED HQ — MATCH CENTRE + TEAM STATISTICS
+// =============================================
 
-async function loadMatchCentre() {
-  const homeName = document.getElementById("mc-home-name");
+const UHQ_FIXTURES_URL =
+  "https://qmhhiggazbfekxspcogt.supabase.co/functions/v1/united-fixtures";
 
-  if (!homeName) return;
+const UHQ_STATS_URL =
+  "https://qmhhiggazbfekxspcogt.supabase.co/functions/v1/united-match-statistics";
 
-  const setText = (id, value) => {
-    const element = document.getElementById(id);
-    if (element) element.textContent = value;
+const UHQ_PUBLIC_KEY =
+  "sb_publishable_1fyQLrapatb2aoIUAbgNyw_SdNr3Bl2";
+
+function mcText(id, value) {
+  const element = document.getElementById(id);
+  if (element) element.textContent = value ?? "—";
+}
+
+function mcImage(id, url, fallback = "") {
+  const element = document.getElementById(id);
+  if (!element) return;
+
+  element.src = url || fallback;
+  element.onerror = () => {
+    element.onerror = null;
+    element.style.visibility = "hidden";
   };
+}
 
-  const setImage = (id, url, fallback) => {
-    const element = document.getElementById(id);
-    if (!element) return;
+function mcEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
 
-    element.src = url || fallback;
-  };
+function mcValue(value, suffix = "") {
+  if (value === null || value === undefined || value === "") {
+    return "—";
+  }
+
+  return `${value}${suffix}`;
+}
+
+function mcForm(form) {
+  if (!form) return '<span class="mc-no-form">Unavailable</span>';
+
+  return String(form).slice(-5).split("").map(letter => {
+    const result = letter.toUpperCase();
+    const label = result === "W" ? "Win" :
+      result === "D" ? "Draw" :
+      result === "L" ? "Loss" : "Unknown";
+
+    return `
+      <span class="mc-form-letter mc-form-${result}"
+            title="${label}">
+        ${mcEscape(result)}
+      </span>
+    `;
+  }).join("");
+}
+
+function mcMetric(label, homeValue, awayValue, suffix = "") {
+  return `
+    <div class="mc-comparison-row">
+      <strong>${mcEscape(mcValue(homeValue, suffix))}</strong>
+      <span>${mcEscape(label)}</span>
+      <strong>${mcEscape(mcValue(awayValue, suffix))}</strong>
+    </div>
+  `;
+}
+
+function mcRenderStatistics(data) {
+  const container = document.getElementById("mc-statistics");
+  if (!container) return;
+
+  if (!data || !data.success || !data.home || !data.away) {
+    container.innerHTML = `
+      <div class="mc-stats-message">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <p>Team statistics are currently unavailable.</p>
+      </div>
+    `;
+    return;
+  }
+
+  const home = data.home;
+  const away = data.away;
+  const h = home.statistics || {};
+  const a = away.statistics || {};
+
+  container.innerHTML = `
+    <div class="mc-season-stats">
+
+      <div class="mc-stats-heading">
+        <div class="mc-stats-team">
+          ${home.logo ? `<img src="${mcEscape(home.logo)}" alt="">` : ""}
+          <strong>${mcEscape(home.teamName)}</strong>
+        </div>
+
+        <span class="mc-vs-label">VS</span>
+
+        <div class="mc-stats-team">
+          ${away.logo ? `<img src="${mcEscape(away.logo)}" alt="">` : ""}
+          <strong>${mcEscape(away.teamName)}</strong>
+        </div>
+      </div>
+
+      <div class="mc-form-section">
+        <span class="mc-section-label">LAST FIVE MATCHES</span>
+        <div class="mc-form-columns">
+          <div>${mcForm(h.form)}</div>
+          <div>${mcForm(a.form)}</div>
+        </div>
+        <small>W = Win · D = Draw · L = Loss</small>
+      </div>
+
+      <div class="mc-stats-group">
+        <span class="mc-section-label">SEASON RECORD</span>
+
+        ${mcMetric("Played", h.played, a.played)}
+        ${mcMetric("Wins", h.wins, a.wins)}
+        ${mcMetric("Draws", h.draws, a.draws)}
+        ${mcMetric("Losses", h.losses, a.losses)}
+        ${mcMetric("Goals scored", h.goalsFor, a.goalsFor)}
+        ${mcMetric("Goals conceded", h.goalsAgainst, a.goalsAgainst)}
+        ${mcMetric("Goal difference", h.goalDifference, a.goalDifference)}
+      </div>
+
+      <div class="mc-stats-group">
+        <span class="mc-section-label">ATTACKING</span>
+
+        ${mcMetric("Expected goals (xG)", h.xG, a.xG)}
+        ${mcMetric("Goals per match", h.goalsPerMatch, a.goalsPerMatch)}
+        ${mcMetric("Total shots", h.shots, a.shots)}
+        ${mcMetric("Shots per match", h.shotsPerMatch, a.shotsPerMatch)}
+        ${mcMetric("Shots on target", h.shotsOnTarget, a.shotsOnTarget)}
+        ${mcMetric("Shot conversion", h.shotConversionRate, a.shotConversionRate, "%")}
+        ${mcMetric("Corners per match", h.cornersPerMatch, a.cornersPerMatch)}
+      </div>
+
+      <div class="mc-stats-group">
+        <span class="mc-section-label">DEFENSIVE</span>
+
+        ${mcMetric("Expected goals against", h.xGA, a.xGA)}
+        ${mcMetric("Goals conceded per match", h.goalsConcededPerMatch, a.goalsConcededPerMatch)}
+        ${mcMetric("Clean sheets", h.cleanSheets, a.cleanSheets)}
+        ${mcMetric("Clean sheet rate", h.cleanSheetPercentage, a.cleanSheetPercentage, "%")}
+      </div>
+
+      <div class="mc-stats-group">
+        <span class="mc-section-label">MATCH CONTROL</span>
+
+        ${mcMetric("Average possession", h.possession, a.possession, "%")}
+        ${mcMetric("Cards", h.cards, a.cards)}
+        ${mcMetric("Cards per match", h.cardsPerMatch, a.cardsPerMatch)}
+      </div>
+
+      <div class="mc-data-footer">
+        ${mcEscape(data.competition)} · ${mcEscape(data.season)}
+        <br>
+        Season statistics · Not live match statistics
+      </div>
+
+    </div>
+  `;
+}
+
+async function mcLoadStatistics(homeName, awayName, competition, matchDate) {
+  const container = document.getElementById("mc-statistics");
+  if (!container) return;
+
+  const isPremierLeague =
+    String(competition || "").toLowerCase().includes("premier league");
+
+  const date = new Date(matchDate);
+  const is2026Season =
+    !Number.isNaN(date.getTime()) &&
+    date.getUTCFullYear() === 2026;
+
+  if (!isPremierLeague || !is2026Season) {
+    container.innerHTML = `
+      <div class="mc-stats-message">
+        <i class="fa-solid fa-chart-simple"></i>
+        <p>Statistics for this competition or season are not available through this data source.</p>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="mc-stats-message">
+      <i class="fa-solid fa-spinner fa-spin"></i>
+      <p>Loading both teams' season statistics...</p>
+    </div>
+  `;
 
   try {
-    const response = await fetch(
-      "https://qmhhiggazbfekxspcogt.supabase.co/functions/v1/united-fixtures"
-    );
+    const params = new URLSearchParams({
+      home: homeName,
+      away: awayName
+    });
+
+    const response = await fetch(`${UHQ_STATS_URL}?${params.toString()}`, {
+      method: "GET",
+      headers: {
+        "apikey": UHQ_PUBLIC_KEY
+      }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || "Statistics request failed.");
+    }
+
+    mcRenderStatistics(data);
+
+  } catch (error) {
+    console.error("UNITED HQ statistics error:", error);
+
+    container.innerHTML = `
+      <div class="mc-stats-message">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <p>Unable to load team statistics.</p>
+        <button type="button" id="mc-retry-stats">Try again</button>
+      </div>
+    `;
+
+    const retry = document.getElementById("mc-retry-stats");
+    if (retry) {
+      retry.addEventListener("click", () => {
+        mcLoadStatistics(homeName, awayName, competition, matchDate);
+      });
+    }
+  }
+}
+
+async function loadMatchCentre() {
+  if (!document.getElementById("mc-home-name")) return;
+
+  try {
+    const response = await fetch(UHQ_FIXTURES_URL);
 
     if (!response.ok) {
-      throw new Error("Unable to load match data.");
+      throw new Error("Unable to load fixtures.");
     }
 
     const data = await response.json();
+    const matches = data.matches || [];
     const now = new Date();
-const matches = data.matches || [];
 
-const requestedMatchId = new URLSearchParams(
-  window.location.search
-).get("match");
+    const requestedMatchId =
+      new URLSearchParams(window.location.search).get("match");
 
-const match = requestedMatchId
-  ? matches.find(item => String(item.id) === requestedMatchId)
-  : matches
-      .filter(item =>
-        !["FINISHED", "CANCELLED", "POSTPONED"].includes(item.status) &&
-        new Date(item.date) >= now
-      )
-      .sort((a, b) => new Date(a.date) - new Date(b.date))[0];
+    const match = requestedMatchId
+      ? matches.find(item => String(item.id) === requestedMatchId)
+      : matches
+          .filter(item =>
+            !["FINISHED", "CANCELLED", "POSTPONED"].includes(item.status) &&
+            new Date(item.date) >= now
+          )
+          .sort((a, b) => new Date(a.date) - new Date(b.date))[0];
 
     if (!match) {
-      setText("mc-status", "NO FIXTURE");
-      setText("mc-score", "--");
-      setText("mc-kickoff", "No upcoming fixture available");
-      setText("mc-home-name", "Manchester United");
-      setText("mc-away-name", "No opponent");
-      setText("mc-date", "Not available");
-      setText("mc-time", "Not available");
-      setText("mc-venue", "Not available");
+      mcText("mc-status", "NO FIXTURE");
+      mcText("mc-score", "--");
+      mcText("mc-kickoff", "No upcoming fixture available");
+      mcText("mc-home-name", "Manchester United");
+      mcText("mc-away-name", "No opponent");
+      mcText("mc-date", "Not available");
+      mcText("mc-time", "Not available");
+      mcText("mc-venue", "Not available");
+
+      const stats = document.getElementById("mc-statistics");
+      if (stats) stats.innerHTML = "<p>No upcoming fixture available.</p>";
       return;
     }
 
-    const isUnitedHome = match.homeTeam.id === 66;
-    const home = match.homeTeam;
-    const away = match.awayTeam;
+    const home = match.homeTeam || {};
+    const away = match.awayTeam || {};
+    const isUnitedHome = Number(home.id) === 66;
+    const date = new Date(match.date);
 
-    setText("mc-home-name", home.name);
-    setText("mc-away-name", away.name);
+    mcText("mc-home-name", home.name || "Home team");
+    mcText("mc-away-name", away.name || "Away team");
 
-    setImage(
+    mcImage(
       "mc-home-crest",
       home.crest,
-      "https://crests.football-data.org/66.png"
+      isUnitedHome ? "https://crests.football-data.org/66.png" : ""
     );
 
-    setImage(
-      "mc-away-crest",
-      away.crest,
-      ""
-    );
+    mcImage("mc-away-crest", away.crest);
 
-    setText("mc-home-label", isUnitedHome ? "HOME" : "AWAY");
-    setText("mc-away-label", isUnitedHome ? "AWAY" : "HOME");
+    mcText("mc-home-label", isUnitedHome ? "HOME" : "AWAY");
+    mcText("mc-away-label", isUnitedHome ? "AWAY" : "HOME");
 
-    setText("mc-competition", match.competition || "Premier League");
-    setText("mc-detail-competition", match.competition || "Premier League");
-    setText("mc-matchday", match.matchday || "--");
+    const competition = match.competition || "Competition unavailable";
 
-    const date = new Date(match.date);
+    mcText("mc-competition", competition);
+    mcText("mc-detail-competition", competition);
+    mcText("mc-matchday", match.matchday ?? "--");
 
     const dateText = date.toLocaleDateString("en-UG", {
       weekday: "long",
@@ -101,41 +321,50 @@ const match = requestedMatchId
       timeZone: "Africa/Kampala"
     });
 
-    setText("mc-date", dateText);
-    setText("mc-time", timeText + " EAT");
-    setText("mc-kickoff", dateText + " · " + timeText + " EAT");
-    const venue = match.venue ||
-  (isUnitedHome ? "Old Trafford" : "Venue information unavailable");
+    mcText("mc-date", dateText);
+    mcText("mc-time", `${timeText} EAT`);
+    mcText("mc-kickoff", `${dateText} · ${timeText} EAT`);
 
-setText("mc-venue", venue);
+    const venue = match.venue ||
+      (isUnitedHome ? "Old Trafford" : "Venue information unavailable");
+
+    mcText("mc-venue", venue);
 
     const statusLabels = {
       SCHEDULED: "UPCOMING",
       TIMED: "UPCOMING",
       IN_PLAY: "LIVE",
       PAUSED: "HALF-TIME",
-      FINISHED: "FULL-TIME"
+      FINISHED: "FULL-TIME",
+      POSTPONED: "POSTPONED",
+      CANCELLED: "CANCELLED"
     };
 
     const status = statusLabels[match.status] || match.status || "UPCOMING";
 
-    setText("mc-status", status);
-    setText("mc-detail-status", status);
+    mcText("mc-status", status);
+    mcText("mc-detail-status", status);
 
     const score = match.score || {};
 
-    if (score.home !== null && score.home !== undefined &&
-        score.away !== null && score.away !== undefined) {
-      setText("mc-score", `${score.home} - ${score.away}`);
+    if (score.home != null && score.away != null) {
+      mcText("mc-score", `${score.home} - ${score.away}`);
     } else {
-      setText("mc-score", "VS");
+      mcText("mc-score", "VS");
     }
+
+    await mcLoadStatistics(
+      home.name,
+      away.name,
+      competition,
+      match.date
+    );
 
   } catch (error) {
     console.error("Match Centre error:", error);
-    setText("mc-status", "ERROR");
-    setText("mc-kickoff", "Unable to load match information.");
-    setText("mc-venue", "Unavailable");
+    mcText("mc-status", "ERROR");
+    mcText("mc-kickoff", "Unable to load match information.");
+    mcText("mc-venue", "Unavailable");
   }
 }
 
