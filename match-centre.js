@@ -1,6 +1,7 @@
 
 // =============================================
 // UNITED HQ — MATCH CENTRE + TEAM STATISTICS
+// Optimised loading + 15-minute statistics cache
 // =============================================
 
 const UHQ_FIXTURES_URL =
@@ -9,8 +10,8 @@ const UHQ_FIXTURES_URL =
 const UHQ_STATS_URL =
   "https://qmhhiggazbfekxspcogt.supabase.co/functions/v1/united-match-statistics";
 
-const UHQ_PUBLIC_KEY =
-  "sb_publishable_1fyQLrapatb2aoIUAbgNyw_SdNr3Bl2";
+// Cache statistics for 15 minutes during the current page session
+const mcStatsCache = new Map();
 
 function mcText(id, value) {
   const element = document.getElementById(id);
@@ -22,6 +23,7 @@ function mcImage(id, url, fallback = "") {
   if (!element) return;
 
   element.src = url || fallback;
+
   element.onerror = () => {
     element.onerror = null;
     element.style.visibility = "hidden";
@@ -47,10 +49,13 @@ function mcValue(value, suffix = "") {
 }
 
 function mcForm(form) {
-  if (!form) return '<span class="mc-no-form">Unavailable</span>';
+  if (!form) {
+    return '<span class="mc-no-form">Unavailable</span>';
+  }
 
   return String(form).slice(-5).split("").map(letter => {
     const result = letter.toUpperCase();
+
     const label = result === "W" ? "Win" :
       result === "D" ? "Draw" :
       result === "L" ? "Loss" : "Unknown";
@@ -74,6 +79,34 @@ function mcMetric(label, homeValue, awayValue, suffix = "") {
   `;
 }
 
+// =============================================
+// TEAM NAME NORMALISATION
+// =============================================
+
+function mcNormalizeTeamName(name) {
+  const value = String(name || "")
+    .toLowerCase()
+    .replace(/[^a-z]/g, "");
+
+  if (
+    value.includes("manchesterunited") ||
+    value.includes("manunited") ||
+    value.includes("manutd")
+  ) {
+    return "Manchester United";
+  }
+
+  if (value.includes("newcastle")) {
+    return "Newcastle United";
+  }
+
+  return String(name || "").trim();
+}
+
+// =============================================
+// RENDER TEAM STATISTICS
+// =============================================
+
 function mcRenderStatistics(data) {
   const container = document.getElementById("mc-statistics");
   if (!container) return;
@@ -90,6 +123,7 @@ function mcRenderStatistics(data) {
 
   const home = data.home;
   const away = data.away;
+
   const h = home.statistics || {};
   const a = away.statistics || {};
 
@@ -97,6 +131,7 @@ function mcRenderStatistics(data) {
     <div class="mc-season-stats">
 
       <div class="mc-stats-heading">
+
         <div class="mc-stats-team">
           ${home.logo ? `<img src="${mcEscape(home.logo)}" alt="">` : ""}
           <strong>${mcEscape(home.teamName)}</strong>
@@ -108,14 +143,17 @@ function mcRenderStatistics(data) {
           ${away.logo ? `<img src="${mcEscape(away.logo)}" alt="">` : ""}
           <strong>${mcEscape(away.teamName)}</strong>
         </div>
+
       </div>
 
       <div class="mc-form-section">
         <span class="mc-section-label">LAST FIVE MATCHES</span>
+
         <div class="mc-form-columns">
           <div>${mcForm(h.form)}</div>
           <div>${mcForm(a.form)}</div>
         </div>
+
         <small>W = Win · D = Draw · L = Loss</small>
       </div>
 
@@ -170,17 +208,32 @@ function mcRenderStatistics(data) {
   `;
 }
 
-async function mcLoadStatistics(homeName, awayName, competition, matchDate) {
+// =============================================
+// LOAD TEAM STATISTICS INDEPENDENTLY
+// =============================================
+
+async function mcLoadStatistics(
+  homeName,
+  awayName,
+  competition,
+  matchDate
+) {
   const container = document.getElementById("mc-statistics");
   if (!container) return;
 
   const isPremierLeague =
-    String(competition || "").toLowerCase().includes("premier league");
+    String(competition || "")
+      .toLowerCase()
+      .includes("premier league");
 
   const date = new Date(matchDate);
+  const year = date.getUTCFullYear();
+  const month = date.getUTCMonth();
+
+  // July 2026 through June 2027
   const is2026Season =
-    !Number.isNaN(date.getTime()) &&
-    date.getUTCFullYear() === 2026;
+    (year === 2026 && month >= 6) ||
+    (year === 2027 && month <= 5);
 
   if (!isPremierLeague || !is2026Season) {
     container.innerHTML = `
@@ -192,6 +245,23 @@ async function mcLoadStatistics(homeName, awayName, competition, matchDate) {
     return;
   }
 
+  const normalHome = mcNormalizeTeamName(homeName);
+  const normalAway = mcNormalizeTeamName(awayName);
+
+  const cacheKey =
+    `${normalHome}|${normalAway}|${competition}|${matchDate}`;
+
+  // Check cache before making another request
+  const cached = mcStatsCache.get(cacheKey);
+
+  if (
+    cached &&
+    Date.now() - cached.savedAt < 15 * 60 * 1000
+  ) {
+    mcRenderStatistics(cached.data);
+    return;
+  }
+
   container.innerHTML = `
     <div class="mc-stats-message">
       <i class="fa-solid fa-spinner fa-spin"></i>
@@ -200,40 +270,28 @@ async function mcLoadStatistics(homeName, awayName, competition, matchDate) {
   `;
 
   try {
-    function mcNormalizeTeamName(name) {
-  const value = String(name || "")
-    .toLowerCase()
-    .replace(/[^a-z]/g, "");
-
-  if (
-    value.includes("manchesterunited") ||
-    value.includes("manunited") ||
-    value.includes("manutd")
-    value.incudes("Man United")
-  ) {
-    return "Manchester United";
-  }
-
-  if (value.includes("newcastle")) {
-    return "Newcastle United";
-  }
-
-  return String(name || "").trim();
-    }
-const params = new URLSearchParams({
-  home: mcNormalizeTeamName(homeName),
-  away: mcNormalizeTeamName(awayName)
-});
+    const params = new URLSearchParams({
+      home: normalHome,
+      away: normalAway
+    });
 
     const response = await fetch(
-  `${UHQ_STATS_URL}?${params.toString()}`
-);
+      `${UHQ_STATS_URL}?${params.toString()}`
+    );
 
     const data = await response.json();
 
     if (!response.ok || !data.success) {
-      throw new Error(data.error || "Statistics request failed.");
+      throw new Error(
+        data.error || "Statistics request failed."
+      );
     }
+
+    // Save successful response in cache
+    mcStatsCache.set(cacheKey, {
+      data: data,
+      savedAt: Date.now()
+    });
 
     mcRenderStatistics(data);
 
@@ -244,18 +302,30 @@ const params = new URLSearchParams({
       <div class="mc-stats-message">
         <i class="fa-solid fa-triangle-exclamation"></i>
         <p>Statistics error: ${mcEscape(error.message)}</p>
-        <button type="button" id="mc-retry-stats">Try again</button>
+        <button type="button" id="mc-retry-stats">
+          Try again
+        </button>
       </div>
     `;
 
     const retry = document.getElementById("mc-retry-stats");
+
     if (retry) {
       retry.addEventListener("click", () => {
-        mcLoadStatistics(homeName, awayName, competition, matchDate);
+        mcLoadStatistics(
+          homeName,
+          awayName,
+          competition,
+          matchDate
+        );
       });
     }
   }
 }
+
+// =============================================
+// LOAD MATCH CENTRE FIXTURE
+// =============================================
 
 async function loadMatchCentre() {
   if (!document.getElementById("mc-home-name")) return;
@@ -272,16 +342,26 @@ async function loadMatchCentre() {
     const now = new Date();
 
     const requestedMatchId =
-      new URLSearchParams(window.location.search).get("match");
+      new URLSearchParams(window.location.search)
+        .get("match");
 
     const match = requestedMatchId
-      ? matches.find(item => String(item.id) === requestedMatchId)
+      ? matches.find(
+          item => String(item.id) === requestedMatchId
+        )
       : matches
           .filter(item =>
-            !["FINISHED", "CANCELLED", "POSTPONED"].includes(item.status) &&
+            ![
+              "FINISHED",
+              "CANCELLED",
+              "POSTPONED"
+            ].includes(item.status) &&
             new Date(item.date) >= now
           )
-          .sort((a, b) => new Date(a.date) - new Date(b.date))[0];
+          .sort(
+            (a, b) =>
+              new Date(a.date) - new Date(b.date)
+          )[0];
 
     if (!match) {
       mcText("mc-status", "NO FIXTURE");
@@ -294,35 +374,55 @@ async function loadMatchCentre() {
       mcText("mc-venue", "Not available");
 
       const stats = document.getElementById("mc-statistics");
-      if (stats) stats.innerHTML = "<p>No upcoming fixture available.</p>";
+
+      if (stats) {
+        stats.innerHTML =
+          "<p>No upcoming fixture available.</p>";
+      }
+
       return;
     }
 
     const home = match.homeTeam || {};
     const away = match.awayTeam || {};
+
     const isUnitedHome = Number(home.id) === 66;
     const date = new Date(match.date);
 
+    // Display team names
     mcText("mc-home-name", home.name || "Home team");
     mcText("mc-away-name", away.name || "Away team");
 
+    // Team badges
     mcImage(
       "mc-home-crest",
       home.crest,
-      isUnitedHome ? "https://crests.football-data.org/66.png" : ""
+      isUnitedHome
+        ? "https://crests.football-data.org/66.png"
+        : ""
     );
 
     mcImage("mc-away-crest", away.crest);
 
-    mcText("mc-home-label", isUnitedHome ? "HOME" : "AWAY");
-    mcText("mc-away-label", isUnitedHome ? "AWAY" : "HOME");
+    mcText(
+      "mc-home-label",
+      isUnitedHome ? "HOME" : "AWAY"
+    );
 
-    const competition = match.competition || "Competition unavailable";
+    mcText(
+      "mc-away-label",
+      isUnitedHome ? "AWAY" : "HOME"
+    );
+
+    // Competition
+    const competition =
+      match.competition || "Competition unavailable";
 
     mcText("mc-competition", competition);
     mcText("mc-detail-competition", competition);
     mcText("mc-matchday", match.matchday ?? "--");
 
+    // Date and time
     const dateText = date.toLocaleDateString("en-UG", {
       weekday: "long",
       day: "numeric",
@@ -340,13 +440,20 @@ async function loadMatchCentre() {
 
     mcText("mc-date", dateText);
     mcText("mc-time", `${timeText} EAT`);
-    mcText("mc-kickoff", `${dateText} · ${timeText} EAT`);
+    mcText(
+      "mc-kickoff",
+      `${dateText} · ${timeText} EAT`
+    );
 
+    // Venue
     const venue = match.venue ||
-      (isUnitedHome ? "Old Trafford" : "Venue information unavailable");
+      (isUnitedHome
+        ? "Old Trafford"
+        : "Venue information unavailable");
 
     mcText("mc-venue", venue);
 
+    // Match status
     const statusLabels = {
       SCHEDULED: "UPCOMING",
       TIMED: "UPCOMING",
@@ -357,20 +464,30 @@ async function loadMatchCentre() {
       CANCELLED: "CANCELLED"
     };
 
-    const status = statusLabels[match.status] || match.status || "UPCOMING";
+    const status =
+      statusLabels[match.status] ||
+      match.status ||
+      "UPCOMING";
 
     mcText("mc-status", status);
     mcText("mc-detail-status", status);
 
+    // Score
     const score = match.score || {};
 
     if (score.home != null && score.away != null) {
-      mcText("mc-score", `${score.home} - ${score.away}`);
+      mcText(
+        "mc-score",
+        `${score.home} - ${score.away}`
+      );
     } else {
       mcText("mc-score", "VS");
     }
 
-    await mcLoadStatistics(
+    // IMPORTANT:
+    // Do not await statistics.
+    // Fixtures are already displayed while statistics load.
+    mcLoadStatistics(
       home.name,
       away.name,
       competition,
@@ -379,10 +496,21 @@ async function loadMatchCentre() {
 
   } catch (error) {
     console.error("Match Centre error:", error);
+
     mcText("mc-status", "ERROR");
-    mcText("mc-kickoff", "Unable to load match information.");
+    mcText(
+      "mc-kickoff",
+      "Unable to load match information."
+    );
     mcText("mc-venue", "Unavailable");
   }
 }
 
-document.addEventListener("DOMContentLoaded", loadMatchCentre);
+// =============================================
+// START MATCH CENTRE
+// =============================================
+
+document.addEventListener(
+  "DOMContentLoaded",
+  loadMatchCentre
+);
