@@ -516,50 +516,200 @@ async function loadMatch() {
     const success=Math.random()<(0.82-(near?0.16:0)+(tempo>70?0.015:0));
     if(success){stats.completed[owner]++;log((owner===0?'United':'Opposition')+' pass the ball to '+(owner===0?home[next].name:'a teammate')+'.');moveBallTo(owner,next,'pass');}
     else{log((owner===0?'United':'Opposition')+' pass intercepted.');moveBallTo(1-owner,rand(5,7),'turnover');}
-  }
-  function update(dt){
-    if(!running)return;
-    elapsed+=dt*speed*12;
-    possessionTime[owner]+=dt*speed*12;
-    if(transition){
-      transition.progress+=dt*(transition.eventType==='goal'?1.8:2.6)*speed;
-      const t=clamp(transition.progress,0,1);
-      ball.x=transition.start.x+(transition.end.x-transition.start.x)*t;
-      ball.y=transition.start.y+(transition.end.y-transition.start.y)*t-Math.sin(t*Math.PI)*20;
-      if(t>=1){
-        if(transition.eventType==='goal'){ball={x:480,y:300};owner=1-owner;ownerIndex=5;transition=null;log('Play restarts from the centre.');}
-        else{owner=transition.side;ownerIndex=transition.index;ball={x:transition.end.x,y:transition.end.y};transition=null;}
+                                                                                       }
+function update(dt){
+  if(!running)return;
+
+  elapsed+=dt*speed*12;
+  possessionTime[owner]+=dt*speed*12;
+
+  // Animate the ball between players.
+  if(transition){
+    transition.progress+=dt*(transition.eventType==='goal'?1.8:2.6)*speed;
+    const t=clamp(transition.progress,0,1);
+
+    ball.x=transition.start.x+
+      (transition.end.x-transition.start.x)*t;
+
+    ball.y=transition.start.y+
+      (transition.end.y-transition.start.y)*t-
+      Math.sin(t*Math.PI)*20;
+
+    if(t>=1){
+      if(transition.eventType==='goal'){
+        ball={x:480,y:300};
+        owner=1-owner;
+        ownerIndex=5;
+        transition=null;
+        log('Play restarts from the centre.');
+      }else{
+        owner=transition.side;
+        ownerIndex=transition.index;
+        ball={
+          x:transition.end.x,
+          y:transition.end.y
+        };
+        transition=null;
       }
     }
-    const own=owner===0?home:away, rivals=owner===0?away:home, holder=own[ownerIndex];
-    own.forEach((p,i)=>{const attackDir=owner===0?-1:1;const influence=i===ownerIndex?0:1;
-      const tacticalWidth=Number(matchData.tacticalSettings?.attackingWidth||50);
-      const shift=(i%2?1:-1)*(tacticalWidth-50)*0.25;
-      const tx=clamp(p.bx+(influence?((holder.x-p.bx)*0.12+shift):0),35,925);
-      const ty=clamp(p.by+(influence?(holder.y-p.by)*0.12:0),35,565);
-      p.x+=(tx-p.x)*Math.min(1,dt*1.5);p.y+=(ty-p.y)*Math.min(1,dt*1.5);
-    });
-    rivals.forEach((p,i)=>{const press=Number(matchData.tacticalSettings?.pressing||2);const tx=p.bx+(ball.x-p.bx)*0.12*press/2;const ty=p.by+(ball.y-p.by)*0.12*press/2;p.x+=(tx-p.x)*Math.min(1,dt*1.1);p.y+=(ty-p.y)*Math.min(1,dt*1.1);});
-    if(elapsed-lastAction>Math.max(135,255-Number(matchData.tacticalSettings?.tempo||50)*1.2)){lastAction=elapsed;doAction();}
-    if(elapsed>=90*60){
-  elapsed = 90*60;
-  running = false;
-
-  log('Full-time. Match simulation complete.');
-
-  $('lm-status').textContent='Full-time';
-
-  updateUI();
-renderManagerReport();
-
-if (typeof window.UHQ_SEASON_RECORD_RESULT === 'function') {
-  window.UHQ_SEASON_RECORD_RESULT({
-    homeGoals,
-    awayGoals
-  });
-}
-                       }
   }
+
+  // Position-based player movement.
+  // 0 = goalkeeper
+  // 1-4 = defenders
+  // 5-7 = midfielders
+  // 8-10 = forwards
+
+  function moveTeam(team,side,inPossession){
+    const attackDir=side===0?-1:1;
+    const width=Number(
+      matchData.tacticalSettings?.attackingWidth||50
+    );
+    const press=Number(
+      matchData.tacticalSettings?.pressing||2
+    );
+
+    const widthShift=(width-50)*0.34;
+
+    team.forEach((p,i)=>{
+      const baseX=p.bx;
+      const baseY=p.by;
+
+      let tx=baseX;
+      let ty=baseY;
+
+      // GOALKEEPER
+      if(i===0){
+        tx=clamp(
+          480+(ball.x-480)*0.16,
+          405,
+          555
+        );
+
+        ty=side===0?535:65;
+
+        if(!inPossession &&
+           Math.abs(ball.y-ty)<180){
+          ty+=attackDir*
+            clamp(Math.abs(ball.y-ty)*0.08,0,18);
+        }
+      }
+
+      // DEFENDERS
+      else if(i>=1 && i<=4){
+        const ballThreat=clamp(
+          (side===0?ball.y:600-ball.y)/600,
+          0,
+          1
+        );
+
+        tx=baseX+(ball.x-480)*0.10;
+
+        ty=baseY+(
+          inPossession
+            ? attackDir*18
+            : attackDir*clamp(ballThreat*24,0,24)
+        );
+
+        if(!inPossession && distance(p,ball)<145){
+          tx+=(ball.x-baseX)*0.10;
+          ty+=(ball.y-baseY)*0.08;
+        }
+      }
+
+      // MIDFIELDERS
+      else if(i>=5 && i<=7){
+        tx=baseX+(ball.x-baseX)*0.20;
+
+        ty=baseY+
+          (ball.y-baseY)*(inPossession?0.17:0.13);
+
+        if(inPossession){
+          ty+=attackDir*22;
+        }
+
+        tx+=(i===5?-1:i===7?1:0)*widthShift;
+      }
+
+      // FORWARDS
+      else{
+        const lane=i===8?-1:i===10?1:0;
+
+        tx=baseX+
+          lane*widthShift+
+          (ball.x-baseX)*0.12;
+
+        ty=baseY+
+          (inPossession?attackDir*34:attackDir*10);
+
+        if(inPossession &&
+           Math.abs(ball.x-baseX)<170){
+          ty+=attackDir*
+            clamp(120-Math.abs(ball.y-baseY),0,45);
+        }
+      }
+
+      // Defensive pressure.
+      if(!inPossession &&
+         i!==0 &&
+         distance(p,ball)<115){
+
+        const reaction=i>=8?0.10:0.16;
+
+        tx+=(ball.x-tx)*reaction*(press/2);
+        ty+=(ball.y-ty)*reaction*(press/2);
+      }
+
+      tx=clamp(tx,35,925);
+      ty=clamp(ty,35,565);
+
+      const smoothing=Math.min(
+        1,
+        dt*(i===0?1.0:1.35)
+      );
+
+      p.x+=(tx-p.x)*smoothing;
+      p.y+=(ty-p.y)*smoothing;
+    });
+  }
+
+  // Update both teams.
+  moveTeam(home,0,owner===0);
+  moveTeam(away,1,owner===1);
+
+  // Match events.
+  if(elapsed-lastAction>
+     Math.max(
+       135,
+       255-Number(
+         matchData.tacticalSettings?.tempo||50
+       )*1.2
+     )){
+    lastAction=elapsed;
+    doAction();
+  }
+
+  // Full-time.
+  if(elapsed>=90*60){
+    elapsed=90*60;
+    running=false;
+
+    log('Full-time. Match simulation complete.');
+
+    $('lm-status').textContent='Full-time';
+
+    updateUI();
+    renderManagerReport();
+
+    if(typeof window.UHQ_SEASON_RECORD_RESULT==='function'){
+      window.UHQ_SEASON_RECORD_RESULT({
+        homeGoals,
+        awayGoals
+      });
+    }
+  }
+}
+
   function drawPitch(){
     ctx.clearRect(0,0,960,600);
     for(let i=0;i<8;i++){ctx.fillStyle=i%2?'#176039':'#1b6a40';ctx.fillRect(i*120,0,120,600);}
