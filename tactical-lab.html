@@ -163,5 +163,148 @@ applyTacticalSettings();
 if(!squad.length){status('Player data could not load — check squad-data.js');}else if(!loadSaved()){createSlots(true);}
 })();
 </script>
+ 
+<style>
+#uhq-simulator{background:#191a1e;border:1px solid #303239;border-radius:14px;padding:16px;margin-top:18px;color:white}
+#uhq-simulator h2{font-size:19px;margin:5px 0}
+#uhq-simulator .sim-muted{color:#a1a1aa;font-size:11px;line-height:1.6}
+#uhq-simulator input{box-sizing:border-box;width:100%;padding:12px;background:#111214;color:white;border:1px solid #393a40;border-radius:8px;margin:10px 0}
+#uhq-simulator button{background:#c8102e;color:white;border:0;border-radius:8px;padding:12px 16px;font-weight:bold;cursor:pointer;width:100%}
+#uhq-simulator .sim-score{font-size:38px;font-weight:900;text-align:center;margin:18px 0 4px}
+#uhq-simulator .sim-teams{text-align:center;color:#ddd;font-size:12px}
+#uhq-simulator .sim-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:16px 0}
+#uhq-simulator .sim-stat{background:#24252a;border:1px solid #393a40;padding:12px;border-radius:9px}
+#uhq-simulator .sim-stat strong{display:block;font-size:20px;margin-top:5px}
+#uhq-simulator .sim-stat span{font-size:9px;color:#aaa}
+#uhq-simulator .sim-events{padding-left:18px;font-size:11px;line-height:2;color:#ddd}
+#uhq-simulator .sim-report{background:#25171c;border:1px solid #50303a;border-radius:9px;padding:12px;font-size:11px;line-height:1.7}
+</style>
+
+<section id="uhq-simulator">
+  <div style="color:#f06a7e;font-size:9px;font-weight:900;letter-spacing:2px">MANAGER CHALLENGE</div>
+  <h2><i class="fa-solid fa-futbol"></i> Match Simulator</h2>
+  <p class="sim-muted">Put your saved Manchester United XI and tactical approach to the test in a simulated match.</p>
+
+  <label for="uhqOpponent" class="section-label">OPPONENT</label>
+  <input id="uhqOpponent" maxlength="35" value="Manchester City" placeholder="Enter opponent name">
+
+  <button id="uhqSimulate"> <i class="fa-solid fa-play"></i> Simulate Match</button>
+
+  <div id="uhqSimResult" style="display:none">
+    <div class="sim-score" id="uhqScore">0 - 0</div>
+    <div class="sim-teams" id="uhqTeams"></div>
+
+    <div class="sim-grid">
+      <div class="sim-stat"><span>POSSESSION</span><strong id="uhqPossession">50% - 50%</strong></div>
+      <div class="sim-stat"><span>SHOTS</span><strong id="uhqShots">0 - 0</strong></div>
+      <div class="sim-stat"><span>SHOTS ON TARGET</span><strong id="uhqTarget">0 - 0</strong></div>
+      <div class="sim-stat"><span>CORNERS</span><strong id="uhqCorners">0 - 0</strong></div>
+    </div>
+
+    <h3 style="font-size:13px">Match events</h3>
+    <ul class="sim-events" id="uhqEvents"></ul>
+
+    <h3 style="font-size:13px">Manager's report</h3>
+    <div class="sim-report" id="uhqReport"></div>
+    <p class="sim-muted" style="margin-top:12px">This is a fictional tactical simulation, not a prediction of a real fixture or actual team performance.</p>
+  </div>
+</section>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const button = $('uhqSimulate');
+
+  function random(min,max){
+    return Math.floor(Math.random()*(max-min+1))+min;
+  }
+
+  function simulate(){
+    const opponent = $('uhqOpponent').value.trim();
+    if(!opponent){
+      alert('Enter an opponent name first.');
+      return;
+    }
+
+    let saved = null;
+    try{
+      saved = JSON.parse(localStorage.getItem('uhq_tactical_lab_v2') || 'null');
+    }catch(e){}
+
+    if(!saved || !Array.isArray(saved.slots)){
+      alert('Save your starting XI first, then simulate the match.');
+      return;
+    }
+
+    const xi = saved.slots.filter(p => p.name);
+    if(xi.length < 11){
+      alert('Complete and save all 11 starting positions first.');
+      return;
+    }
+
+    const tactics = saved.tacticalSettings || {};
+    const pressing = Number(tactics.pressing || 2);
+    const tempo = Number(tactics.tempo || 50);
+    const width = Number(tactics.attackingWidth || 50);
+    const line = Number(tactics.defensiveLine || 50);
+
+    let strength = 50;
+    strength += (pressing - 2) * 4;
+    strength += (tempo - 50) * 0.08;
+    strength += (width - 50) * 0.025;
+    strength += (line - 50) * 0.025;
+    strength += random(-8,8);
+
+    const unitedGoals = random(0,3) + (strength > 60 ? 1 : 0);
+    const opponentGoals = random(0,3) + (strength < 40 ? 1 : 0);
+
+    const possession = Math.max(35,Math.min(65,Math.round(50 + (tempo-50)*0.12 + random(-8,8))));
+    const shots = random(7,17);
+    const opponentShots = random(6,16);
+    const target = Math.min(shots,random(2,8));
+    const opponentTarget = Math.min(opponentShots,random(2,7));
+    const corners = random(2,9);
+    const opponentCorners = random(2,8);
+
+    $('uhqScore').textContent = unitedGoals + ' - ' + opponentGoals;
+    $('uhqTeams').textContent = 'MANCHESTER UNITED  •  ' + opponent.toUpperCase();
+    $('uhqPossession').textContent = possession + '% - ' + (100-possession) + '%';
+    $('uhqShots').textContent = shots + ' - ' + opponentShots;
+    $('uhqTarget').textContent = target + ' - ' + opponentTarget;
+    $('uhqCorners').textContent = corners + ' - ' + opponentCorners;
+
+    const events = [];
+    for(let i=0;i<unitedGoals;i++){
+      events.push({minute:random(5,88),text:'⚽ Manchester United goal'});
+    }
+    for(let i=0;i<opponentGoals;i++){
+      events.push({minute:random(5,88),text:'⚽ '+opponent+' goal'});
+    }
+    events.push({minute:45,text:'Half-time'});
+    events.push({minute:90,text:'Full-time'});
+    events.sort((a,b)=>a.minute-b.minute);
+
+    $('uhqEvents').innerHTML = events.map(e =>
+      '<li><strong>'+e.minute+"'</strong> — "+e.text+'</li>'
+    ).join('');
+
+    let verdict = unitedGoals > opponentGoals ? 'Victory! Your United setup wins the simulation.' :
+      unitedGoals < opponentGoals ? 'Defeat. Review your tactical approach and try another setup.' :
+      'A draw. Your team and opponent finish level.';
+
+    const pressingText = pressing===1?'conservative':pressing===3?'aggressive':'medium';
+    $('uhqReport').textContent =
+      verdict+' Your team used '+(saved.formation || 'your selected formation')+
+      ' with '+pressingText+' pressing. Possession was '+possession+
+      '%. Your saved tactical approach was '+(saved.tactics || 'balanced')+'.';
+
+    $('uhqSimResult').style.display='block';
+    $('uhqSimResult').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+
+  button.addEventListener('click',simulate);
+})();
+</script>
+
 </body>
 </html>
