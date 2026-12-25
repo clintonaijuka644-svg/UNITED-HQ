@@ -1626,3 +1626,199 @@ background-repeat: no-repeat;
   }
 }
 
+/* =========================================
+   UNITED HQ — MATCH CENTRE TEAM STATISTICS
+========================================= */
+
+.mc-season-stats {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.mc-stats-heading {
+  display: grid;
+  grid-template-columns: 1fr 35px 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.mc-stats-team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  text-align: center;
+  min-width: 0;
+}
+
+.mc-stats-team img {
+  width: 39px;
+  height: 39px;
+  object-fit: contain;
+}
+
+.mc-stats-team strong {
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.mc-vs-label {
+  color: var(--muted);
+  font-size: 10px;
+  text-align: center;
+  font-weight: 800;
+}
+
+.mc-form-section,
+.mc-stats-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mc-section-label {
+  color: #ff5967;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+}
+
+.mc-form-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.mc-form-columns > div {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.mc-form-letter {
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.mc-form-W {
+  color: #8ce0a5;
+  background: rgba(50,180,95,.16);
+}
+
+.mc-form-D {
+  color: #e7c978;
+  background: rgba(220,175,50,.16);
+}
+
+.mc-form-L {
+  color: #ff8991;
+  background: rgba(220,45,60,.16);
+}
+
+.mc-no-form {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.mc-form-section small {
+  color: var(--muted);
+  text-align: center;
+  font-size: 9px;
+}
+
+.mc-comparison-row {
+  display: grid;
+  grid-template-columns: 65px minmax(0, 1fr) 65px;
+  gap: 8px;
+  align-items: center;
+  min-height: 34px;
+  padding: 7px 5px;
+  border-bottom: 1px solid rgba(255,255,255,.055);
+}
+
+.mc-comparison-row strong {
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.mc-comparison-row strong:first-child {
+  text-align: left;
+}
+
+.mc-comparison-row strong:last-child {
+  text-align: right;
+}
+
+.mc-comparison-row span {
+  color: #999da7;
+  font-size: 10px;
+  text-align: center;
+}
+
+.mc-data-footer {
+  padding-top: 13px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  text-align: center;
+  font-size: 9px;
+  line-height: 1.8;
+}
+
+.mc-stats-message {
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.mc-stats-message i {
+  color: var(--red);
+  font-size: 22px;
+}
+
+.mc-stats-message button {
+  border: 0;
+  border-radius: 5px;
+  background: var(--red);
+  color: white;
+  padding: 9px 17px;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.mc-stats-message button:hover {
+  opacity: .85;
+}
+
+@media(max-width:650px) {
+  .mc-comparison-row {
+    grid-template-columns: 55px minmax(0,1fr) 55px;
+    gap: 5px;
+  }
+
+  .mc-comparison-row strong {
+    font-size: 10px;
+  }
+
+  .mc-comparison-row span {
+    font-size: 9px;
+  }
+}
+
