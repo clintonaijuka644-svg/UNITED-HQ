@@ -205,13 +205,9 @@ async function mcLoadStatistics(homeName, awayName, competition, matchDate) {
       away: awayName
     });
 
-    const response = await fetch(`${UHQ_STATS_URL}?${params.toString()}`, {
-      method: "GET",
-      headers: {
-  "apikey": UHQ_PUBLIC_KEY,
-  "Authorization": `Bearer ${UHQ_PUBLIC_KEY}`
-      }
-    });
+    const response = await fetch(
+  `${UHQ_STATS_URL}?${params.toString()}`
+);
 
     const data = await response.json();
 
