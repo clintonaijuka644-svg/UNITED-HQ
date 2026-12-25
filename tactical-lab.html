@@ -517,6 +517,7 @@ async function loadMatch() {
     if(success){stats.completed[owner]++;log((owner===0?'United':'Opposition')+' pass the ball to '+(owner===0?home[next].name:'a teammate')+'.');moveBallTo(owner,next,'pass');}
     else{log((owner===0?'United':'Opposition')+' pass intercepted.');moveBallTo(1-owner,rand(5,7),'turnover');}
                                                                                        }
+
 function update(dt){
   if(!running)return;
 
@@ -525,7 +526,9 @@ function update(dt){
 
   // Animate the ball between players.
   if(transition){
-    transition.progress+=dt*(transition.eventType==='goal'?1.8:2.6)*speed;
+    transition.progress+=
+      dt*(transition.eventType==='goal'?1.8:2.6)*speed;
+
     const t=clamp(transition.progress,0,1);
 
     ball.x=transition.start.x+
@@ -554,22 +557,19 @@ function update(dt){
     }
   }
 
-  // Position-based player movement.
-  // 0 = goalkeeper
-  // 1-4 = defenders
-  // 5-7 = midfielders
-  // 8-10 = forwards
-
+  // More visible tactical player movement.
   function moveTeam(team,side,inPossession){
     const attackDir=side===0?-1:1;
+
     const width=Number(
       matchData.tacticalSettings?.attackingWidth||50
     );
+
     const press=Number(
       matchData.tacticalSettings?.pressing||2
     );
 
-    const widthShift=(width-50)*0.34;
+    const widthFactor=clamp((width-50)/50,-1,1);
 
     team.forEach((p,i)=>{
       const baseX=p.bx;
@@ -578,102 +578,112 @@ function update(dt){
       let tx=baseX;
       let ty=baseY;
 
-      // GOALKEEPER
-      if(i===0){
-        tx=clamp(
-          480+(ball.x-480)*0.16,
-          405,
-          555
-        );
+      const ballDistance=distance(p,ball);
 
+      // GOALKEEPER: follows play without abandoning goal.
+      if(i===0){
+        tx=480+(ball.x-480)*0.24;
         ty=side===0?535:65;
 
-        if(!inPossession &&
-           Math.abs(ball.y-ty)<180){
-          ty+=attackDir*
-            clamp(Math.abs(ball.y-ty)*0.08,0,18);
+        if(!inPossession && ballDistance<210){
+          tx+=(ball.x-480)*0.08;
         }
       }
 
-      // DEFENDERS
+      // DEFENDERS: push forward with possession,
+      // retreat and shift across when defending.
       else if(i>=1 && i<=4){
-        const ballThreat=clamp(
-          (side===0?ball.y:600-ball.y)/600,
-          0,
-          1
-        );
+        const lane=i===1||i===2?-1:1;
 
-        tx=baseX+(ball.x-480)*0.10;
-
-        ty=baseY+(
-          inPossession
-            ? attackDir*18
-            : attackDir*clamp(ballThreat*24,0,24)
-        );
-
-        if(!inPossession && distance(p,ball)<145){
-          tx+=(ball.x-baseX)*0.10;
-          ty+=(ball.y-baseY)*0.08;
-        }
-      }
-
-      // MIDFIELDERS
-      else if(i>=5 && i<=7){
-        tx=baseX+(ball.x-baseX)*0.20;
-
-        ty=baseY+
-          (ball.y-baseY)*(inPossession?0.17:0.13);
+        tx=baseX+
+          (ball.x-480)*0.23+
+          lane*widthFactor*15;
 
         if(inPossession){
-          ty+=attackDir*22;
-        }
+          ty=baseY+attackDir*42;
+        }else{
+          ty=baseY-attackDir*28;
 
-        tx+=(i===5?-1:i===7?1:0)*widthShift;
+          tx+=(ball.x-baseX)*0.10;
+
+          if(ballDistance<190){
+            tx+=(ball.x-tx)*0.12;
+            ty+=(ball.y-ty)*0.10;
+          }
+        }
       }
 
-      // FORWARDS
+      // MIDFIELDERS: move towards the ball to support play.
+      else if(i>=5 && i<=7){
+        const lane=i===5?-1:i===7?1:0;
+
+        tx=baseX+
+          (ball.x-baseX)*0.34+
+          lane*widthFactor*30;
+
+        ty=baseY+
+          (ball.y-baseY)*0.25+
+          (inPossession?attackDir*42:-attackDir*12);
+
+        // One midfielder stays slightly deeper.
+        if(i===5){
+          ty-=attackDir*12;
+        }
+      }
+
+      // FORWARDS: stretch the pitch and make attacking runs.
       else{
         const lane=i===8?-1:i===10?1:0;
 
         tx=baseX+
-          lane*widthShift+
-          (ball.x-baseX)*0.12;
+          lane*(38+widthFactor*35)+
+          (ball.x-baseX)*0.18;
 
         ty=baseY+
-          (inPossession?attackDir*34:attackDir*10);
+          (inPossession?attackDir*72:-attackDir*18);
 
-        if(inPossession &&
-           Math.abs(ball.x-baseX)<170){
-          ty+=attackDir*
-            clamp(120-Math.abs(ball.y-baseY),0,45);
+        // Central forward attacks space behind the defence.
+        if(i===9 && inPossession){
+          ty+=attackDir*24;
+        }
+
+        // Wide forwards move into wider attacking positions.
+        if(i!==9){
+          tx+=lane*18;
+        }
+
+        // Make a run when the ball approaches the attacking area.
+        const attackingDistance=side===0
+          ? ball.y
+          : 600-ball.y;
+
+        if(inPossession && attackingDistance<330){
+          ty+=attackDir*28;
         }
       }
 
-      // Defensive pressure.
-      if(!inPossession &&
-         i!==0 &&
-         distance(p,ball)<115){
-
-        const reaction=i>=8?0.10:0.16;
+      // Defending players react to nearby opponents and the ball.
+      if(!inPossession && i!==0 && ballDistance<150){
+        const reaction=i>=8?0.13:0.20;
 
         tx+=(ball.x-tx)*reaction*(press/2);
         ty+=(ball.y-ty)*reaction*(press/2);
       }
 
+      // Keep every player inside the pitch.
       tx=clamp(tx,35,925);
       ty=clamp(ty,35,565);
 
-      const smoothing=Math.min(
-        1,
-        dt*(i===0?1.0:1.35)
-      );
+      // Faster, smoother movement so changes are visible.
+      const response=i===0?1.8:2.6;
+      const smoothing=Math.min(1,dt*response);
 
       p.x+=(tx-p.x)*smoothing;
       p.y+=(ty-p.y)*smoothing;
     });
   }
 
-  // Update both teams.
+  // Move both teams according to possession.
   moveTeam(home,0,owner===0);
   moveTeam(away,1,owner===1);
 
@@ -708,7 +718,8 @@ function update(dt){
       });
     }
   }
-}
+           }
+           
  
   function drawPitch(){
     ctx.clearRect(0,0,960,600);
