@@ -199,11 +199,30 @@ async function mcLoadStatistics(homeName, awayName, competition, matchDate) {
     </div>
   `;
 
-  try {
-    const params = new URLSearchParams({
-      home: homeName,
-      away: awayName
-    });
+  try {function mcNormalizeTeamName(name) {
+  const value = String(name || "").toLowerCase().trim();
+
+  if (
+    value.includes("manchester united") ||
+    value === "man united" ||
+    value === "man utd"
+  ) {
+    return "Manchester United";
+  }
+
+  if (
+    value.includes("newcastle")
+  ) {
+    return "Newcastle United";
+  }
+
+  return name;
+}
+
+const params = new URLSearchParams({
+  home: mcNormalizeTeamName(homeName),
+  away: mcNormalizeTeamName(awayName)
+});
 
     const response = await fetch(
   `${UHQ_STATS_URL}?${params.toString()}`
