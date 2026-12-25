@@ -364,6 +364,12 @@ if(!squad.length){status('Player data could not load — check squad-data.js');}
     <div class="lm-card"><strong>Match statistics</strong><div class="lm-stats" id="lm-stats">Possession: 50% – 50%<br>Shots: 0 – 0<br>Shots on target: 0 – 0<br>Passes completed: 0 – 0<br>Goals: 0 – 0</div></div>
     <div class="lm-card"><strong>Live commentary</strong><div class="lm-commentary" id="lm-commentary">Your match is ready. Press Start match to begin the simulation.</div></div>
   </div>
+ <div class="lm-card" id="lm-manager-report" style="grid-column:1/-1">
+  <strong>Manager's Match Report</strong>
+  <div class="lm-stats" id="lm-report-content">
+    Your tactical report will appear after full-time.
+  </div>
+ </div>
   <p class="lm-muted" style="margin:10px 0 0">This is a tactical game simulation using your saved lineup and settings. Player movement and match events are modelled, not real-world tracking or a prediction.</p>
 </section>
 
@@ -506,6 +512,54 @@ if(!squad.length){status('Player data could not load — check squad-data.js');}
     const total=possessionTime[0]+possessionTime[1]||1;const hp=Math.round(possessionTime[0]/total*100);
     $('lm-stats').innerHTML='Possession: '+hp+'% – '+(100-hp)+'%<br>Shots: '+stats.shots[0]+' – '+stats.shots[1]+'<br>Shots on target: '+stats.onTarget[0]+' – '+stats.onTarget[1]+'<br>Passes completed: '+stats.completed[0]+' – '+stats.completed[1]+'<br>Pass attempts: '+stats.passes[0]+' – '+stats.passes[1]+'<br>Goals: '+homeGoals+' – '+awayGoals;
   }
+ function renderManagerReport(){
+  const total = possessionTime[0] + possessionTime[1] || 1;
+  const unitedPossession = Math.round(possessionTime[0] / total * 100);
+  const oppositionPossession = 100 - unitedPossession;
+
+  const accuracy = stats.passes[0]
+    ? Math.round(stats.completed[0] / stats.passes[0] * 100)
+    : 0;
+
+  const shotAccuracy = stats.shots[0]
+    ? Math.round(stats.onTarget[0] / stats.shots[0] * 100)
+    : 0;
+
+  const tactics = matchData.tacticalSettings || {};
+  const formation = matchData.formation || 'Unknown formation';
+
+  let result = 'The match ended in a draw.';
+  if(homeGoals > awayGoals) {
+    result = 'Victory! Your Manchester United team won.';
+  } else if(homeGoals < awayGoals) {
+    result = 'Defeat. The opposition won the match.';
+  }
+
+  let assessment = 'Your team had a balanced performance.';
+  if(unitedPossession >= 60) {
+    assessment = 'Your team controlled possession for most of the match.';
+  } else if(unitedPossession <= 40) {
+    assessment = 'Your team spent much of the match without the ball.';
+  }
+
+  let finishing = 'Your team created ';
+  finishing += stats.shots[0] + ' shots, with ';
+  finishing += stats.onTarget[0] + ' on target.';
+
+  let passing = 'Your players completed ';
+  passing += stats.completed[0] + ' of ';
+  passing += stats.passes[0] + ' attempted passes (';
+  passing += accuracy + '% accuracy).';
+
+  $('lm-report-content').textContent =
+    result + ' ' + assessment + ' ' + finishing + ' ' +
+    passing + ' Shot accuracy: ' + shotAccuracy +
+    '%. Formation: ' + formation +
+    '. Pressing setting: ' + (tactics.pressing || 'Default') +
+    '. Tempo: ' + (tactics.tempo || 'Default') +
+    '. Possession: ' + unitedPossession +
+    '% against ' + oppositionPossession + '%.';
+ }
   function frame(time){
     if(!lastFrame)lastFrame=time;const dt=Math.min(.05,(time-lastFrame)/1000);lastFrame=time;
     update(dt);draw();updateUI();requestAnimationFrame(frame);
