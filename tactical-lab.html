@@ -306,5 +306,212 @@ if(!squad.length){status('Player data could not load — check squad-data.js');}
 })();
 </script>
 
+<!-- UNITED HQ LIVE 2D MATCH ENGINE: paste this block immediately before </body> -->
+<style>
+#uhq-live-match{margin:20px 0;background:#17191d;border:1px solid #34373e;border-radius:15px;padding:15px;color:#fff}
+#uhq-live-match .lm-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+#uhq-live-match h2{font-size:19px;margin:4px 0}
+#uhq-live-match .lm-muted{font-size:11px;color:#a7aab2;line-height:1.5}
+#uhq-live-match canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;background:#15502f;border-radius:10px;margin-top:12px;touch-action:manipulation}
+#uhq-live-match .lm-controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#uhq-live-match button,#uhq-live-match select{background:#292c32;color:#fff;border:1px solid #484c55;border-radius:8px;padding:10px 13px;font-size:11px;font-weight:700}
+#uhq-live-match button.lm-primary{background:#c8102e;border-color:#c8102e}
+#uhq-live-match .lm-scoreboard{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#22252b;border:1px solid #383c44;border-radius:10px;padding:12px;margin-top:10px}
+#uhq-live-match .lm-team{font-size:10px;font-weight:800;flex:1}
+#uhq-live-match .lm-team:last-child{text-align:right}
+#uhq-live-match .lm-score{font-size:25px;font-weight:900;white-space:nowrap}
+#uhq-live-match .lm-clock{font-size:10px;color:#ff9baa;text-align:center;margin-top:5px}
+#uhq-live-match .lm-bottom{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+#uhq-live-match .lm-card{background:#22252b;border:1px solid #383c44;border-radius:9px;padding:11px;min-width:0}
+#uhq-live-match .lm-card strong{font-size:11px}
+#uhq-live-match .lm-stats{font-size:10px;line-height:1.9;color:#d5d7dc;margin-top:5px}
+#uhq-live-match .lm-commentary{height:118px;overflow:auto;font-size:10px;line-height:1.8;color:#d5d7dc;margin-top:5px}
+@media(max-width:520px){#uhq-live-match{padding:10px}#uhq-live-match .lm-bottom{grid-template-columns:1fr}#uhq-live-match button,#uhq-live-match select{padding:10px}}
+</style>
+
+<section id="uhq-live-match">
+  <div class="lm-head">
+    <div><div style="font-size:9px;letter-spacing:2px;color:#ff788d;font-weight:900">TACTICAL LAB • LIVE ENGINE</div>
+      <h2><i class="fa-solid fa-futbol"></i> Watch Your Match</h2>
+      <div class="lm-muted">Watch your saved XI build attacks, pass, defend and shoot on a live 2D pitch.</div>
+    </div>
+    <div class="lm-muted" id="lm-status">Ready when you are</div>
+  </div>
+  <div class="lm-scoreboard">
+    <div class="lm-team">🔴 MANCHESTER<br>UNITED</div>
+    <div><div class="lm-score" id="lm-score">0 – 0</div><div class="lm-clock" id="lm-clock">00:00</div></div>
+    <div class="lm-team" id="lm-opponent-label">OPPOSITION<br>TEAM</div>
+  </div>
+  <canvas id="lm-pitch" width="960" height="600" aria-label="Animated top-down football match"></canvas>
+  <div class="lm-controls">
+    <button class="lm-primary" id="lm-start">▶ Start match</button>
+    <button id="lm-pause">Ⅱ Pause</button>
+    <button id="lm-reset">↻ Restart</button>
+    <select id="lm-speed" aria-label="Match speed"><option value="1">1× speed</option><option value="1.5">1.5× speed</option><option value="2">2× speed</option></select>
+  </div>
+  <div class="lm-bottom">
+    <div class="lm-card"><strong>Match statistics</strong><div class="lm-stats" id="lm-stats">Possession: 50% – 50%<br>Shots: 0 – 0<br>Shots on target: 0 – 0<br>Passes completed: 0 – 0<br>Goals: 0 – 0</div></div>
+    <div class="lm-card"><strong>Live commentary</strong><div class="lm-commentary" id="lm-commentary">Your match is ready. Press Start match to begin the simulation.</div></div>
+  </div>
+  <p class="lm-muted" style="margin:10px 0 0">This is a tactical game simulation using your saved lineup and settings. Player movement and match events are modelled, not real-world tracking or a prediction.</p>
+</section>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const canvas = $('lm-pitch'), ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const STORE = 'uhq_tactical_lab_v2';
+  const homeFormation = [[480,535],[185,445],[380,465],[580,465],[775,445],[330,365],[480,390],[630,365],[205,220],[480,150],[755,220]];
+  const awayFormation = [[480,65],[185,155],[380,135],[580,135],[775,155],[330,235],[480,210],[630,235],[205,380],[480,450],[755,380]];
+  let home=[], away=[], ball={x:480,y:300}, owner=0, ownerIndex=6, targetIndex=10;
+  let running=false, elapsed=0, lastFrame=0, lastAction=0, speed=1, homeGoals=0, awayGoals=0;
+  let possessionTime=[0,0], stats={shots:[0,0],onTarget:[0,0],passes:[0,0],completed:[0,0]};
+  let actionText='Kick-off is ready.', actionLog=[], transition=null, matchData={};
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  function loadMatch(){
+    try{matchData=JSON.parse(localStorage.getItem(STORE)||'{}')}catch(e){matchData={}}
+    const names=Array.isArray(matchData.slots)?matchData.slots.map(p=>p.name||'United player'):[];
+    if(names.length!==11||names.some(n=>!n||n==='United player')) return false;
+    home=homeFormation.map((p,i)=>({x:p[0],y:p[1],bx:p[0],by:p[1],name:names[i],number:i+1}));
+    away=awayFormation.map((p,i)=>({x:p[0],y:p[1],bx:p[0],by:p[1],name:['Opposition GK','Opposition Defender','Opposition Defender','Opposition Defender','Opposition Defender','Opposition Midfielder','Opposition Midfielder','Opposition Midfielder','Opposition Forward','Opposition Forward','Opposition Forward'][i],number:i+1}));
+    $('lm-opponent-label').innerHTML=(($('uhqOpponent')?.value||'OPPOSITION').trim().toUpperCase())+'<br>TEAM';
+    return true;
+  }
+  function log(text){
+    actionText=text; actionLog.unshift(String(Math.floor(elapsed/60)).padStart(2,'0')+"' — "+text);
+    actionLog=actionLog.slice(0,22);
+    $('lm-commentary').innerHTML=actionLog.map(t=>'<div>'+t.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div>').join('');
+  }
+  function reset(){
+    running=false; elapsed=0; homeGoals=0; awayGoals=0; possessionTime=[0,0];
+    stats={shots:[0,0],onTarget:[0,0],passes:[0,0],completed:[0,0]};
+    owner=0; ownerIndex=6; targetIndex=10; transition=null; lastAction=0;
+    ball={x:480,y:300}; actionLog=[]; log('Kick-off. The teams take their positions.');
+    updateUI(); draw();
+    $('lm-status').textContent='Ready to play';
+  }
+  function moveBallTo(side,index,eventType='pass'){
+    const team=side===0?home:away, player=team[index];
+    const start={x:ball.x,y:ball.y}, end={x:player.x,y:player.y};
+    transition={start,end,progress:0,side,index,eventType};
+    owner=side; targetIndex=index;
+  }
+  function nearestTeammate(side,fromIndex){
+    const team=side===0?home:away;
+    const candidates=team.map((p,i)=>({p,i})).filter(o=>o.i!==fromIndex);
+    const forward=candidates.filter(o=>side===0?o.p.y<team[fromIndex].y-12:o.p.y>team[fromIndex].y+12);
+    const pool=forward.length?forward:candidates;
+    const width=Number(matchData.tacticalSettings?.attackingWidth||50);
+    pool.sort((a,b)=>{
+      const score=o=>Math.abs(o.p.x-team[fromIndex].x)*(0.4+(100-width)/150)+distance(o.p,ball)*0.15+Math.random()*55;
+      return score(a)-score(b);
+    });
+    return pool[0]?.i ?? (fromIndex+1)%11;
+  }
+  function doAction(){
+    if(!running||transition)return;
+    const team=owner===0?home:away, opponent=owner===0?away:home, p=team[ownerIndex];
+    const attacking=owner===0?p.y<250:p.y>350;
+    const press=Number(matchData.tacticalSettings?.pressing||2);
+    const tempo=Number(matchData.tacticalSettings?.tempo||50);
+    const near=opponent.some(o=>distance(o,p)<35+(press*4));
+    const roll=Math.random();
+    if(attacking&&roll<0.24){
+      stats.shots[owner]++;
+      const onTarget=Math.random()<(owner===0?0.36:0.32);
+      if(onTarget)stats.onTarget[owner]++;
+      const goal=onTarget&&Math.random()<(owner===0?0.24:0.21);
+      log((owner===0?'United':'Opposition')+' shoot'+(goal?' — GOAL!':onTarget?' — saved by the goalkeeper.':' — the shot goes wide.'));
+      if(goal){if(owner===0)homeGoals++;else awayGoals++;updateUI();transition={start:{x:ball.x,y:ball.y},end:{x:480,y:300},progress:0,side:owner,index:ownerIndex,eventType:'goal'};return;}
+      moveBallTo(1-owner,rand(5,7),'turnover');return;
+    }
+    if(near&&roll<0.36){
+      log((owner===0?'United':'Opposition')+' lose possession under pressure.');
+      moveBallTo(1-owner,rand(5,7),'turnover');return;
+    }
+    const next=nearestTeammate(owner,ownerIndex);
+    stats.passes[owner]++;
+    const success=Math.random()<(0.82-(near?0.16:0)+(tempo>70?0.015:0));
+    if(success){stats.completed[owner]++;log((owner===0?'United':'Opposition')+' pass the ball to '+(owner===0?home[next].name:'a teammate')+'.');moveBallTo(owner,next,'pass');}
+    else{log((owner===0?'United':'Opposition')+' pass intercepted.');moveBallTo(1-owner,rand(5,7),'turnover');}
+  }
+  function update(dt){
+    if(!running)return;
+    elapsed+=dt*speed*12;
+    possessionTime[owner]+=dt*speed*12;
+    if(transition){
+      transition.progress+=dt*(transition.eventType==='goal'?1.8:2.6)*speed;
+      const t=clamp(transition.progress,0,1);
+      ball.x=transition.start.x+(transition.end.x-transition.start.x)*t;
+      ball.y=transition.start.y+(transition.end.y-transition.start.y)*t-Math.sin(t*Math.PI)*20;
+      if(t>=1){
+        if(transition.eventType==='goal'){ball={x:480,y:300};owner=1-owner;ownerIndex=5;transition=null;log('Play restarts from the centre.');}
+        else{owner=transition.side;ownerIndex=transition.index;ball={x:transition.end.x,y:transition.end.y};transition=null;}
+      }
+    }
+    const own=owner===0?home:away, rivals=owner===0?away:home, holder=own[ownerIndex];
+    own.forEach((p,i)=>{const attackDir=owner===0?-1:1;const influence=i===ownerIndex?0:1;
+      const tacticalWidth=Number(matchData.tacticalSettings?.attackingWidth||50);
+      const shift=(i%2?1:-1)*(tacticalWidth-50)*0.25;
+      const tx=clamp(p.bx+(influence?((holder.x-p.bx)*0.12+shift):0),35,925);
+      const ty=clamp(p.by+(influence?(holder.y-p.by)*0.12:0),35,565);
+      p.x+=(tx-p.x)*Math.min(1,dt*1.5);p.y+=(ty-p.y)*Math.min(1,dt*1.5);
+    });
+    rivals.forEach((p,i)=>{const press=Number(matchData.tacticalSettings?.pressing||2);const tx=p.bx+(ball.x-p.bx)*0.12*press/2;const ty=p.by+(ball.y-p.by)*0.12*press/2;p.x+=(tx-p.x)*Math.min(1,dt*1.1);p.y+=(ty-p.y)*Math.min(1,dt*1.1);});
+    if(elapsed-lastAction>Math.max(135,255-Number(matchData.tacticalSettings?.tempo||50)*1.2)){lastAction=elapsed;doAction();}
+    if(elapsed>=90*60){running=false;log('Full-time. Match simulation complete.');$('lm-status').textContent='Full-time';}
+  }
+  function drawPitch(){
+    ctx.clearRect(0,0,960,600);
+    for(let i=0;i<8;i++){ctx.fillStyle=i%2?'#176039':'#1b6a40';ctx.fillRect(i*120,0,120,600);}
+    ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=3;ctx.strokeRect(20,20,920,560);
+    ctx.beginPath();ctx.moveTo(20,300);ctx.lineTo(940,300);ctx.stroke();
+    ctx.beginPath();ctx.arc(480,300,78,0,Math.PI*2);ctx.stroke();
+    ctx.strokeRect(300,20,360,105);ctx.strokeRect(390,20,180,42);
+    ctx.strokeRect(300,475,360,105);ctx.strokeRect(390,538,180,42);
+    ctx.beginPath();ctx.arc(480,300,4,0,Math.PI*2);ctx.fillStyle='white';ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.7)';ctx.font='bold 12px Arial';ctx.fillText('UNITED',36,45);ctx.fillText('OPPOSITION',820,45);
+  }
+  function drawPlayers(team,color,outline){
+    team.forEach((p,i)=>{
+      ctx.beginPath();ctx.fillStyle=color;ctx.strokeStyle=outline;ctx.lineWidth=3;ctx.arc(p.x,p.y,15,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#fff';ctx.font='bold 10px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(p.number),p.x,p.y);
+      if(i===ownerIndex&&((team===home&&owner===0)||(team===away&&owner===1))){ctx.beginPath();ctx.strokeStyle='#ffe36a';ctx.lineWidth=3;ctx.arc(p.x,p.y,21,0,Math.PI*2);ctx.stroke();}
+    });
+  }
+  function draw(){
+    drawPitch();drawPlayers(home,'#c8102e','#fff');drawPlayers(away,'#f1f1f1','#20242b');
+    ctx.beginPath();ctx.fillStyle='#fff';ctx.strokeStyle='#222';ctx.lineWidth=2;ctx.arc(ball.x,ball.y,8,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=1;ctx.moveTo(ball.x-14,ball.y);ctx.lineTo(ball.x+14,ball.y);ctx.moveTo(ball.x,ball.y-14);ctx.lineTo(ball.x,ball.y+14);ctx.stroke();
+  }
+  function updateUI(){
+    $('lm-score').textContent=homeGoals+' – '+awayGoals;
+    const mins=Math.min(90,Math.floor(elapsed/60)),secs=Math.floor(elapsed%60);
+    $('lm-clock').textContent=String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0');
+    const total=possessionTime[0]+possessionTime[1]||1;const hp=Math.round(possessionTime[0]/total*100);
+    $('lm-stats').innerHTML='Possession: '+hp+'% – '+(100-hp)+'%<br>Shots: '+stats.shots[0]+' – '+stats.shots[1]+'<br>Shots on target: '+stats.onTarget[0]+' – '+stats.onTarget[1]+'<br>Passes completed: '+stats.completed[0]+' – '+stats.completed[1]+'<br>Pass attempts: '+stats.passes[0]+' – '+stats.passes[1]+'<br>Goals: '+homeGoals+' – '+awayGoals;
+  }
+  function frame(time){
+    if(!lastFrame)lastFrame=time;const dt=Math.min(.05,(time-lastFrame)/1000);lastFrame=time;
+    update(dt);draw();updateUI();requestAnimationFrame(frame);
+  }
+  $('lm-start').addEventListener('click',()=>{
+    if(!loadMatch()){ $('lm-status').textContent='Save a complete 11-player XI first';log('Please complete and save all 11 positions in Formation Builder first.');return;}
+    if(elapsed>=90*60)reset();
+    running=true;$('lm-status').textContent='Match in progress';if(!actionLog.length)log('Kick-off! Manchester United are underway.');
+  });
+  $('lm-pause').addEventListener('click',()=>{running=false;$('lm-status').textContent='Paused';});
+  $('lm-reset').addEventListener('click',()=>{if(loadMatch())reset();else{$('lm-status').textContent='Save a complete XI first';}});
+  $('lm-speed').addEventListener('change',e=>{speed=Number(e.target.value)||1;});
+  if(loadMatch())reset();else{$('lm-status').textContent='Save your full XI to begin';home=homeFormation.map((p,i)=>({x:p[0],y:p[1],bx:p[0],by:p[1],name:'United '+(i+1),number:i+1}));away=awayFormation.map((p,i)=>({x:p[0],y:p[1],bx:p[0],by:p[1],name:'Opponent',number:i+1}));draw();}
+  requestAnimationFrame(frame);
+})();
+</script>
+<!-- END UNITED HQ LIVE 2D MATCH ENGINE -->
+ 
 </body>
 </html>
