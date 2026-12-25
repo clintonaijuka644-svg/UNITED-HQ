@@ -211,7 +211,13 @@
         .sort((a, b) => new Date(a.date) - new Date(b.date));
 
       if (!fixtures.length) {
-        throw new Error('No Manchester United fixtures were found.');
+  const samples = data.matches.slice(0, 8).map(match => {
+    const home = match.homeTeam?.name || 'Unknown home team';
+    const away = match.awayTeam?.name || 'Unknown away team';
+    return home + ' vs ' + away;
+  }).join(' | ');
+
+  throw new Error('No Manchester United fixtures found. API teams: ' + samples);
       }
 
       render();
