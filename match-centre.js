@@ -199,26 +199,27 @@ async function mcLoadStatistics(homeName, awayName, competition, matchDate) {
     </div>
   `;
 
-  try {function mcNormalizeTeamName(name) {
-  const value = String(name || "").toLowerCase().trim();
+  try {
+    function mcNormalizeTeamName(name) {
+  const value = String(name || "")
+    .toLowerCase()
+    .replace(/[^a-z]/g, "");
 
   if (
-    value.includes("manchester united") ||
-    value === "man united" ||
-    value === "man utd"
+    value.includes("manchesterunited") ||
+    value.includes("manunited") ||
+    value.includes("manutd")
+    value.incudes("Man United")
   ) {
     return "Manchester United";
   }
 
-  if (
-    value.includes("newcastle")
-  ) {
+  if (value.includes("newcastle")) {
     return "Newcastle United";
   }
 
-  return name;
-}
-
+  return String(name || "").trim();
+    }
 const params = new URLSearchParams({
   home: mcNormalizeTeamName(homeName),
   away: mcNormalizeTeamName(awayName)
