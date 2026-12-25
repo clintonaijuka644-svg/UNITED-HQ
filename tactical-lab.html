@@ -384,17 +384,81 @@ if(!squad.length){status('Player data could not load — check squad-data.js');}
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-  function loadMatch(){
-    try{matchData=JSON.parse(localStorage.getItem(STORE)||'{}')}catch(e){matchData={}}
-    const names=Array.isArray(matchData.slots)?matchData.slots.map(p=>p.name||'United player'):[];
-    if(names.length!==11||names.some(n=>!n||n==='United player')) return false;
-    home=homeFormation.map((p,i)=>({x:p[0],y:p[1],bx:p[0],by:p[1],name:names[i],number:i+1}));
-    away=awayFormation.map((p,i)=>({x:p[0],y:p[1],bx:p[0],by:p[1],name:['Opposition GK','Opposition Defender','Opposition Defender','Opposition Defender','Opposition Defender','Opposition Midfielder','Opposition Midfielder','Opposition Midfielder','Opposition Forward','Opposition Forward','Opposition Forward'][i],number:i+1}));
-    const fixture = window.UHQ_SEASON_CURRENT_FIXTURE;
-if (!fixture) return false;
-$('lm-opponent-label').textContent = fixture.opponent.toUpperCase();
-    return true;
+async function loadMatch() {
+  try {
+    matchData = JSON.parse(
+      localStorage.getItem(STORE) || '{}'
+    );
+  } catch {
+    matchData = {};
   }
+
+  const fixture = window.UHQ_SEASON_CURRENT_FIXTURE;
+
+  if (!fixture) {
+    throw new Error('The next season fixture is not ready.');
+  }
+
+  const names = Array.isArray(matchData.slots)
+    ? matchData.slots.map(player => player.name || '')
+    : [];
+
+  if (
+    names.length !== 11 ||
+    names.some(name => !name)
+  ) {
+    throw new Error('Save a complete 11-player United XI first.');
+  }
+
+  if (!window.UHQ_OPPOSITION_SQUADS) {
+    throw new Error('Opposition squad loader is missing.');
+  }
+
+  $('lm-status').textContent =
+    'Loading ' + fixture.opponent + ' players...';
+
+  const squadData =
+    await window.UHQ_OPPOSITION_SQUADS.load(fixture.opponent);
+
+  const oppositionPlayers = squadData.players;
+
+  home = homeFormation.map((position, index) => ({
+    x: position[0],
+    y: position[1],
+    bx: position[0],
+    by: position[1],
+    name: names[index],
+    number: index + 1
+  }));
+
+  away = awayFormation.map((position, index) => ({
+    x: position[0],
+    y: position[1],
+    bx: position[0],
+    by: position[1],
+    name: oppositionPlayers[index]?.name ||
+      'Squad player not listed',
+    number: index + 1
+  }));
+
+  $('lm-opponent-label').textContent =
+    fixture.opponent.toUpperCase();
+
+  const namedCount = Math.min(11, oppositionPlayers.length);
+
+  $('lm-status').textContent =
+    namedCount + ' opposition player names loaded';
+
+  if (namedCount < 11) {
+    log(
+      'Squad data supplied ' + namedCount +
+      ' player names. Some players are not listed by the data source.'
+    );
+  }
+
+  return true;
+}
+
   function log(text){
     actionText=text; actionLog.unshift(String(Math.floor(elapsed/60)).padStart(2,'0')+"' — "+text);
     actionLog=actionLog.slice(0,22);
@@ -619,19 +683,70 @@ if (typeof window.UHQ_SEASON_RECORD_RESULT === 'function') {
     if(!lastFrame)lastFrame=time;const dt=Math.min(.05,(time-lastFrame)/1000);lastFrame=time;
     update(dt);draw();updateUI();requestAnimationFrame(frame);
   }
-  $('lm-start').addEventListener('click',()=>{
-    if(!loadMatch()){ $('lm-status').textContent='Save a complete 11-player XI first';log('Please complete and save all 11 positions in Formation Builder first.');return;}
-    if(elapsed>=90*60)reset();
-    running=true;$('lm-status').textContent='Match in progress';if(!actionLog.length)log('Kick-off! Manchester United are underway.');
-  });
-  $('lm-pause').addEventListener('click',()=>{running=false;$('lm-status').textContent='Paused';});
-  $('lm-reset').addEventListener('click',()=>{if(loadMatch())reset();else{$('lm-status').textContent='Save a complete XI first';}});
-  $('lm-speed').addEventListener('change',e=>{speed=Number(e.target.value)||1;});
-  if(loadMatch())reset();else{$('lm-status').textContent='Save your full XI to begin';home=homeFormation.map((p,i)=>({x:p[0],y:p[1],bx:p[0],by:p[1],name:'United '+(i+1),number:i+1}));away=awayFormation.map((p,i)=>({x:p[0],y:p[1],bx:p[0],by:p[1],name:'Opponent',number:i+1}));draw();}
-  requestAnimationFrame(frame);
+$('lm-start').addEventListener('click', async () => {
+  if (running) return;
+
+  try {
+    const loaded = await loadMatch();
+
+    if (!loaded) return;
+
+    if (elapsed >= 90 * 60) {
+      reset();
+    } else {
+      draw();
+    }
+
+    running = true;
+    $('lm-status').textContent = 'Match in progress';
+
+    if (!actionLog.length) {
+      log('Kick-off! Manchester United are underway.');
+    }
+  } catch (error) {
+    console.error('Match loading:', error);
+    running = false;
+    $('lm-status').textContent =
+      'Squad loading error: ' + error.message;
+  }
+});
+
+$('lm-pause').addEventListener('click', () => {
+  running = false;
+  $('lm-status').textContent = 'Paused';
+});
+
+$('lm-reset').addEventListener('click', async () => {
+  try {
+    const loaded = await loadMatch();
+    if (loaded) reset();
+  } catch (error) {
+    $('lm-status').textContent =
+      'Squad loading error: ' + error.message;
+  }
+});
+
+$('lm-speed').addEventListener('change', e => {
+  speed = Number(e.target.value) || 1;
+});
+
+home = homeFormation.map((p, i) => ({
+  x: p[0], y: p[1], bx: p[0], by: p[1],
+  name: 'United ' + (i + 1), number: i + 1
+}));
+
+away = awayFormation.map((p, i) => ({
+  x: p[0], y: p[1], bx: p[0], by: p[1],
+  name: 'Opponent ' + (i + 1), number: i + 1
+}));
+
+draw();
+requestAnimationFrame(frame);
 })();
+
 </script>
 <!-- END UNITED HQ LIVE 2D MATCH ENGINE -->
- <script src="season-competition.js?v=2"></script>
+ <script src="opposition-squads.js?v=1"></script>
+<script src="season-competition.js?v=3"></script>
 </body>
 </html>
