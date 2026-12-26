@@ -1,1 +1,339 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101113">
+<title>Live Centre | UNITED HQ</title>
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+.live-hero {
+  padding:25px;
+  margin-bottom:18px;
+  border:1px solid #49212a;
+  border-radius:13px;
+  background:radial-gradient(circle at 50% 0%,rgba(200,16,46,.2),transparent 48%),#191a1d;
+}
+.live-top,.live-meta,.live-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.live-label {
+  color:#a7a8ae;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:1.5px;
+}
+.live-pill {
+  padding:7px 11px;
+  border-radius:30px;
+  background:#351820;
+  color:#ff6473;
+  font-size:9px;
+  font-weight:800;
+}
+.live-comp {
+  text-align:center;
+  margin:25px 0;
+  color:#aaa;
+  font-size:10px;
+  letter-spacing:1px;
+}
+.live-scoreboard {
+  display:grid;
+  grid-template-columns:1fr 120px 1fr;
+  align-items:center;
+  gap:10px;
+}
+.live-team {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  gap:9px;
+}
+.live-team img {
+  width:65px;
+  height:65px;
+  object-fit:contain;
+}
+.live-team strong {font-size:13px}
+.live-score {text-align:center}
+.live-score strong {
+  display:block;
+  font-size:40px;
+  font-weight:900;
+}
+.live-score small {
+  color:#ff6473;
+  font-size:10px;
+  font-weight:800;
+}
+.live-meta {
+  justify-content:center;
+  flex-wrap:wrap;
+  margin-top:23px;
+  padding-top:16px;
+  border-top:1px solid #303035;
+  color:#aaa;
+  font-size:10px;
+}
+.live-grid,.live-bottom {
+  display:grid;
+  grid-template-columns:1.3fr 1fr;
+  gap:15px;
+  margin-bottom:16px;
+}
+.live-panel {
+  min-width:0;
+  padding:19px;
+  background:#191a1d;
+  border:1px solid #292a2e;
+  border-radius:10px;
+}
+.live-heading {margin-bottom:16px}
+.live-heading h2 {font-size:14px;margin-top:5px}
+.live-empty {
+  min-height:140px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:12px;
+  color:#85868d;
+  text-align:center;
+  font-size:11px;
+  line-height:1.6;
+}
+.live-empty i {font-size:24px;color:#c8102e}
+.live-row {
+  display:grid;
+  grid-template-columns:65px 1fr 65px;
+  gap:8px;
+  align-items:center;
+  padding:13px 0;
+  border-bottom:1px solid #303035;
+  font-size:10px;
+}
+.live-row:last-child {border:0}
+.live-row span:first-child {color:#aaa}
+.live-row span:last-child {text-align:right;color:#ff6473}
+.live-teams {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  text-align:center;
+}
+.live-teams img {width:20px;height:20px;object-fit:contain}
+.live-refresh {
+  padding:10px 13px;
+  border:1px solid #393a40;
+  border-radius:6px;
+  background:#202124;
+  color:white;
+  cursor:pointer;
+  font-size:10px;
+}
+.live-refresh:disabled {opacity:.5}
+.live-note {
+  margin-top:15px;
+  color:#777;
+  font-size:9px;
+  line-height:1.6;
+}
+@media(max-width:800px) {
+  .live-grid,.live-bottom {grid-template-columns:1fr}
+}
+@media(max-width:650px) {
+  .live-hero {padding:17px 12px}
+  .live-scoreboard {grid-template-columns:1fr 85px 1fr;gap:5px}
+  .live-team img {width:48px;height:48px}
+  .live-team strong {font-size:10px}
+  .live-score strong {font-size:27px}
+  .live-meta {justify-content:flex-start}
+  .live-panel {padding:15px}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<aside class="sidebar">
+  <div class="brand">
+    <span class="brand-mark">U</span>
+    <div><strong>UNITED HQ</strong><small>THE RED DEVILS</small></div>
+  </div>
+
+  <div class="club-label">CLUB CENTRAL</div>
+
+  <nav class="navigation">
+    <a href="index.html"><i class="fa-solid fa-house"></i> Overview</a>
+    <a href="fixtures.html"><i class="fa-regular fa-calendar"></i> Fixtures</a>
+    <a class="active" href="live.html"><i class="fa-solid fa-tower-broadcast"></i> Live Centre</a>
+    <a href="match-centre.html"><i class="fa-solid fa-bolt"></i> Match Centre</a>
+    <a href="standings.html"><i class="fa-solid fa-ranking-star"></i> Standings</a>
+    <a href="squad.html"><i class="fa-solid fa-users"></i> Squad</a>
+    <a href="analytics.html"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+    <a href="tactical-lab.html"><i class="fa-solid fa-chess-board"></i> Tactical Lab</a>
+    <a href="news.html"><i class="fa-regular fa-newspaper"></i> News</a>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <span>2026 / 27 SEASON</span>
+    <small>UNITED HQ · FAN PLATFORM</small>
+  </div>
+</aside>
+
+<main class="main-content">
+
+<header class="topbar">
+  <div class="page-heading">
+    <span>CLUB CENTRAL / MATCHDAY</span>
+    <h1>Live Centre</h1>
+  </div>
+  <button class="live-refresh" id="live-refresh">
+    <i class="fa-solid fa-rotate"></i> REFRESH
+  </button>
+</header>
+
+<section class="live-hero">
+
+  <div class="live-top">
+    <span class="live-label">MANCHESTER UNITED · MATCHDAY HUB</span>
+    <span class="live-pill" id="live-state">CHECKING MATCHES</span>
+  </div>
+
+  <div class="live-comp" id="live-competition">
+    MATCH INFORMATION
+  </div>
+
+  <div class="live-scoreboard">
+
+    <div class="live-team">
+      <img id="live-home-crest"
+      src="https://crests.football-data.org/66.png" alt="">
+      <strong id="live-home-name">Manchester United</strong>
+      <span class="live-label" id="live-home-label">HOME</span>
+    </div>
+
+    <div class="live-score">
+      <strong id="live-score">— : —</strong>
+      <small id="live-clock">LOADING</small>
+    </div>
+
+    <div class="live-team">
+      <img id="live-away-crest" alt="">
+      <strong id="live-away-name">Opponent</strong>
+      <span class="live-label" id="live-away-label">AWAY</span>
+    </div>
+
+  </div>
+
+  <div class="live-meta">
+    <span id="live-date">Checking date</span>
+    <span id="live-time">—</span>
+    <span id="live-venue">Venue unavailable</span>
+  </div>
+
+</section>
+
+<div class="live-grid">
+
+  <section class="live-panel">
+    <div class="live-heading">
+      <div>
+        <span class="live-label">MATCHDAY FEED</span>
+        <h2>Match Timeline</h2>
+      </div>
+      <span class="live-label" id="timeline-label">WAITING</span>
+    </div>
+
+    <div id="live-timeline" class="live-empty">
+      <i class="fa-solid fa-clock"></i>
+      <p>Match events will appear here when available.</p>
+    </div>
+  </section>
+
+  <section class="live-panel">
+    <div class="live-heading">
+      <div>
+        <span class="live-label">MATCH DETAILS</span>
+        <h2>At a glance</h2>
+      </div>
+    </div>
+
+    <div class="live-row">
+      <strong id="live-detail-status">—</strong>
+      <span>Match status</span>
+      <span id="live-detail-round">—</span>
+    </div>
+
+    <div class="live-row">
+      <strong id="live-detail-home">—</strong>
+      <span>Home team</span>
+      <span id="live-detail-away">—</span>
+    </div>
+
+    <div class="live-row">
+      <strong id="live-detail-comp">—</strong>
+      <span>Competition</span>
+      <span id="live-detail-season">2026/27</span>
+    </div>
+
+    <p class="live-note">
+      Only verified information supplied by our football data provider
+      will be displayed here.
+    </p>
+  </section>
+
+</div>
+
+<div class="live-bottom">
+
+  <section class="live-panel">
+    <div class="live-heading">
+      <div>
+        <span class="live-label">NEXT ON THE CALENDAR</span>
+        <h2>Upcoming Matches</h2>
+      </div>
+      <a href="fixtures.html" class="text-link">ALL FIXTURES</a>
+    </div>
+    <div id="live-upcoming" class="live-empty">
+      Loading upcoming fixtures...
+    </div>
+  </section>
+
+  <section class="live-panel">
+    <div class="live-heading">
+      <div>
+        <span class="live-label">LATEST COMPLETED</span>
+        <h2>Latest Results</h2>
+      </div>
+      <a href="fixtures.html" class="text-link">ALL RESULTS</a>
+    </div>
+    <div id="live-latest" class="live-empty">
+      Loading latest results...
+    </div>
+  </section>
+
+</div>
+
+<footer class="main-footer">
+  UNITED HQ <span>·</span> BUILT FOR THE FANS
+</footer>
+
+</main>
+</div>
+
+<script src="live-centre.js?v=1"></script>
+</body>
+</html>
+
