@@ -456,11 +456,10 @@
     if (hasMatchId) {
       row.setAttribute("role", "link");
       row.setAttribute("tabindex", "0");
-
-      row.setAttribute(
-        "aria-label",
-        \`Open \${home.name || "Home"} versus \${away.name || "Away"} in Match Centre\`
-      );
+row.setAttribute(
+  "aria-label",
+  `Open $DIL0 versus $DIL1 in Match Centre`
+);
 
       row.title = "Open match details";
 
