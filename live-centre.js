@@ -105,24 +105,27 @@
 
     return score.home + " : " + score.away;
   }
+function isUnitedForestMatch(match) {
+  const home = (
+    match.homeTeam?.name || ""
+  ).toLowerCase();
 
-  function isUnitedForestMatch(match) {
-    const home = (
-      match.homeTeam?.name || ""
-    ).toLowerCase();
+  const away = (
+    match.awayTeam?.name || ""
+  ).toLowerCase();
 
-    const away = (
-      match.awayTeam?.name || ""
-    ).toLowerCase();
+  const isUnited = name =>
+    name.includes("manchester united") ||
+    name === "man united";
 
-    return (
-      home.includes("manchester united") &&
-      away.includes("nottingham forest")
-    ) || (
-      away.includes("manchester united") &&
-      home.includes("nottingham forest")
-    );
-  }
+  const isNottingham = name =>
+    name.includes("nottingham");
+
+  return (
+    (isUnited(home) && isNottingham(away)) ||
+    (isNottingham(home) && isUnited(away))
+  );
+}
 
   function showTimelineMessage(
     message,
