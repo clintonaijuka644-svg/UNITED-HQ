@@ -192,56 +192,82 @@
       `;
     }
   }
+function matchRow(match) {
+  const home = match.homeTeam || {};
+  const away = match.awayTeam || {};
 
-  function matchRow(match) {
-    const home = match.homeTeam || {};
-    const away = match.awayTeam || {};
+  const date = new Date(match.date);
 
-    const date = new Date(match.date);
+  const dateText = Number.isNaN(date.getTime())
+    ? "—"
+    : date.toLocaleDateString("en-UG", {
+        day: "2-digit",
+        month: "short",
+        timeZone: "Africa/Kampala"
+      });
 
-    const dateText = Number.isNaN(date.getTime())
-      ? "—"
-      : date.toLocaleDateString("en-UG", {
-          day: "2-digit",
-          month: "short",
-          timeZone: "Africa/Kampala"
-        });
+  const score = [
+    "FINISHED",
+    ...LIVE
+  ].includes(match.status)
+    ? getScore(match)
+    : "VS";
 
-    const score = [
-      "FINISHED",
-      ...LIVE
-    ].includes(match.status)
-      ? getScore(match)
-      : "VS";
+  const row = document.createElement("div");
+  row.className = "live-row";
 
-    const row = document.createElement("div");
-    row.className = "live-row";
+  const hasMatchId = match.id !== undefined && match.id !== null;
 
-    const dateEl = document.createElement("span");
-    dateEl.textContent =
-      dateText + " · " + statusName(match.status);
+  if (hasMatchId) {
+    row.setAttribute("role", "link");
+    row.setAttribute("tabindex", "0");
+    row.setAttribute("aria-label",
+      `Open ${home.name || "Home"} versus ${away.name || "Away"} in Match Centre`
+    );
+    row.title = "Open match details";
 
-    const teams = document.createElement("span");
-    teams.className = "live-teams";
+    const openMatch = () => {
+      window.location.href =
+        "match-centre.html?match=" +
+        encodeURIComponent(match.id);
+    };
 
-    const homeName = document.createElement("span");
-    homeName.textContent = home.shortName || home.name || "Home";
+    row.addEventListener("click", openMatch);
 
-    const scoreEl = document.createElement("strong");
-    scoreEl.textContent = score;
-
-    const awayName = document.createElement("span");
-    awayName.textContent = away.shortName || away.name || "Away";
-
-    teams.append(homeName, scoreEl, awayName);
-
-    const competition = document.createElement("span");
-    competition.textContent = match.competition || "";
-
-    row.append(dateEl, teams, competition);
-
-    return row;
+    row.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openMatch();
+      }
+    });
   }
+
+  const dateEl = document.createElement("span");
+  dateEl.textContent =
+    dateText + " · " + statusName(match.status);
+
+  const teams = document.createElement("span");
+  teams.className = "live-teams";
+
+  const homeName = document.createElement("span");
+  homeName.textContent = home.shortName || home.name || "Home";
+
+  const scoreEl = document.createElement("strong");
+  scoreEl.textContent = score;
+
+  const awayName = document.createElement("span");
+  awayName.textContent = away.shortName || away.name || "Away";
+
+  teams.append(homeName, scoreEl, awayName);
+
+  const competition = document.createElement("span");
+  competition.textContent = match.competition || "";
+
+  row.append(dateEl, teams, competition);
+
+  return row;
+}
+
 
   function renderList(id, matches, emptyMessage, icon) {
     const container = $(id);
