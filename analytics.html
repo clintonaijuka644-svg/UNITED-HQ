@@ -1,1 +1,769 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UNITED HQ | Performance Analytics</title>
+
+<style>
+:root {
+  --bg:#080d18;
+  --panel:#111a2b;
+  --panel2:#172238;
+  --red:#e21b3c;
+  --text:#f5f7fc;
+  --muted:#9ba8bd;
+  --green:#25c783;
+  --yellow:#f4bd4f;
+  --border:rgba(255,255,255,.08);
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+
+header{
+  padding:22px 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid var(--border);
+  background:#0c1424;
+}
+
+.brand{
+  font-size:20px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+.brand span{color:var(--red)}
+
+.back{
+  color:white;
+  text-decoration:none;
+  background:#202c42;
+  padding:10px 15px;
+  border-radius:8px;
+  font-size:13px;
+}
+
+main{
+  max-width:1200px;
+  margin:auto;
+  padding:28px 5%;
+}
+
+.hero{
+  padding:28px;
+  border-radius:18px;
+  background:linear-gradient(120deg,#4b1020,#171b32 65%,#101b30);
+  border:1px solid var(--border);
+  margin-bottom:24px;
+}
+
+.eyebrow{
+  color:#ff9bab;
+  font-size:11px;
+  font-weight:bold;
+  letter-spacing:2px;
+}
+
+.hero h1{
+  font-size:clamp(27px,5vw,42px);
+  margin:12px 0 8px;
+}
+
+.hero p{
+  color:#c4ccda;
+  margin:0;
+  font-size:14px;
+}
+
+.status{
+  margin-top:18px;
+  color:#d6deeb;
+  font-size:12px;
+}
+
+.section-title{
+  font-size:18px;
+  margin:30px 0 15px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:14px;
+}
+
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:19px;
+  min-width:0;
+}
+
+.metric-label{
+  color:var(--muted);
+  font-size:12px;
+}
+
+.metric{
+  font-size:30px;
+  font-weight:800;
+  margin:12px 0 5px;
+}
+
+.metric-note{
+  font-size:11px;
+  color:var(--muted);
+}
+
+.green{color:var(--green)}
+.red{color:#ff6179}
+.yellow{color:var(--yellow)}
+
+.two-col{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+
+.form{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:16px;
+}
+
+.form-item{
+  width:38px;
+  height:38px;
+  display:grid;
+  place-items:center;
+  border-radius:9px;
+  font-weight:bold;
+  font-size:13px;
+}
+
+.form-item.W{background:#126c4d}
+.form-item.D{background:#66511e}
+.form-item.L{background:#79233a}
+
+.bar-row{
+  margin:18px 0;
+}
+
+.bar-top{
+  display:flex;
+  justify-content:space-between;
+  font-size:12px;
+  margin-bottom:8px;
+}
+
+.bar{
+  height:9px;
+  background:#263249;
+  border-radius:20px;
+  overflow:hidden;
+}
+
+.bar-fill{
+  height:100%;
+  background:linear-gradient(90deg,#e21b3c,#ff657c);
+  border-radius:20px;
+}
+
+.match-list{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.match{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  background:var(--panel2);
+  padding:13px;
+  border-radius:10px;
+  font-size:12px;
+}
+
+.match-name{flex:1}
+.match-score{font-weight:bold;font-size:15px}
+.match-date{color:var(--muted);font-size:10px;margin-top:4px}
+
+.badge{
+  padding:5px 8px;
+  border-radius:6px;
+  font-size:10px;
+  font-weight:bold;
+}
+
+.badge.W{background:#126c4d}
+.badge.D{background:#66511e}
+.badge.L{background:#79233a}
+
+.table-wrap{overflow-x:auto}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:440px;
+  font-size:12px;
+}
+
+th,td{
+  padding:12px 9px;
+  text-align:center;
+  border-bottom:1px solid var(--border);
+}
+
+th{color:var(--muted);font-weight:600}
+td:first-child,th:first-child{text-align:left}
+.highlight{color:#ff7188;font-weight:bold}
+
+.empty{
+  color:var(--muted);
+  font-size:13px;
+  padding:18px 0;
+}
+
+.refresh{
+  border:0;
+  background:var(--red);
+  color:white;
+  padding:10px 15px;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+footer{
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+  padding:30px 10px;
+}
+
+@media(max-width:750px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .two-col{grid-template-columns:1fr}
+  main{padding:22px 4%}
+  .hero{padding:22px}
+}
+
+@media(max-width:380px){
+  .metric{font-size:25px}
+  .card{padding:14px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">UNITED <span>HQ</span></div>
+  <a class="back" href="index.html">← Back to HQ</a>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="eyebrow">THE RED DEVILS • PERFORMANCE CENTRE</div>
+  <h1>Performance Analytics</h1>
+  <p>Manchester United's football performance, results and league position.</p>
+  <div class="status" id="data-status">Connecting to football data...</div>
+</section>
+
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+  <h2 class="section-title">Season overview</h2>
+  <button class="refresh" id="refresh-btn">↻ Refresh data</button>
+</div>
+
+<section class="grid">
+  <div class="card">
+    <div class="metric-label">League position</div>
+    <div class="metric" id="position">--</div>
+    <div class="metric-note" id="matchday">Current league position</div>
+  </div>
+
+  <div class="card">
+    <div class="metric-label">Matches played</div>
+    <div class="metric" id="played">--</div>
+    <div class="metric-note">League matches</div>
+  </div>
+
+  <div class="card">
+    <div class="metric-label">Points</div>
+    <div class="metric" id="points">--</div>
+    <div class="metric-note">Total league points</div>
+  </div>
+
+  <div class="card">
+    <div class="metric-label">Win rate</div>
+    <div class="metric" id="win-rate">--</div>
+    <div class="metric-note">Wins as a percentage of matches</div>
+  </div>
+</section>
+
+<h2 class="section-title">Team performance</h2>
+
+<section class="grid">
+  <div class="card">
+    <div class="metric-label">Wins</div>
+    <div class="metric green" id="wins">--</div>
+  </div>
+
+  <div class="card">
+    <div class="metric-label">Draws</div>
+    <div class="metric yellow" id="draws">--</div>
+  </div>
+
+  <div class="card">
+    <div class="metric-label">Losses</div>
+    <div class="metric red" id="losses">--</div>
+  </div>
+
+  <div class="card">
+    <div class="metric-label">Goal difference</div>
+    <div class="metric" id="goal-difference">--</div>
+  </div>
+</section>
+
+<section class="two-col">
+  <div>
+    <h2 class="section-title">Attacking & defending</h2>
+    <div class="card">
+      <div class="bar-row">
+        <div class="bar-top">
+          <span>Goals scored</span>
+          <strong id="goals-for">--</strong>
+        </div>
+        <div class="bar"><div class="bar-fill" id="scored-bar" style="width:0%"></div></div>
+      </div>
+
+      <div class="bar-row">
+        <div class="bar-top">
+          <span>Goals conceded</span>
+          <strong id="goals-against">--</strong>
+        </div>
+        <div class="bar"><div class="bar-fill" id="conceded-bar" style="width:0%"></div></div>
+      </div>
+      <div class="metric-note">Bars compare goals scored and conceded.</div>
+    </div>
+  </div>
+
+  <div>
+    <h2 class="section-title">Home vs away</h2>
+    <div class="card">
+      <div class="bar-row">
+        <div class="bar-top">
+          <span>Home wins</span>
+          <strong id="home-wins">--</strong>
+        </div>
+        <div class="bar"><div class="bar-fill" id="home-bar" style="width:0%"></div></div>
+      </div>
+
+      <div class="bar-row">
+        <div class="bar-top">
+          <span>Away wins</span>
+          <strong id="away-wins">--</strong>
+        </div>
+        <div class="bar"><div class="bar-fill" id="away-bar" style="width:0%"></div></div>
+      </div>
+      <div class="metric-note">Calculated from completed fixtures available to UNITED HQ.</div>
+    </div>
+  </div>
+</section>
+
+<section class="two-col">
+  <div>
+    <h2 class="section-title">Recent form</h2>
+    <div class="card">
+      <div class="metric-label">Last five completed league matches</div>
+      <div class="form" id="form-list">
+        <div class="empty">Loading form...</div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <h2 class="section-title">Recent results</h2>
+    <div class="card">
+      <div class="match-list" id="recent-results">
+        <div class="empty">Loading results...</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<h2 class="section-title">Premier League table</h2>
+<section class="card table-wrap">
+  <div id="league-table-container">
+    <div class="empty">Loading league table...</div>
+  </div>
+</section>
+
+<footer>
+  UNITED HQ • Football Performance Analytics
+  <br><br>
+  Statistics depend on the availability of connected football data.
+</footer>
+
+</main>
+
+<script>
+const UNITED_API =
+"https://qmhhiggazbfekxspcogt.supabase.co/functions/v1/united-football";
+
+const FIXTURES_API =
+"https://qmhhiggazbfekxspcogt.supabase.co/functions/v1/united-fixtures";
+
+const $ = id => document.getElementById(id);
+
+function number(value){
+  const n = Number(value);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function setText(id,value){
+  $(id).textContent = value;
+}
+
+function safeDate(value){
+  const d = new Date(value);
+  if(Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-GB",{
+    day:"numeric",month:"short",year:"numeric"
+  });
+}
+
+function teamName(team){
+  if(typeof team === "string") return team;
+  return team?.name || team?.shortName || "";
+}
+
+function isUnited(name){
+  return /manchester united|man united/i.test(name || "");
+}
+
+function getScore(match,side){
+  const score = match.score || {};
+  const full = score.fullTime || {};
+  const regular = score.regularTime || {};
+  const direct = score[side];
+
+  if(direct !== undefined && direct !== null) return number(direct);
+  if(full[side] !== undefined && full[side] !== null) return number(full[side]);
+  if(regular[side] !== undefined && regular[side] !== null) return number(regular[side]);
+
+  return null;
+}
+
+function isFinished(match){
+  return String(match.status || "").toUpperCase() === "FINISHED";
+}
+
+function isPremierLeague(match){
+  const name = (
+    match.competition?.name ||
+    match.competition?.code ||
+    ""
+  ).toLowerCase();
+
+  return !name || name.includes("premier") || name === "pl";
+}
+
+function resultFor(match){
+  const home = teamName(match.homeTeam);
+  const away = teamName(match.awayTeam);
+
+  const homeScore = getScore(match,"home");
+  const awayScore = getScore(match,"away");
+
+  if(homeScore === null || awayScore === null) return null;
+
+  const unitedHome = isUnited(home);
+  const unitedAway = isUnited(away);
+
+  if(!unitedHome && !unitedAway) return null;
+
+  const unitedGoals = unitedHome ? homeScore : awayScore;
+  const opponentGoals = unitedHome ? awayScore : homeScore;
+
+  let result = "D";
+  if(unitedGoals > opponentGoals) result = "W";
+  if(unitedGoals < opponentGoals) result = "L";
+
+  return {
+    result,
+    unitedGoals,
+    opponentGoals,
+    opponent: unitedHome ? away : home,
+    venue: unitedHome ? "Home" : "Away",
+    date: match.date
+  };
+}
+
+function renderForm(results){
+  const lastFive = results.slice(0,5);
+
+  $("form-list").innerHTML = "";
+
+  if(!lastFive.length){
+    $("form-list").textContent = "No completed results available yet.";
+    return;
+  }
+
+  lastFive.forEach(item=>{
+    const el = document.createElement("div");
+    el.className = "form-item " + item.result;
+    el.textContent = item.result;
+    el.title = item.result + " vs " + item.opponent;
+    $("form-list").appendChild(el);
+  });
+}
+
+function renderRecent(results){
+  const container = $("recent-results");
+  container.innerHTML = "";
+
+  if(!results.length){
+    container.textContent = "No completed results available yet.";
+    return;
+  }
+
+  results.slice(0,6).forEach(item=>{
+    const row = document.createElement("div");
+    row.className = "match";
+
+    const name = document.createElement("div");
+    name.className = "match-name";
+
+    const opponent = document.createElement("strong");
+    opponent.textContent = item.venue + " vs " + item.opponent;
+
+    const date = document.createElement("div");
+    date.className = "match-date";
+    date.textContent = safeDate(item.date);
+
+    name.append(opponent,date);
+
+    const score = document.createElement("div");
+    score.className = "match-score";
+    score.textContent = item.unitedGoals + " - " + item.opponentGoals;
+
+    const badge = document.createElement("span");
+    badge.className = "badge " + item.result;
+    badge.textContent = item.result;
+
+    row.append(name,score,badge);
+    container.appendChild(row);
+  });
+}
+
+function renderTable(table){
+  const container = $("league-table-container");
+  container.innerHTML = "";
+
+  if(!table.length){
+    container.textContent = "League table data is not available.";
+    return;
+  }
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "table-wrap";
+
+  const tableEl = document.createElement("table");
+
+  const headings = ["Club","P","W","D","L","GF","GA","GD","Pts"];
+  const thead = document.createElement("thead");
+  const headRow = document.createElement("tr");
+
+  headings.forEach(label=>{
+    const th = document.createElement("th");
+    th.textContent = label;
+    headRow.appendChild(th);
+  });
+
+  thead.appendChild(headRow);
+
+  const tbody = document.createElement("tbody");
+
+  table.forEach(club=>{
+    const row = document.createElement("tr");
+    const name = club.team?.shortName || club.team?.name || "Club";
+
+    if(isUnited(name) || isUnited(club.team?.name)){
+      row.className = "highlight";
+    }
+
+    const values = [
+      name,
+      club.playedGames,
+      club.won,
+      club.draw,
+      club.lost,
+      club.goalsFor,
+      club.goalsAgainst,
+      club.goalDifference,
+      club.points
+    ];
+
+    values.forEach(value=>{
+      const td = document.createElement("td");
+      td.textContent = value ?? "--";
+      row.appendChild(td);
+    });
+
+    tbody.appendChild(row);
+  });
+
+  tableEl.append(thead,tbody);
+  wrapper.appendChild(tableEl);
+  container.appendChild(wrapper);
+}
+
+function renderStandings(data){
+  const table = data.standings?.[0]?.table || [];
+  const united = table.find(club=>
+    number(club.team?.id) === 66 ||
+    isUnited(club.team?.name)
+  );
+
+  renderTable(table);
+
+  if(!united){
+    throw new Error("Manchester United was not found in the league table.");
+  }
+
+  const played = number(united.playedGames);
+  const wins = number(united.won);
+  const draws = number(united.draw);
+  const losses = number(united.lost);
+  const gf = number(united.goalsFor);
+  const ga = number(united.goalsAgainst);
+  const gd = united.goalDifference ?? (gf-ga);
+
+  setText("position",united.position ? "#" + united.position : "--");
+  setText("matchday", "Matchday " + (data.season?.currentMatchday ?? "--"));
+  setText("played",played);
+  setText("points",number(united.points));
+  setText("win-rate",played ? Math.round(wins/played*100)+"%" : "--");
+  setText("wins",wins);
+  setText("draws",draws);
+  setText("losses",losses);
+  setText("goal-difference",Number(gd)>0 ? "+"+gd : gd);
+  setText("goals-for",gf);
+  setText("goals-against",ga);
+
+  const maximum = Math.max(gf,ga,1);
+  $("scored-bar").style.width = (gf/maximum*100)+"%";
+  $("conceded-bar").style.width = (ga/maximum*100)+"%";
+
+  return true;
+}
+
+function renderFixtureStats(matches){
+  const completed = matches
+    .filter(match=>isFinished(match) && isPremierLeague(match))
+    .map(resultFor)
+    .filter(Boolean)
+    .sort((a,b)=>new Date(b.date)-new Date(a.date));
+
+  renderForm(completed);
+  renderRecent(completed);
+
+  const homeWins = completed.filter(x=>x.venue==="Home" && x.result==="W").length;
+  const awayWins = completed.filter(x=>x.venue==="Away" && x.result==="W").length;
+
+  setText("home-wins",homeWins);
+  setText("away-wins",awayWins);
+
+  const max = Math.max(homeWins,awayWins,1);
+  $("home-bar").style.width = (homeWins/max*100)+"%";
+  $("away-bar").style.width = (awayWins/max*100)+"%";
+}
+
+async function fetchJSON(url){
+  const response = await fetch(url,{
+    cache:"no-store",
+    headers:{"Accept":"application/json"}
+  });
+
+  if(!response.ok){
+    throw new Error("Request failed: " + response.status);
+  }
+
+  return await response.json();
+}
+
+async function loadAnalytics(){
+  const status = $("data-status");
+  status.textContent = "Updating Manchester United statistics...";
+
+  $("refresh-btn").disabled = true;
+  $("refresh-btn").textContent = "Loading...";
+
+  const tasks = await Promise.allSettled([
+    fetchJSON(UNITED_API),
+    fetchJSON(FIXTURES_API)
+  ]);
+
+  let successful = 0;
+  const errors = [];
+
+  if(tasks[0].status === "fulfilled"){
+    try{
+      renderStandings(tasks[0].value);
+      successful++;
+    }catch(error){
+      errors.push("League table: " + error.message);
+    }
+  }else{
+    errors.push("League table could not load.");
+  }
+
+  if(tasks[1].status === "fulfilled"){
+    try{
+      const matches = tasks[1].value.matches || [];
+      renderFixtureStats(matches);
+      successful++;
+    }catch(error){
+      errors.push("Results: " + error.message);
+    }
+  }else{
+    errors.push("Fixtures could not load.");
+  }
+
+  if(successful === 2){
+    status.textContent = "Football data connected • Updated just now";
+  }else if(successful === 1){
+    status.textContent = "Partially connected • " + errors.join(" ");
+  }else{
+    status.textContent = "Unable to load football data. Please refresh.";
+  }
+
+  $("refresh-btn").disabled = false;
+  $("refresh-btn").textContent = "↻ Refresh data";
+}
+
+$("refresh-btn").addEventListener("click",loadAnalytics);
+
+loadAnalytics();
+</script>
+
+</body>
+</html>
+
