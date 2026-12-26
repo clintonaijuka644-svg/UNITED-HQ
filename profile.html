@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101113">
+<title>My Profile | UNITED HQ</title>
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<style>
+*{box-sizing:border-box}
+.profile-wrap{max-width:1120px;margin:0 auto}
+.profile-hero{display:flex;align-items:center;gap:22px;padding:26px;background:radial-gradient(circle at 90% 15%,rgba(200,16,46,.2),transparent 34%),linear-gradient(120deg,#211619,#191a1e);border:1px solid #482126;border-radius:15px;margin-bottom:20px}
+.avatar-wrap{position:relative;width:92px;height:92px;flex:0 0 92px}
+.avatar-large{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#c8102e,#68101e);border:3px solid #ffffff24;color:#fff;font-size:36px;font-weight:800}
+.avatar-large img{width:100%;height:100%;object-fit:cover}
+.avatar-plus{position:absolute;right:-3px;bottom:0;width:32px;height:32px;border:3px solid #202127;border-radius:50%;background:#c8102e;color:#fff;display:grid;place-items:center;cursor:pointer}
+.avatar-plus:disabled{opacity:.55}
+.hero-copy{min-width:0;flex:1}
+.eyebrow{font-size:10px;letter-spacing:1.5px;font-weight:800;color:#e32636}
+.hero-copy h2{margin:7px 0;font-size:24px}
+.hero-copy p{margin:0;color:#9da2ac;font-size:12px}
+.hero-status{font-size:11px;color:#72d39a;white-space:nowrap}
+.profile-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(270px,.75fr);gap:18px;align-items:start}
+.profile-panel{padding:22px;min-width:0}
+.panel-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.panel-heading h3{margin:5px 0 0;font-size:17px}
+.heading-icon{color:#e32636}
+.field{margin-top:18px}
+.field label{display:block;color:#bfc2ca;font-size:12px;margin-bottom:8px}
+.field input,.field textarea{width:100%;padding:13px;border:1px solid #383a42;border-radius:9px;background:#101216;color:#fff;font:inherit;font-size:13px;outline:none}
+.field input:focus,.field textarea:focus{border-color:#c8102e}
+.field textarea{resize:vertical}
+.save-btn{width:100%;margin-top:20px}
+.profile-status{font-size:12px;line-height:1.5;margin-top:12px;min-height:16px}
+.side-stack{display:flex;flex-direction:column;gap:18px}
+.stat-tile{padding:17px;background:#202127;border:1px solid #303239;border-radius:11px}
+.stat-tile strong{display:block;font-size:27px;margin-top:8px}
+.stat-tile span{font-size:11px;color:#a4a8b1}
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid #303239;color:#ddd;font-size:12px}
+.setting-row:last-child{border-bottom:0}
+.setting-row i{color:#e32636;margin-right:8px}
+.setting-row small{color:#999}
+.privacy-box{margin-top:15px;padding:14px;background:#111318;border:1px solid #34363e;border-radius:10px}
+.privacy-toggle{display:flex;align-items:flex-start;gap:11px;cursor:pointer}
+.privacy-toggle input{accent-color:#c8102e;width:17px;height:17px;margin-top:2px}
+.privacy-toggle strong{display:block;font-size:12px}
+.privacy-toggle small{display:block;color:#9297a2;font-size:11px;line-height:1.5;margin-top:5px}
+.action-btn{width:100%;padding:12px;margin-top:14px;border:1px solid #383a42;border-radius:8px;background:#24252a;color:#fff;cursor:pointer;font-weight:700}
+.action-btn.logout{background:#c8102e;border-color:#c8102e}
+.profile-link{color:#ff6575;text-decoration:none;font-size:11px}
+.auth-required{max-width:520px;margin:65px auto;padding:30px;background:#191b20;border:1px solid #303239;border-radius:15px;text-align:center}
+.auth-required i{font-size:35px;color:#c8102e}
+.auth-required p{color:#aaa;line-height:1.6;font-size:13px}
+.auth-required a{display:inline-block;padding:12px 20px;background:#c8102e;border-radius:8px;color:#fff;text-decoration:none;font-weight:700;margin-top:10px}
+@media(max-width:800px){.profile-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.profile-hero{padding:17px;gap:14px;flex-wrap:wrap}.avatar-wrap{width:74px;height:74px;flex-basis:74px}.hero-copy h2{font-size:19px}.hero-status{width:100%;margin-left:88px}.profile-panel{padding:16px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+<div class="brand"><div class="brand-mark">U</div><div><h2>UNITED<span>HQ</span></h2><small>FOOTBALL INTELLIGENCE</small></div></div>
+<div class="club-label">CLUB</div>
+<nav class="navigation">
+<a href="index.html"><i class="fa-solid fa-house"></i> Overview</a>
+<a href="fixtures.html"><i class="fa-regular fa-calendar"></i> Fixtures</a>
+<a href="live.html"><i class="fa-solid fa-bolt"></i> Live Centre</a>
+<a href="standings.html"><i class="fa-solid fa-ranking-star"></i> Standings</a>
+<a href="squad.html"><i class="fa-solid fa-users"></i> Squad</a>
+<a href="analytics.html"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+<a href="tactical-lab.html"><i class="fa-solid fa-chess-board"></i> Tactical Lab</a>
+<a href="news.html"><i class="fa-regular fa-newspaper"></i> News</a>
+<a href="messages.html"><i class="fa-solid fa-envelope"></i> Messages</a>
+</nav>
+<div class="sidebar-bottom"><div class="season-card"><span>SEASON</span><strong>2026 / 27</strong><small>Premier League</small></div><div class="sidebar-footer">UNOFFICIAL FAN PLATFORM</div></div>
+</aside>
+<main class="main-content">
+<header class="topbar"><div class="page-heading"><span>ACCOUNT / PERSONAL SPACE</span><h1>My Profile</h1></div><div class="top-actions"><a href="index.html" class="icon-button" aria-label="Back to overview"><i class="fa-solid fa-house"></i></a><div class="user-avatar" id="topAvatar">U</div></div></header>
+<div id="profileLoading" style="padding:40px;text-align:center;color:#aaa"><i class="fa-solid fa-spinner fa-spin"></i> Loading your private profile...</div>
+<div id="loginRequired" class="auth-required" hidden><i class="fa-solid fa-user-lock"></i><h2>Sign in to your profile</h2><p>Your personal profile is only available to you. Sign in to continue.</p><a href="account.html?next=profile.html">Sign in</a></div>
+<div id="profileContent" class="profile-wrap" hidden>
+<section class="profile-hero">
+<div class="avatar-wrap"><div class="avatar-large" id="largeAvatar">U</div><button class="avatar-plus" id="changeAvatar" type="button" aria-label="Change profile photo"><i class="fa-solid fa-plus"></i></button><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden></div>
+<div class="hero-copy"><span class="eyebrow">YOUR PERSONAL SPACE</span><h2 id="displayName">Member</h2><p id="displayUsername">@username</p></div>
+<div class="hero-status"><i class="fa-solid fa-lock"></i> Private dashboard</div>
+</section>
+<section class="profile-grid">
+<article class="panel profile-panel">
+<div class="panel-heading"><div><span class="eyebrow">YOUR IDENTITY</span><h3>Personal details</h3></div><i class="fa-regular fa-id-card heading-icon"></i></div>
+<div class="field"><label for="profile-name">Display name</label><input id="profile-name" maxlength="60" placeholder="Your name"></div>
+<div class="field"><label for="profile-username">Username</label><input id="profile-username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" placeholder="Your username"></div>
+<div class="field"><label for="profile-bio">About you</label><textarea id="profile-bio" rows="4" maxlength="300" placeholder="A short introduction about yourself..."></textarea></div>
+<button class="primary-button save-btn" id="save-profile" type="button">SAVE PROFILE <i class="fa-solid fa-arrow-right"></i></button>
+<p class="profile-status" id="profile-save-status" aria-live="polite"></p>
+</article>
+<div class="side-stack">
+<article class="panel profile-panel">
+<div class="panel-heading"><div><span class="eyebrow">YOUR COMMUNITY</span><h3>Connections</h3></div><i class="fa-solid fa-users heading-icon"></i></div>
+<div class="stat-tile"><span>Your accepted connections</span><strong id="connectionCount">—</strong><a class="profile-link" href="messages.html">Manage connections <i class="fa-solid fa-arrow-right"></i></a></div>
+<div class="privacy-box"><label class="privacy-toggle"><input type="checkbox" id="showConnections"><span><strong>Show my connections count publicly</strong><small>Off by default. When enabled, visitors to your public profile can see only the total number — never your connections list.</small></span></label></div>
+<p id="privacyStatus" class="profile-status" aria-live="polite"></p>
+</article>
+<article class="panel profile-panel">
+<div class="panel-heading"><div><span class="eyebrow">ACCOUNT CONTROL</span><h3>Account settings</h3></div><i class="fa-solid fa-shield-halved heading-icon"></i></div>
+<div class="setting-row"><span><i class="fa-regular fa-envelope"></i>Email address</span><small id="accountEmail">Loading...</small></div>
+<div class="setting-row"><span><i class="fa-solid fa-lock"></i>Account security</span><a class="profile-link" href="account.html">Manage</a></div>
+<div class="setting-row"><span><i class="fa-solid fa-eye-slash"></i>Profile visibility</span><small>Public overview</small></div>
+<button class="action-btn logout" id="profileSignout" type="button"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button>
+</article>
+<article class="panel profile-panel">
+<div class="panel-heading"><div><span class="eyebrow">PUBLIC VIEW</span><h3>What others can see</h3></div><i class="fa-regular fa-eye heading-icon"></i></div>
+<p style="font-size:12px;color:#a5a8b1;line-height:1.7">Your profile photo, display name, username and bio appear on your public profile overview. Your email, account controls, connection list and private dashboard remain private.</p>
+<a class="profile-link" id="viewPublicProfile" href="member-profile.html">Preview public profile <i class="fa-solid fa-arrow-right"></i></a>
+</article>
+</div>
+</section>
+</div>
+<footer class="main-footer">UNITED HQ <span>·</span> AN UNOFFICIAL MANCHESTER UNITED FAN PROJECT</footer>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-client.js?v=3"></script>
+<script>
+document.addEventListener("DOMContentLoaded",async()=>{
+const db=window.uhqSupabase,$=id=>document.getElementById(id);
+const loading=$("profileLoading"),content=$("profileContent"),login=$("loginRequired");
+let user=null,avatarUrl=null;
+function status(message,color){$("profile-save-status").textContent=message;$("profile-save-status").style.color=color||"#aaa"}
+function initials(name){return (name||"U").trim().charAt(0).toUpperCase()||"U"}
+function paintAvatar(name,url){
+$("topAvatar").textContent=initials(name);
+const box=$("largeAvatar");box.replaceChildren();
+if(url){const img=document.createElement("img");img.src=url;img.alt="Your profile photo";box.appendChild(img)}
+else box.textContent=initials(name);
+}
+async function countConnections(id){
+const result=await db.from("uhq_conversations").select("id",{count:"exact",head:true}).or("user_one_id.eq."+id+",user_two_id.eq."+id);
+if(result.error){console.warn("Connection count unavailable",result.error);$("connectionCount").textContent="—";return}
+$("connectionCount").textContent=String(result.count||0);
+}
+if(!db){loading.textContent="Could not connect. Refresh and try again.";return}
+const sessionResult=await db.auth.getSession();
+if(sessionResult.error||!sessionResult.data.session){loading.hidden=true;login.hidden=false;return}
+user=sessionResult.data.session.user;
+const profileResult=await db.from("uhq_profiles").select("id,full_name,username,bio,avatar_url,show_connections_count").eq("id",user.id).maybeSingle();
+if(profileResult.error){loading.textContent="Could not load profile: "+profileResult.error.message;return}
+const row=profileResult.data,metadata=user.user_metadata||{},name=(row&&row.full_name)||metadata.full_name||"";
+$("profile-name").value=name;$("profile-username").value=(row&&row.username)||metadata.username||"";$("profile-bio").value=(row&&row.bio)||"";
+avatarUrl=(row&&row.avatar_url)||null;paintAvatar(name,avatarUrl);
+$("displayName").textContent=name||"UNITED HQ Member";$("displayUsername").textContent=row&&row.username?"@"+row.username:"Choose a username";
+$("accountEmail").textContent=user.email||"Unavailable";$("showConnections").checked=!!(row&&row.show_connections_count);
+$("viewPublicProfile").href="member-profile.html?id="+encodeURIComponent(user.id);
+loading.hidden=true;content.hidden=false;await countConnections(user.id);
+$("changeAvatar").addEventListener("click",()=>$("avatarFile").click());
+$("avatarFile").addEventListener("change",async e=>{
+const file=e.target.files[0];if(!file)return;
+if(!["image/jpeg","image/png","image/webp"].includes(file.type)){status("Choose a JPG, PNG or WEBP image.","#ff7373");e.target.value="";return}
+if(file.size>5*1024*1024){status("Image must be smaller than 5 MB.","#ff7373");e.target.value="";return}
+const btn=$("changeAvatar");btn.disabled=true;status("Uploading profile photo...");
+try{
+const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=user.id+"/avatar."+ext;
+const up=await db.storage.from("uhq-avatars").upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});if(up.error)throw up.error;
+const pub=db.storage.from("uhq-avatars").getPublicUrl(path);avatarUrl=pub.data.publicUrl+"?v="+Date.now();
+const save=await db.from("uhq_profiles").update({avatar_url:avatarUrl}).eq("id",user.id);if(save.error)throw save.error;
+paintAvatar($("profile-name").value,avatarUrl);status("Profile photo updated.","#55c987");
+}catch(err){status("Photo upload failed: "+err.message,"#ff7373")}
+finally{btn.disabled=false;e.target.value=""}
+});
+$("save-profile").addEventListener("click",async()=>{
+const btn=$("save-profile"),fullName=$("profile-name").value.trim(),username=$("profile-username").value.trim().toLowerCase(),bio=$("profile-bio").value.trim();
+if(!fullName){status("Please enter your display name.","#ff7373");return}
+if(!/^[a-zA-Z0-9_]{3,24}$/.test(username)){status("Username must be 3–24 characters using letters, numbers or underscores.","#ff7373");return}
+btn.disabled=true;status("Saving...");
+try{
+const payload={id:user.id,full_name:fullName,username:username,bio:bio,avatar_url:avatarUrl,show_connections_count:$("showConnections").checked,updated_at:new Date().toISOString()};
+const save=await db.from("uhq_profiles").upsert(payload,{onConflict:"id"});if(save.error)throw save.error;
+const meta=await db.auth.updateUser({data:{full_name:fullName,username:username}});if(meta.error)throw meta.error;
+$("displayName").textContent=fullName;$("displayUsername").textContent="@"+username;
+$("viewPublicProfile").href="member-profile.html?id="+encodeURIComponent(user.id);
+paintAvatar(fullName,avatarUrl);status("Your profile has been saved.","#55c987");
+}catch(err){status("Could not save: "+err.message,"#ff7373")}
+finally{btn.disabled=false}
+});
+$("showConnections").addEventListener("change",async()=>{
+const enabled=$("showConnections").checked;$("privacyStatus").textContent="Saving privacy preference...";
+const save=await db.from("uhq_profiles").update({show_connections_count:enabled}).eq("id",user.id);
+if(save.error){$("showConnections").checked=!enabled;$("privacyStatus").textContent="Could not save: "+save.error.message;$("privacyStatus").style.color="#ff7373"}
+else{$("privacyStatus").textContent=enabled?"Your connection total is now public.":"Your connection total is private.";$("privacyStatus").style.color="#55c987"}
+});
+$("profileSignout").addEventListener("click",async()=>{const b=$("profileSignout");b.disabled=true;const out=await db.auth.signOut();if(out.error){alert(out.error.message);b.disabled=false;return}location.replace("account.html")});
+});
+</script>
+</body>
+</html>

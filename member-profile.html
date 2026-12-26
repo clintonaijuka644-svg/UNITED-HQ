@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101113">
+<title>Member Overview | UNITED HQ</title><link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<style>
+*{box-sizing:border-box}.public-wrap{max-width:850px;margin:20px auto}.public-card{padding:28px;background:radial-gradient(circle at 88% 12%,rgba(200,16,46,.18),transparent 35%),linear-gradient(120deg,#211619,#191a1e);border:1px solid #482126;border-radius:16px}.public-head{display:flex;align-items:center;gap:20px}.public-avatar{width:105px;height:105px;flex:0 0 105px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#c8102e;color:white;font-size:38px;font-weight:800;border:3px solid #ffffff22}.public-avatar img{width:100%;height:100%;object-fit:cover}.public-name{min-width:0}.public-name h2{margin:8px 0;font-size:25px}.public-name p{margin:0;color:#a4a8b1;font-size:12px}.public-bio{margin-top:24px;padding-top:20px;border-top:1px solid #ffffff16;color:#c5c8d0;font-size:13px;line-height:1.8;white-space:pre-wrap}.public-count{margin-top:18px;padding:15px;background:#111318;border:1px solid #34363e;border-radius:10px;display:inline-flex;align-items:center;gap:12px}.public-count strong{font-size:22px}.public-count span{font-size:11px;color:#a4a8b1}.public-empty{padding:40px;text-align:center;color:#aaa}.public-actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}.public-actions a{padding:11px 16px;border-radius:8px;background:#292a30;color:#fff;text-decoration:none;font-size:12px}.public-actions a.primary{background:#c8102e}@media(max-width:520px){.public-wrap{margin:12px auto}.public-card{padding:19px}.public-avatar{width:76px;height:76px;flex-basis:76px;font-size:29px}.public-name h2{font-size:19px}}
+</style></head>
+<body><div class="app"><aside class="sidebar"><div class="brand"><div class="brand-mark">U</div><div><h2>UNITED<span>HQ</span></h2><small>FOOTBALL INTELLIGENCE</small></div></div><div class="club-label">CLUB</div><nav class="navigation">
+<a href="index.html"><i class="fa-solid fa-house"></i> Overview</a><a href="fixtures.html"><i class="fa-regular fa-calendar"></i> Fixtures</a><a href="live.html"><i class="fa-solid fa-bolt"></i> Live Centre</a><a href="standings.html"><i class="fa-solid fa-ranking-star"></i> Standings</a><a href="squad.html"><i class="fa-solid fa-users"></i> Squad</a><a href="analytics.html"><i class="fa-solid fa-chart-line"></i> Analytics</a><a href="tactical-lab.html"><i class="fa-solid fa-chess-board"></i> Tactical Lab</a><a href="news.html"><i class="fa-regular fa-newspaper"></i> News</a><a href="messages.html"><i class="fa-solid fa-envelope"></i> Messages</a></nav><div class="sidebar-bottom"><div class="season-card"><span>SEASON</span><strong>2026 / 27</strong><small>Premier League</small></div><div class="sidebar-footer">UNOFFICIAL FAN PLATFORM</div></div></aside>
+<main class="main-content"><header class="topbar"><div class="page-heading"><span>COMMUNITY / MEMBER</span><h1>Member Overview</h1></div><div class="top-actions"><a href="messages.html" class="icon-button" aria-label="Back to members"><i class="fa-solid fa-users"></i></a></div></header>
+<div id="publicLoading" class="public-empty"><i class="fa-solid fa-spinner fa-spin"></i> Loading member profile...</div><div id="publicError" class="public-empty" hidden></div>
+<div id="publicProfile" class="public-wrap" hidden><section class="public-card">
+<div class="public-head"><div class="public-avatar" id="publicAvatar">U</div><div class="public-name"><span style="color:#e32636;font-size:10px;font-weight:800;letter-spacing:1.4px">UNITED HQ MEMBER</span><h2 id="publicName">Member</h2><p id="publicUsername">@member</p></div></div>
+<div class="public-bio" id="publicBio">This member hasn't added an introduction yet.</div>
+<div id="publicConnections" class="public-count" hidden><i class="fa-solid fa-users" style="color:#e32636"></i><strong id="publicConnectionCount">0</strong><span>Connections</span></div>
+<div class="public-actions"><a class="primary" id="messageMember" href="messages.html"><i class="fa-solid fa-envelope"></i> Open Messages</a><a href="messages.html"><i class="fa-solid fa-arrow-left"></i> Back to community</a></div>
+</section></div>
+<footer class="main-footer">UNITED HQ <span>·</span> AN UNOFFICIAL MANCHESTER UNITED FAN PROJECT</footer></main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-client.js?v=3"></script>
+<script>
+document.addEventListener("DOMContentLoaded",async()=>{
+const db=window.uhqSupabase,$=id=>document.getElementById(id),id=new URLSearchParams(location.search).get("id");
+function fail(message){$("publicLoading").hidden=true;$("publicError").hidden=false;$("publicError").textContent=message}
+if(!db){fail("Could not connect to UNITED HQ.");return}
+if(!id){fail("No member was selected.");return}
+const session=await db.auth.getSession();
+if(session.error||!session.data.session){location.replace("account.html?next="+encodeURIComponent("member-profile.html?id="+id));return}
+const result=await db.from("uhq_profiles").select("id,full_name,username,bio,avatar_url,show_connections_count").eq("id",id).maybeSingle();
+if(result.error||!result.data){fail("This member profile could not be found.");return}
+const p=result.data,name=p.full_name||p.username||"UNITED HQ Member";
+$("publicName").textContent=name;$("publicUsername").textContent=p.username?"@"+p.username:"UNITED HQ member";
+$("publicBio").textContent=p.bio||"This member hasn't added an introduction yet.";
+const avatar=$("publicAvatar");
+if(p.avatar_url){const img=document.createElement("img");img.src=p.avatar_url;img.alt=name+"'s profile photo";avatar.replaceChildren(img)}
+else avatar.textContent=name.trim().charAt(0).toUpperCase()||"U";
+$("messageMember").href="messages.html?member="+encodeURIComponent(id);
+if(p.show_connections_count){
+const count=await db.rpc("uhq_public_connection_count",{target_user_id:id});
+if(!count.error && count.data!==null){$("publicConnectionCount").textContent=String(count.data||0);$("publicConnections").hidden=false}
+}
+$("publicLoading").hidden=true;$("publicProfile").hidden=false;
+});
+</script></body></html>
