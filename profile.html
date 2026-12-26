@@ -224,6 +224,48 @@ margin-top:10px;
 .profile-avatar-large{width:70px;height:70px}
 .profile-header-info h2{font-size:21px}
 }
+  
+.profile-avatar-wrap{
+  position:relative;
+  width:90px;
+  height:90px;
+  flex-shrink:0;
+}
+
+.avatar-upload-button{
+  position:absolute;
+  right:-3px;
+  bottom:0;
+  width:31px;
+  height:31px;
+  border:3px solid #202127;
+  border-radius:50%;
+  background:#c8102e;
+  color:white;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  font-size:12px;
+  transition:.2s;
+}
+
+.avatar-upload-button:hover{
+  background:#f02b4c;
+  transform:scale(1.08);
+}
+
+.avatar-upload-button:disabled{
+  opacity:.6;
+  cursor:wait;
+}
+
+@media(max-width:480px){
+  .profile-avatar-wrap{
+    width:70px;
+    height:70px;
+  }
+}
+  
 </style>
 </head>
 
@@ -298,7 +340,20 @@ Loading your account...
 
 <section class="profile-header">
 
-<div class="profile-avatar-large" id="largeAvatar">U</div>
+
+<div class="profile-avatar-wrap">
+  <div class="profile-avatar-large" id="largeAvatar">U</div>
+
+  <button type="button" class="avatar-upload-button"
+    id="changeAvatar" aria-label="Change profile photo">
+    <i class="fa-solid fa-plus"></i>
+  </button>
+
+  <input type="file" id="avatarFile"
+    accept="image/png,image/jpeg,image/webp"
+    hidden>
+</div>
+
 
 <div class="profile-header-info">
 <span class="eyebrow">UNITED HQ MEMBER</span>
@@ -466,6 +521,92 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
+  // PROFILE PHOTO UPLOAD
+  $("changeAvatar").addEventListener("click", () => {
+    $("avatarFile").click();
+  });
+
+  $("avatarFile").addEventListener("change", async event => {
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setStatus("Choose a JPG, PNG or WEBP image.", "#ff7373");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setStatus("Image must be smaller than 5 MB.", "#ff7373");
+      event.target.value = "";
+      return;
+    }
+
+    const button = $("changeAvatar");
+    button.disabled = true;
+    setStatus("Uploading your profile photo...");
+
+    try {
+      const {data: sessionData, error: sessionError} =
+        await client.auth.getSession();
+
+      if (sessionError) throw sessionError;
+
+      const user = sessionData.session?.user;
+
+      if (!user) throw new Error("Please sign in again.");
+
+      const extension = file.type === "image/png"
+        ? "png"
+        : file.type === "image/webp" ? "webp" : "jpg";
+
+      const filePath = user.id + "/avatar." + extension;
+
+      const {error: uploadError} = await client.storage
+        .from("uhq-avatars")
+        .upload(filePath, file, {
+          upsert: true,
+          contentType: file.type,
+          cacheControl: "3600"
+        });
+
+      if (uploadError) throw uploadError;
+
+      const {data: publicData} = client.storage
+        .from("uhq-avatars")
+        .getPublicUrl(filePath);
+
+      const avatarUrl =
+        publicData.publicUrl + "?updated=" + Date.now();
+
+      const {error: profileError} = await client
+        .from("uhq_profiles")
+        .update({avatar_url: avatarUrl})
+        .eq("id", user.id);
+
+      if (profileError) throw profileError;
+
+      currentAvatarUrl = avatarUrl;
+
+      updateAvatar($("profile-name").value, avatarUrl);
+
+      setStatus("Profile photo updated successfully.", "#55c987");
+
+    } catch (error) {
+      console.error("Avatar upload error:", error);
+
+      setStatus(
+        "Photo upload failed: " + error.message,
+        "#ff7373"
+      );
+
+    } finally {
+      button.disabled = false;
+      event.target.value = "";
+    }
+  });
+      
   function requireLogin() {
     loading.hidden = true;
     profileContent.hidden = true;
