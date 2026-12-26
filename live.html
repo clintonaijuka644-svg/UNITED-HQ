@@ -160,6 +160,42 @@
   .live-meta {justify-content:flex-start}
   .live-panel {padding:15px}
 }
+  /* LIVE CENTRE — INTERACTIVE FIXTURE ROWS */
+.live-row[role="link"] {
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease, border-color .2s ease;
+  position: relative;
+  padding-right: 42px;
+}
+
+.live-row[role="link"]::after {
+  content: "\f061";
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #e11d2e;
+  opacity: .65;
+  transition: .2s ease;
+}
+
+.live-row[role="link"]:hover {
+  background: rgba(225, 29, 46, .09);
+  border-color: rgba(225, 29, 46, .4);
+  transform: translateX(3px);
+}
+
+.live-row[role="link"]:hover::after {
+  opacity: 1;
+  right: 12px;
+}
+
+.live-row[role="link"]:focus-visible {
+  outline: 2px solid #e11d2e;
+  outline-offset: 3px;
+}
 </style>
 </head>
 
