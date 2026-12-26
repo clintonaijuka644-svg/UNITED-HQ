@@ -1,8 +1,16 @@
+
 /* UNITED HQ — LIVE CENTRE */
 
 (() => {
   const API =
     "https://qmhhiggazbfekxspcogt.supabase.co/functions/v1/united-fixtures";
+
+  const SPORTAPI_EVENTS_API =
+    "https://qmhhiggazbfekxspcogt.supabase.co/functions/v1/sportapi-match-test";
+
+  // Confirmed SportAPI ID:
+  // Manchester United vs Nottingham Forest
+  const SPORTAPI_MATCH_ID = 19444062;
 
   const $ = id => document.getElementById(id);
 
@@ -14,6 +22,11 @@
     "POSTPONED",
     "AWARDED"
   ];
+
+  let eventsRequestInFlight = false;
+  let lastEventsFetch = 0;
+  let finishedEventsFetched = false;
+  let activeEventMatchKey = "";
 
   const timeOptions = {
     hour: "2-digit",
@@ -93,6 +106,227 @@
     return score.home + " : " + score.away;
   }
 
+  function isUnitedForestMatch(match) {
+    const home = (
+      match.homeTeam?.name || ""
+    ).toLowerCase();
+
+    const away = (
+      match.awayTeam?.name || ""
+    ).toLowerCase();
+
+    return (
+      home.includes("manchester united") &&
+      away.includes("nottingham forest")
+    ) || (
+      away.includes("manchester united") &&
+      home.includes("nottingham forest")
+    );
+  }
+
+  function showTimelineMessage(
+    message,
+    icon = "fa-clock"
+  ) {
+    const timeline = $("live-timeline");
+    if (!timeline) return;
+
+    timeline.replaceChildren();
+
+    const empty = document.createElement("div");
+    empty.className = "live-empty";
+
+    const symbol = document.createElement("i");
+    symbol.className = "fa-solid " + icon;
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = message;
+
+    empty.append(symbol, paragraph);
+    timeline.append(empty);
+  }
+
+  function eventIcon(type) {
+    const value = String(type || "").toLowerCase();
+
+    if (value.includes("goal")) return "fa-futbol";
+    if (value.includes("yellow")) return "fa-square";
+    if (value.includes("red")) return "fa-square";
+
+    if (value.includes("substitution")) {
+      return "fa-arrow-right-arrow-left";
+    }
+
+    return "fa-circle-info";
+  }
+
+  function eventTitle(type) {
+    const value = String(type || "").toLowerCase();
+
+    if (value.includes("goal")) return "GOAL";
+    if (value.includes("yellow")) return "YELLOW CARD";
+    if (value.includes("red")) return "RED CARD";
+
+    if (value.includes("substitution")) {
+      return "SUBSTITUTION";
+    }
+
+    return value.replaceAll("_", " ").toUpperCase()
+      || "MATCH EVENT";
+  }
+
+  function renderEvents(events) {
+    const timeline = $("live-timeline");
+    if (!timeline) return;
+
+    if (!Array.isArray(events) || events.length === 0) {
+      showTimelineMessage(
+        "The event feed is connected. No match events have been supplied yet.",
+        "fa-clock"
+      );
+      return;
+    }
+
+    timeline.replaceChildren();
+
+    // Display events in chronological order.
+    [...events].reverse().forEach(item => {
+      const row = document.createElement("div");
+      row.className = "live-event";
+
+      const icon = document.createElement("i");
+      icon.className =
+        "fa-solid " + eventIcon(item.event_type);
+
+      const details = document.createElement("div");
+      details.className = "live-event-details";
+
+      const heading = document.createElement("strong");
+      heading.textContent = eventTitle(item.event_type);
+
+      const player = document.createElement("p");
+      player.textContent =
+        item.player_name || "Player unavailable";
+
+      const extra = document.createElement("small");
+
+      const side = item.team_side
+        ? String(item.team_side).toUpperCase()
+        : "";
+
+      const info = item.extra_info || "";
+
+      extra.textContent = [side, info]
+        .filter(Boolean)
+        .join(" · ");
+
+      const minute = document.createElement("span");
+      minute.className = "live-event-minute";
+      minute.textContent = item.minute || "";
+
+      details.append(heading, player);
+
+      if (extra.textContent) {
+        details.append(extra);
+      }
+
+      row.append(icon, details, minute);
+      timeline.append(row);
+    });
+  }
+
+  async function loadMatchEvents(match) {
+    if (!isUnitedForestMatch(match)) {
+      showTimelineMessage(
+        "Match events for this fixture are not connected yet.",
+        "fa-clock"
+      );
+      return;
+    }
+
+    const live = LIVE.includes(match.status);
+    const finished = match.status === "FINISHED";
+
+    const matchKey = String(
+      match.id || match.date || "united-forest"
+    );
+
+    if (activeEventMatchKey !== matchKey) {
+      activeEventMatchKey = matchKey;
+      lastEventsFetch = 0;
+      finishedEventsFetched = false;
+    }
+
+    if (!live && !finished) {
+      showTimelineMessage(
+        "The event feed is ready. Match events will be requested when the match begins.",
+        "fa-clock"
+      );
+      return;
+    }
+
+    if (eventsRequestInFlight) return;
+
+    if (finished && finishedEventsFetched) return;
+
+    if (
+      live &&
+      Date.now() - lastEventsFetch < 55000
+    ) {
+      return;
+    }
+
+    eventsRequestInFlight = true;
+    lastEventsFetch = Date.now();
+
+    showTimelineMessage(
+      "Loading official match events…",
+      "fa-spinner"
+    );
+
+    try {
+      const response = await fetch(
+        SPORTAPI_EVENTS_API +
+          "?matchId=" + SPORTAPI_MATCH_ID,
+        { cache: "no-store" }
+      );
+
+      if (!response.ok) {
+        throw new Error(
+          "Events service returned " + response.status
+        );
+      }
+
+      const payload = await response.json();
+
+      if (!payload.success) {
+        throw new Error(
+          payload.error || "Events feed unavailable"
+        );
+      }
+
+      renderEvents(payload.events || []);
+
+      if (finished) {
+        finishedEventsFetched = true;
+      }
+
+    } catch (error) {
+      console.error(
+        "UNITED HQ SportAPI events:",
+        error
+      );
+
+      showTimelineMessage(
+        "The match events service could not be reached. The scoreboard and fixtures are still available.",
+        "fa-circle-exclamation"
+      );
+
+    } finally {
+      eventsRequestInFlight = false;
+    }
+  }
+
   function renderMain(match) {
     const home = match.homeTeam || {};
     const away = match.awayTeam || {};
@@ -121,8 +355,15 @@
     set("live-home-name", home.name || "Home team");
     set("live-away-name", away.name || "Away team");
 
-    set("live-home-label", homeIsUnited ? "HOME" : "AWAY");
-    set("live-away-label", homeIsUnited ? "AWAY" : "HOME");
+    set(
+      "live-home-label",
+      homeIsUnited ? "HOME" : "AWAY"
+    );
+
+    set(
+      "live-away-label",
+      homeIsUnited ? "AWAY" : "HOME"
+    );
 
     set("live-score", getScore(match));
 
@@ -160,9 +401,15 @@
           : "NEXT MATCH"
     );
 
-    set("timeline-label", live ? "LIVE MATCH" : "MATCH EVENTS");
+    set(
+      "timeline-label",
+      live ? "LIVE MATCH" : "MATCH EVENTS"
+    );
 
-    set("live-detail-status", statusName(match.status));
+    set(
+      "live-detail-status",
+      statusName(match.status)
+    );
 
     set(
       "live-detail-round",
@@ -175,101 +422,102 @@
     set("live-detail-away", away.name || "—");
     set("live-detail-comp", match.competition || "—");
 
-    const timeline = $("live-timeline");
-
-    if (timeline) {
-      timeline.innerHTML = `
-        <div class="live-empty">
-          <i class="fa-solid fa-clock"></i>
-          <p>
-            ${
-              live
-                ? "This match is in progress. Detailed match events are not yet supplied by the connected feed."
-                : "Goals, cards and substitutions will appear here when the provider supplies them."
-            }
-          </p>
-        </div>
-      `;
-    }
+    loadMatchEvents(match);
   }
-function matchRow(match) {
-  const home = match.homeTeam || {};
-  const away = match.awayTeam || {};
 
-  const date = new Date(match.date);
+  function matchRow(match) {
+    const home = match.homeTeam || {};
+    const away = match.awayTeam || {};
 
-  const dateText = Number.isNaN(date.getTime())
-    ? "—"
-    : date.toLocaleDateString("en-UG", {
-        day: "2-digit",
-        month: "short",
-        timeZone: "Africa/Kampala"
+    const date = new Date(match.date);
+
+    const dateText = Number.isNaN(date.getTime())
+      ? "—"
+      : date.toLocaleDateString("en-UG", {
+          day: "2-digit",
+          month: "short",
+          timeZone: "Africa/Kampala"
+        });
+
+    const score = [
+      "FINISHED",
+      ...LIVE
+    ].includes(match.status)
+      ? getScore(match)
+      : "VS";
+
+    const row = document.createElement("div");
+    row.className = "live-row";
+
+    const hasMatchId =
+      match.id !== undefined &&
+      match.id !== null;
+
+    if (hasMatchId) {
+      row.setAttribute("role", "link");
+      row.setAttribute("tabindex", "0");
+
+      row.setAttribute(
+        "aria-label",
+        \`Open \${home.name || "Home"} versus \${away.name || "Away"} in Match Centre\`
+      );
+
+      row.title = "Open match details";
+
+      const openMatch = () => {
+        window.location.href =
+          "match-centre.html?match=" +
+          encodeURIComponent(match.id);
+      };
+
+      row.addEventListener("click", openMatch);
+
+      row.addEventListener("keydown", event => {
+        if (
+          event.key === "Enter" ||
+          event.key === " "
+        ) {
+          event.preventDefault();
+          openMatch();
+        }
       });
+    }
 
-  const score = [
-    "FINISHED",
-    ...LIVE
-  ].includes(match.status)
-    ? getScore(match)
-    : "VS";
+    const dateEl = document.createElement("span");
 
-  const row = document.createElement("div");
-  row.className = "live-row";
+    dateEl.textContent =
+      dateText + " · " + statusName(match.status);
 
-  const hasMatchId = match.id !== undefined && match.id !== null;
+    const teams = document.createElement("span");
+    teams.className = "live-teams";
 
-  if (hasMatchId) {
-    row.setAttribute("role", "link");
-    row.setAttribute("tabindex", "0");
-    row.setAttribute("aria-label",
-      `Open ${home.name || "Home"} versus ${away.name || "Away"} in Match Centre`
-    );
-    row.title = "Open match details";
+    const homeName = document.createElement("span");
+    homeName.textContent =
+      home.shortName || home.name || "Home";
 
-    const openMatch = () => {
-      window.location.href =
-        "match-centre.html?match=" +
-        encodeURIComponent(match.id);
-    };
+    const scoreEl = document.createElement("strong");
+    scoreEl.textContent = score;
 
-    row.addEventListener("click", openMatch);
+    const awayName = document.createElement("span");
+    awayName.textContent =
+      away.shortName || away.name || "Away";
 
-    row.addEventListener("keydown", event => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        openMatch();
-      }
-    });
+    teams.append(homeName, scoreEl, awayName);
+
+    const competition = document.createElement("span");
+    competition.textContent = match.competition || "";
+
+    row.append(dateEl, teams, competition);
+
+    return row;
   }
 
-  const dateEl = document.createElement("span");
-  dateEl.textContent =
-    dateText + " · " + statusName(match.status);
-
-  const teams = document.createElement("span");
-  teams.className = "live-teams";
-
-  const homeName = document.createElement("span");
-  homeName.textContent = home.shortName || home.name || "Home";
-
-  const scoreEl = document.createElement("strong");
-  scoreEl.textContent = score;
-
-  const awayName = document.createElement("span");
-  awayName.textContent = away.shortName || away.name || "Away";
-
-  teams.append(homeName, scoreEl, awayName);
-
-  const competition = document.createElement("span");
-  competition.textContent = match.competition || "";
-
-  row.append(dateEl, teams, competition);
-
-  return row;
-}
-
-
-  function renderList(id, matches, emptyMessage, icon) {
+  function renderList(
+    id,
+    matches,
+    emptyMessage,
+    icon
+  ) {
     const container = $(id);
     if (!container) return;
 
@@ -313,16 +561,10 @@ function matchRow(match) {
 
     setCrest("live-away-crest", "");
 
-    const timeline = $("live-timeline");
-
-    if (timeline) {
-      timeline.innerHTML = `
-        <div class="live-empty">
-          <i class="fa-solid fa-calendar-days"></i>
-          <p>${message}</p>
-        </div>
-      `;
-    }
+    showTimelineMessage(
+      message,
+      "fa-calendar-days"
+    );
   }
 
   async function loadLiveCentre() {
@@ -336,7 +578,9 @@ function matchRow(match) {
       });
 
       if (!response.ok) {
-        throw new Error("Fixtures service returned " + response.status);
+        throw new Error(
+          "Fixtures service returned " + response.status
+        );
       }
 
       const payload = await response.json();
@@ -361,7 +605,9 @@ function matchRow(match) {
       );
 
       const completed = matches
-        .filter(match => match.status === "FINISHED")
+        .filter(match =>
+          match.status === "FINISHED"
+        )
         .sort(
           (a, b) =>
             new Date(b.date) - new Date(a.date)
@@ -397,7 +643,10 @@ function matchRow(match) {
       set("live-detail-season", "2026/27");
 
     } catch (error) {
-      console.error("UNITED HQ Live Centre:", error);
+      console.error(
+        "UNITED HQ Live Centre:",
+        error
+      );
 
       renderEmpty(
         "Match information could not be loaded. Check your connection and refresh."
@@ -418,7 +667,7 @@ function matchRow(match) {
 
     loadLiveCentre();
 
-    // Refresh match information every minute.
+    // Refresh fixtures and scores every minute.
     setInterval(loadLiveCentre, 60000);
   });
 
