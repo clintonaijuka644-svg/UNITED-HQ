@@ -741,6 +741,18 @@ document.querySelectorAll(".tab").forEach(button=>{
 
 initialize();
 </script>
+ <script>
+document.getElementById("memberList").addEventListener("click", event => {
+  if (event.target.closest("button")) return;
+
+  const member = event.target.closest(".member[data-id]");
+  if (!member) return;
+
+  location.href =
+    "member-profile.html?id=" +
+    encodeURIComponent(member.dataset.id);
+});
+ </script>
  <script src="visitor-tracker.js?v=1"></script>
 </body>
 </html>
