@@ -659,11 +659,15 @@ document.getElementById("messageForm").addEventListener("submit",async e=>{
  const button=document.getElementById("sendButton");
  button.disabled=true;
 
- const {error}=await db.from("uhq_messages").insert({
-  conversation_id:activeConversation.id,
-  sender_id:currentUser.id,
-  body:content
- });
+ const {data:sentMessage,error}=await db
+  .from("uhq_messages")
+  .insert({
+   conversation_id:activeConversation.id,
+   sender_id:currentUser.id,
+   body:content
+  })
+  .select("id")
+  .single();
 
  button.disabled=false;
 
@@ -674,6 +678,20 @@ document.getElementById("messageForm").addEventListener("submit",async e=>{
 
  input.value="";
  await loadMessages();
+
+ const notification = await db.functions.invoke(
+  "send-push-notification",
+  {
+   body:{
+    message_id:sentMessage.id,
+    conversation_id:activeConversation.id
+   }
+  }
+ );
+
+ if(notification.error){
+  console.error("Push notification error:",notification.error);
+ }
 });
 let messageSubscription = null;
 
