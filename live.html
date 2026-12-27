@@ -472,34 +472,166 @@
 
 <script>
 (function () {
-  const kickoff = new Date("2026-12-27T19:30:00+03:00").getTime();
+  const API =
+    "https://qmhhiggazbfekxspcogt.supabase.co/functions/v1/united-fixtures";
+
+  const $ = id => document.getElementById(id);
+
+  let selectedMatch = null;
+  let kickoff = null;
+
+  const LIVE = ["IN_PLAY", "PAUSED", "LIVE"];
+  const FINISHED = [
+    "FINISHED",
+    "CANCELLED",
+    "POSTPONED",
+    "AWARDED"
+  ];
+
+  function isUnited(match) {
+    const home = (match.homeTeam?.name || "").toLowerCase();
+    const away = (match.awayTeam?.name || "").toLowerCase();
+
+    return (
+      home.includes("manchester united") ||
+      home === "man united" ||
+      away.includes("manchester united") ||
+      away === "man united"
+    );
+  }
+
+  function formatDate(value) {
+    return new Date(value).toLocaleDateString("en-UG", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+      timeZone: "Africa/Kampala"
+    }) + " EAT";
+  }
+
+  function showMatch(match) {
+    selectedMatch = match;
+    kickoff = new Date(match.date).getTime();
+
+    const home = match.homeTeam?.name || "Home";
+    const away = match.awayTeam?.name || "Away";
+
+    $("countdown-teams").innerHTML = "";
+
+    [home, "VS", away].forEach((name, index) => {
+      const item = document.createElement(
+        index === 1 ? "span" : "strong"
+      );
+      item.textContent = name.toUpperCase();
+      $("countdown-teams").append(item);
+    });
+
+    $("countdown-date").textContent = formatDate(match.date);
+
+    updateCountdown();
+  }
+
+  function showNoMatch() {
+    selectedMatch = null;
+    kickoff = null;
+
+    $("countdown-status").textContent = "NO FIXTURE FOUND";
+    $("countdown-date").textContent = "WAITING FOR THE NEXT FIXTURE";
+
+    ["cd-days", "cd-hours", "cd-minutes", "cd-seconds"]
+      .forEach(id => $(id).textContent = "00");
+  }
 
   function updateCountdown() {
-    const now = Date.now();
-    const difference = kickoff - now;
+    if (!selectedMatch || !kickoff) return;
 
-    if (difference <= 0) {
-      document.querySelector(".countdown-status").textContent = "MATCHDAY";
-      document.querySelector(".countdown-timer").innerHTML =
-        "<div style='grid-column:1/-1'><strong>IT'S MATCHDAY!</strong></div>";
+    const difference = kickoff - Date.now();
+
+    if (LIVE.includes(selectedMatch.status) || difference <= 0) {
+      $("countdown-status").textContent =
+        LIVE.includes(selectedMatch.status) ? "LIVE NOW" : "MATCHDAY";
+
+      ["cd-days", "cd-hours", "cd-minutes", "cd-seconds"]
+        .forEach(id => $(id).textContent = "00");
+
       return;
     }
+
+    $("countdown-status").textContent = "COUNTDOWN";
 
     const days = Math.floor(difference / 86400000);
     const hours = Math.floor((difference % 86400000) / 3600000);
     const minutes = Math.floor((difference % 3600000) / 60000);
     const seconds = Math.floor((difference % 60000) / 1000);
 
-    document.getElementById("cd-days").textContent = String(days).padStart(2,"0");
-    document.getElementById("cd-hours").textContent = String(hours).padStart(2,"0");
-    document.getElementById("cd-minutes").textContent = String(minutes).padStart(2,"0");
-    document.getElementById("cd-seconds").textContent = String(seconds).padStart(2,"0");
+    $("cd-days").textContent = String(days).padStart(2, "0");
+    $("cd-hours").textContent = String(hours).padStart(2, "0");
+    $("cd-minutes").textContent = String(minutes).padStart(2, "0");
+    $("cd-seconds").textContent = String(seconds).padStart(2, "0");
   }
 
-  updateCountdown();
+  async function loadNextMatch() {
+    try {
+      const response = await fetch(API, {
+        cache: "no-store"
+      });
+
+      if (!response.ok) {
+        throw new Error("Fixtures service unavailable");
+      }
+
+      const payload = await response.json();
+      const now = Date.now();
+
+      const matches = (payload.matches || [])
+        .filter(match =>
+          match &&
+          match.date &&
+          isUnited(match)
+        )
+        .sort((a, b) =>
+          new Date(a.date) - new Date(b.date)
+        );
+
+      const liveMatch = matches.find(match =>
+        LIVE.includes(match.status)
+      );
+
+      const nextMatch = matches.find(match =>
+        !FINISHED.includes(match.status) &&
+        !LIVE.includes(match.status) &&
+        new Date(match.date).getTime() > now
+      );
+
+      const chosen = liveMatch || nextMatch;
+
+      if (chosen) {
+        showMatch(chosen);
+      } else {
+        showNoMatch();
+      }
+
+    } catch (error) {
+      console.error("Countdown fixture error:", error);
+
+      if (!selectedMatch) {
+        $("countdown-status").textContent = "FIXTURE DATA UNAVAILABLE";
+        $("countdown-date").textContent = "RETRYING AUTOMATICALLY";
+      }
+    }
+  }
+
+  loadNextMatch();
+
   setInterval(updateCountdown, 1000);
+  setInterval(loadNextMatch, 60000);
 })();
 </script>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-client.js?v=3"></script>
 <script src="auth-guard.js?v=2"></script>
