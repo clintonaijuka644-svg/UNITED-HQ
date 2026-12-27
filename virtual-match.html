@@ -252,46 +252,6 @@ function createGoal(x) {
 createGoal(-16);
 createGoal(16);
 
-// Stadium stands
-const standMaterial = new THREE.MeshStandardMaterial({
-  color:0x26332e,
-  roughness:0.9
-});
-
-function stand(x,z,w,d,h) {
-  const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(w,h,d),
-    standMaterial
-  );
-  mesh.position.set(x,h/2-0.1,z);
-  scene.add(mesh);
-}
-
-stand(0,-14,43,7,9);
-stand(0,14,43,7,9);
-stand(-21,0,7,21,9);
-stand(21,0,7,21,9);
-
-// Stadium roof
-const roofMaterial = new THREE.MeshStandardMaterial({
-  color:0x18231f,
-  metalness:0.3,
-  roughness:0.7
-});
-
-function roof(x,z,w,d) {
-  const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(w,0.7,d),
-    roofMaterial
-  );
-  mesh.position.set(x,9,z);
-  scene.add(mesh);
-}
-
-roof(0,-14,45,8);
-roof(0,14,45,8);
-roof(-21,0,8,21);
-roof(21,0,8,21);
 
 // Player models
 const players = [];
