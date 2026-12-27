@@ -166,7 +166,7 @@ scene.add(floor);
 
 // Pitch
 const pitch = new THREE.Mesh(
-  new THREE.PlaneGeometry(32, 20),
+  new THREE.PlaneGeometry(60, 40)
   new THREE.MeshStandardMaterial({
     color:0x267b43,
     roughness:1
@@ -203,7 +203,7 @@ function line(points) {
   scene.add(new THREE.Line(geometry,lineMaterial));
 }
 
-line([[-16,-10],[16,-10],[16,10],[-16,10],[-16,-10]]);
+line([[-30,-20],[30,-20],[30,20],[-30,20],[-30,-20]]);
 line([[0,-10],[0,10]]);
 
 const circlePoints = [];
