@@ -193,5 +193,6 @@ else{$("privacyStatus").textContent=enabled?"Your connection total is now public
 $("profileSignout").addEventListener("click",async()=>{const b=$("profileSignout");b.disabled=true;const out=await db.auth.signOut();if(out.error){alert(out.error.message);b.disabled=false;return}location.replace("account.html")});
 });
 </script>
+  <script src="auth-guard.js?v=2"></script>
 </body>
 </html>
