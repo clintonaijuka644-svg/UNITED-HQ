@@ -288,12 +288,25 @@ function isUnitedForestMatch(match) {
     );
 
     try {
-      const response = await fetch(
-        SPORTAPI_EVENTS_API +
-          "?matchId=" + SPORTAPI_MATCH_ID,
-        { cache: "no-store" }
-      );
+ const sessionResult = await window.uhqSupabase.auth.getSession();
+const session = sessionResult.data.session;
 
+if (!session) {
+  throw new Error("Please sign in to load match events.");
+}
+
+const response = await fetch(
+  SPORTAPI_EVENTS_API +
+    "?matchId=" + SPORTAPI_MATCH_ID,
+  {
+    method: "GET",
+    cache: "no-store",
+    headers: {
+      "Authorization": "Bearer " + session.access_token,
+      "apikey": "sb_publishable_1fyQLrapatb2aoIUAbgNyw_SdNr3Bl2"
+    }
+  }
+);
       if (!response.ok) {
         throw new Error(
           "Events service returned " + response.status
