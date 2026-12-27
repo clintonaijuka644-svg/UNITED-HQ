@@ -372,9 +372,12 @@ renderer.domElement.addEventListener("pointerdown", e => {
 
 renderer.domElement.addEventListener("pointermove", e => {
   if (!dragging) return;
+angle += (e.clientX - previousX) * 0.006;
 
-angle += (e.clientX - previousX) * 0.002;
-angle = THREE.MathUtils.clamp(angle, -0.65, 0.65);
+angle = THREE.MathUtils.euclideanModulo(
+  angle,
+  Math.PI * 2
+);
   cameraHeight += (e.clientY - previousY) * 0.025;
 cameraHeight = THREE.MathUtils.clamp(cameraHeight, 9, 16);
   previousX = e.clientX;
