@@ -1,0 +1,26 @@
+
+{
+  "name": "UNITED HQ",
+  "short_name": "UNITED HQ",
+  "description": "Connect. Discover. Belong. The home of Manchester United fans.",
+  "start_url": "/UNITED-HQ/index.html",
+  "scope": "/UNITED-HQ/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080808",
+  "theme_color": "#c90016",
+  "icons": [
+    {
+      "src": "/UNITED-HQ/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/UNITED-HQ/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
