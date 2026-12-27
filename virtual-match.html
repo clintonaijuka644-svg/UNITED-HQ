@@ -3,8 +3,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#07110c">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101113">
 <title>UNITED HQ</title>
 
 <style>
@@ -16,507 +16,356 @@
 
 html, body {
   width: 100%;
-  min-height: 100%;
-  background: #080d14;
-  color: white;
-  font-family: Arial, sans-serif;
-  overflow-x: hidden;
+  height: 100%;
+  overflow: hidden;
+  background: #101113;
 }
 
 body {
-  padding: 16px;
-}
-
-.page-shell {
-  width: 100%;
-  max-width: 1100px;
-  margin: 0 auto;
-}
-
-.page-heading {
   display: flex;
+  justify-content: center;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16px;
 }
 
-.page-heading h2 {
-  font-size: 19px;
-  letter-spacing: 1px;
-}
-
-.page-heading span {
-  color: #aeb8c4;
-  font-size: 11px;
-}
-
-.viewing-panel {
-  width: 100%;
-  padding: 8px;
-  background: #111a24;
-  border: 1px solid #293746;
-  border-radius: 16px;
-  box-shadow: 0 12px 35px rgba(0,0,0,.35);
-}
-
-#scene {
-  position: relative;
-  width: 100%;
-  height: clamp(340px, 65vh, 650px);
-  overflow: hidden;
-  border-radius: 11px;
-  background: #07110c;
-}
-
-canvas {
+#pitch {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: min(100vw, 82vh);
+  height: min(100vh, 121.95vw);
+  aspect-ratio: 0.82;
+  background: #17452d;
   touch-action: none;
 }
-
-@media (max-width: 600px) {
-  body {
-    padding: 10px;
-  }
-
-  .page-heading h2 {
-    font-size: 16px;
-  }
-
-  #scene {
-    height: 55vh;
-    min-height: 320px;
-    max-height: 500px;
-  }
-}
 </style>
-
 </head>
 
 <body>
-<main class="page-shell">
-  <div class="page-heading">
-    <h2>UNITED HQ</h2>
-    <span>3D MATCH CENTRE</span>
-  </div>
 
-  <section class="viewing-panel">
-    <div id="scene"></div>
-  </section>
-</main>
+<canvas id="pitch"></canvas>
 
-<script type="module">
-import * as THREE from
-"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+<script>
+const canvas = document.getElementById("pitch");
+const ctx = canvas.getContext("2d");
 
-const container = document.getElementById("scene");
+const W = 600;
+const H = 730;
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x07110c);
-scene.fog = new THREE.Fog(0x07110c, 45, 100);
+let scale = 1;
 
-const camera = new THREE.PerspectiveCamera(
-  43,
-  innerWidth / innerHeight,
-  0.1,
-  150
-);
+function resize() {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-camera.position.set(0, 27, 29);
-camera.lookAt(0, 0, 0);
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
 
-const renderer = new THREE.WebGLRenderer({
-  antialias: false,
-  powerPreference: "high-performance"
-});
+  scale = Math.min(canvas.width / W, canvas.height / H);
 
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-renderer.setSize(
-  container.clientWidth,
-  container.clientHeight
-);
-renderer.shadowMap.enabled = false;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-container.appendChild(renderer.domElement);
-
-scene.add(new THREE.HemisphereLight(0xffffff, 0x253b2a, 2));
-
-const lights = [
-  [-23, 20, -15],
-  [23, 20, -15],
-  [-23, 20, 15],
-  [23, 20, 15]
-];
-
-lights.forEach(([x,y,z]) => {
-  const light = new THREE.PointLight(0xffffff, 85, 65);
-  light.position.set(x,y,z);
-  scene.add(light);
-});
-
-// Stadium floor
-const floor = new THREE.Mesh(
-  new THREE.PlaneGeometry(100, 100),
-  new THREE.MeshStandardMaterial({color:0x14251b})
-);
-floor.rotation.x = -Math.PI / 2;
-floor.position.y = -0.12;
-scene.add(floor);
-
-// Pitch
-const pitch = new THREE.Mesh(
-  new THREE.PlaneGeometry(60, 40),
-  new THREE.MeshStandardMaterial({
-    color: 0x267b43,
-    roughness: 1
-  })
-);
-pitch.rotation.x = -Math.PI / 2;
-pitch.position.y = 0;
-scene.add(pitch);
-
-// Grass stripes
-for (let i = 0; i < 8; i++) {
-  const stripe = new THREE.Mesh(
-    new THREE.PlaneGeometry(4, 20),
-    new THREE.MeshBasicMaterial({
-      color: i % 2 ? 0x24753e : 0x2b8247
-    })
-  );
-  stripe.rotation.x = -Math.PI / 2;
-  stripe.position.set(-14 + i * 4, 0.012, 0);
-  scene.add(stripe);
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
 }
 
-// Pitch markings
-const lineMaterial = new THREE.LineBasicMaterial({
-  color: 0xffffff,
-  transparent: true,
-  opacity: 0.85
-});
+window.addEventListener("resize", resize);
+resize();
 
-function line(points) {
-  const geometry = new THREE.BufferGeometry().setFromPoints(
-    points.map(p => new THREE.Vector3(p[0], 0.025, p[1]))
-  );
-  scene.add(new THREE.Line(geometry, lineMaterial));
-}
+// Pitch dimensions
+const left = 20;
+const right = 580;
+const top = 20;
+const bottom = 710;
 
-// Outer boundary
-line([[-30,-20],[30,-20],[30,20],[-30,20],[-30,-20]]);
-
-// Halfway line
-line([[0,-20],[0,20]]);
-
-// Centre circle
-const circlePoints = [];
-for (let i = 0; i <= 80; i++) {
-  const a = i / 80 * Math.PI * 2;
-  circlePoints.push([Math.cos(a)*6, Math.sin(a)*6]);
-}
-line(circlePoints);
-
-// Penalty areas
-line([[-30,-9],[-20,-9],[-20,9],[-30,9]]);
-line([[30,-9],[20,-9],[20,9],[30,9]]);
-
-// Goal areas
-line([[-30,-4],[-25,-4],[-25,4],[-30,4]]);
-line([[30,-4],[25,-4],[25,4],[30,4]]);
-
-
-// Goals
-function createGoal(x) {
-  const material = new THREE.MeshStandardMaterial({
-    color:0xffffff,
-    metalness:0.25,
-    roughness:0.4
-  });
-
-  const group = new THREE.Group();
-
-  [-1.8,1.8].forEach(z => {
-    const post = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.055,0.055,2.3,8),
-      material
-    );
-    post.position.set(0,1.15,z);
-    group.add(post);
-  });
-
-  const bar = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.055,0.055,3.6,8),
-    material
-  );
-  bar.rotation.x = Math.PI/2;
-  bar.position.y = 2.3;
-  group.add(bar);
-
-  group.position.x = x;
-  scene.add(group);
-}
-
-createGoal(-30);
-createGoal(30);
-
-// 3D circular player markers
-const players = [];
-
-function createPlayer(team, x, z) {
-  const group = new THREE.Group();
-
-  const teamColor = team === 0 ? 0xc90020 : 0xf1f1f1;
-
-  const baseMaterial = new THREE.MeshStandardMaterial({
-    color: 0x101820,
-    roughness: 0.4,
-    metalness: 0.35
-  });
-
-  const markerMaterial = new THREE.MeshStandardMaterial({
-    color: teamColor,
-    roughness: 0.3,
-    metalness: 0.15
-  });
-
-  const ringMaterial = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    roughness: 0.25,
-    metalness: 0.5
-  });
-
-  // Dark raised base
-  const base = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.53, 0.53, 0.16, 48),
-    baseMaterial
-  );
-  base.position.y = 0.10;
-  group.add(base);
-
-  // Coloured circular top
-  const top = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.45, 0.45, 0.035, 48),
-    markerMaterial
-  );
-  top.position.y = 0.20;
-  group.add(top);
-
-  // Outer metallic ring
-  const outerRing = new THREE.Mesh(
-    new THREE.TorusGeometry(0.49, 0.045, 10, 48),
-    ringMaterial
-  );
-  outerRing.rotation.x = Math.PI / 2;
-  outerRing.position.y = 0.205;
-  group.add(outerRing);
-
-  // Inner accent ring
-  const innerRing = new THREE.Mesh(
-    new THREE.TorusGeometry(0.32, 0.018, 8, 40),
-    ringMaterial
-  );
-  innerRing.rotation.x = Math.PI / 2;
-  innerRing.position.y = 0.225;
-  group.add(innerRing);
-
-  group.position.set(x, 0, z);
-  scene.add(group);
-
-  players.push({
-    group,
-    legs: [],
-    baseX: x,
-    baseZ: z,
-    phase: Math.random() * Math.PI * 2,
-    team
-  });
-}
-// Team formations: 4-3-3
-
+// Team formations
 const formation = [
-  // Goalkeeper
-  [-26, 0],
-
-  // Defenders
-  [-19, -12],
-  [-19, -4],
-  [-19, 4],
-  [-19, 12],
-
-  // Midfielders
-  [-10, -9],
-  [-10, 0],
-  [-10, 9],
-
-  // Forwards
-  [-3, -12],
-  [-3, 0],
-  [-3, 12]
+  [300, 645],
+  [490, 540],
+  [370, 565],
+  [230, 565],
+  [110, 540],
+  [405, 440],
+  [300, 465],
+  [195, 440],
+  [475, 270],
+  [300, 220],
+  [125, 270]
 ];
 
-// Team 1
-formation.forEach(([x,z]) => {
-  createPlayer(0, x, z);
-});
+const home = [];
+const away = [];
 
-// Team 2
-formation.forEach(([x,z]) => {
-  createPlayer(1, -x, -z);
-});
+function createTeam(team, positions) {
+  positions.forEach((p, i) => {
+    const direction = team === 0 ? -1 : 1;
+
+    const x = team === 0 ? p[0] : W - p[0];
+    const y = team === 0 ? p[1] : H - p[1];
+
+    const player = {
+      x,
+      y,
+      baseX: x,
+      baseY: y,
+      targetX: x,
+      targetY: y,
+      phase: Math.random() * Math.PI * 2,
+      radius: i === 0 ? 14 : 13,
+      team
+    };
+
+    (team === 0 ? home : away).push(player);
+  });
+}
+
+createTeam(0, formation);
+createTeam(1, formation);
 
 // Ball
-const ball = new THREE.Mesh(
-  new THREE.SphereGeometry(0.24,16,12),
-  new THREE.MeshStandardMaterial({
-    color:0xffffff,
-    roughness:0.55
-  })
-);
-ball.position.set(0,0.24,0);
-scene.add(ball);
-// Camera interaction
-let dragging = false;
-let previousX = 0;
-let previousY = 0;
-let angle = 0;
-let cameraHeight = 13;
-let distance = 30;
+const ball = {
+  x: 300,
+  y: 365,
+  startX: 300,
+  startY: 365,
+  targetX: 300,
+  targetY: 365,
+  progress: 1,
+  duration: 1.2,
+  lastPass: 0
+};
 
-const activePointers = new Map();
-let previousPinchDistance = 0;
+// Pitch drawing
+function drawPitch() {
+  ctx.clearRect(0, 0, W, H);
 
-function getPinchDistance() {
-  const points = [...activePointers.values()];
-  return Math.hypot(
-    points[0].x - points[1].x,
-    points[0].y - points[1].y
-  );
+  // Grass
+  for (let i = 0; i < 10; i++) {
+    ctx.fillStyle = i % 2 ? "#176039" : "#1b6a40";
+    ctx.fillRect(left, top + i * 69, right - left, 69);
+  }
+
+  // Pitch boundary
+  ctx.strokeStyle = "rgba(255,255,255,0.85)";
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(left, top, right-left, bottom-top);
+
+  // Halfway line
+  ctx.beginPath();
+  ctx.moveTo(left, H / 2);
+  ctx.lineTo(right, H / 2);
+  ctx.stroke();
+
+  // Centre circle
+  ctx.beginPath();
+  ctx.arc(W / 2, H / 2, 65, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Centre spot
+  ctx.fillStyle = "#fff";
+  ctx.beginPath();
+  ctx.arc(W / 2, H / 2, 3, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Penalty areas
+  ctx.strokeRect(175, top, 250, 105);
+  ctx.strokeRect(175, bottom - 105, 250, 105);
+
+  // Goal areas
+  ctx.strokeRect(225, top, 150, 43);
+  ctx.strokeRect(225, bottom - 43, 150, 43);
+
+  // Penalty spots
+  ctx.beginPath();
+  ctx.arc(W/2, top + 75, 3, 0, Math.PI*2);
+  ctx.arc(W/2, bottom - 75, 3, 0, Math.PI*2);
+  ctx.fill();
+
+  // Penalty arcs
+  ctx.beginPath();
+  ctx.arc(W/2, top + 105, 55, 0.15, Math.PI - 0.15);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(W/2, bottom - 105, 55, Math.PI + 0.15, Math.PI*2 - 0.15);
+  ctx.stroke();
+
+  // Goals
+  ctx.lineWidth = 4;
+  ctx.strokeRect(245, top - 13, 110, 13);
+  ctx.strokeRect(245, bottom, 110, 13);
+
+  // Corner arcs
+  [
+    [left,top,0,Math.PI/2],
+    [right,top,Math.PI/2,Math.PI],
+    [left,bottom,-Math.PI/2,0],
+    [right,bottom,Math.PI,Math.PI*1.5]
+  ].forEach(([x,y,a,b]) => {
+    ctx.beginPath();
+    ctx.arc(x,y,12,a,b);
+    ctx.stroke();
+  });
 }
 
-renderer.domElement.addEventListener("pointerdown", e => {
-  activePointers.set(e.pointerId, {x:e.clientX,y:e.clientY});
-  renderer.domElement.setPointerCapture(e.pointerId);
+// Player markers
+function drawPlayers(team, color, outline) {
+  team.forEach(player => {
+    // Shadow
+    ctx.beginPath();
+    ctx.fillStyle = "rgba(0,0,0,0.28)";
+    ctx.ellipse(
+      player.x + 2,
+      player.y + 4,
+      player.radius + 2,
+      player.radius,
+      0, 0, Math.PI * 2
+    );
+    ctx.fill();
 
-  if (activePointers.size === 1) {
-    dragging = true;
-    previousX = e.clientX;
-    previousY = e.clientY;
+    // Outer ring
+    ctx.beginPath();
+    ctx.fillStyle = outline;
+    ctx.arc(player.x, player.y, player.radius + 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Team marker
+    ctx.beginPath();
+    ctx.fillStyle = color;
+    ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Inner highlight
+    ctx.beginPath();
+    ctx.strokeStyle = "rgba(255,255,255,0.45)";
+    ctx.lineWidth = 1.5;
+    ctx.arc(
+      player.x,
+      player.y,
+      player.radius - 4,
+      0,
+      Math.PI * 2
+    );
+    ctx.stroke();
+  });
+}
+
+// Ball
+function drawBall() {
+  ctx.save();
+
+  ctx.shadowColor = "#000";
+  ctx.shadowBlur = 7;
+  ctx.shadowOffsetY = 3;
+
+  ctx.beginPath();
+  ctx.fillStyle = "#fff";
+  ctx.strokeStyle = "#171717";
+  ctx.lineWidth = 2;
+  ctx.arc(ball.x, ball.y, 8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.restore();
+
+  ctx.beginPath();
+  ctx.fillStyle = "#222";
+  ctx.arc(ball.x, ball.y, 2.5, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// Ball movement
+function chooseNextPass(time) {
+  const attackingTeam = Math.floor(time / 8) % 2;
+  const team = attackingTeam === 0 ? home : away;
+
+  const candidates = team.filter((p, i) => i !== 0);
+
+  const selected = candidates[
+    Math.floor(Math.random() * candidates.length)
+  ];
+
+  ball.startX = ball.x;
+  ball.startY = ball.y;
+
+  ball.targetX = selected.x;
+  ball.targetY = selected.y;
+
+  ball.progress = 0;
+  ball.duration = 0.9 + Math.random() * 0.8;
+}
+
+function updateBall(dt, time) {
+  ball.lastPass += dt;
+
+  if (ball.progress < 1) {
+    ball.progress += dt / ball.duration;
+
+    const p = Math.min(ball.progress, 1);
+    const smooth = p * p * (3 - 2 * p);
+
+    ball.x = ball.startX +
+      (ball.targetX - ball.startX) * smooth;
+
+    ball.y = ball.startY +
+      (ball.targetY - ball.startY) * smooth;
   }
 
-  if (activePointers.size === 2) {
-    dragging = false;
-    previousPinchDistance = getPinchDistance();
-  }
-});
-
-renderer.domElement.addEventListener("pointermove", e => {
-  if (!activePointers.has(e.pointerId)) return;
-
-  activePointers.set(e.pointerId, {x:e.clientX,y:e.clientY});
-
-  if (activePointers.size === 2) {
-    const newDistance = getPinchDistance();
-    distance -= (newDistance - previousPinchDistance) * 0.06;
-    distance = THREE.MathUtils.clamp(distance, 12, 55);
-    previousPinchDistance = newDistance;
-    return;
-  }
-
-  if (dragging) {
-    angle += (e.clientX - previousX) * 0.02;
-    angle = THREE.MathUtils.euclideanModulo(angle, Math.PI * 2);
-
-    cameraHeight += (e.clientY - previousY) * 0.025;
-    cameraHeight = THREE.MathUtils.clamp(cameraHeight, 9, 20);
-
-    previousX = e.clientX;
-    previousY = e.clientY;
-  }
-});
-
-function endPointer(e) {
-  activePointers.delete(e.pointerId);
-  dragging = false;
-
-  if (activePointers.size === 1) {
-    const remaining = [...activePointers.values()][0];
-    previousX = remaining.x;
-    previousY = remaining.y;
-    dragging = true;
-  }
-
-  if (activePointers.size === 2) {
-    previousPinchDistance = getPinchDistance();
+  if (ball.lastPass > 1.8 && ball.progress >= 1) {
+    ball.lastPass = 0;
+    chooseNextPass(time);
   }
 }
 
-renderer.domElement.addEventListener("pointerup", endPointer);
-renderer.domElement.addEventListener("pointercancel", endPointer);
+// Player movement
+function updatePlayers(dt, time) {
+  const all = [home, away];
 
-// Inside the animate() function, before renderer.render()
-camera.position.set(
-  Math.sin(angle) * distance,
-  cameraHeight,
-  Math.cos(angle) * distance
-);
+  all.forEach((team, teamIndex) => {
+    const attackDirection = teamIndex === 0 ? -1 : 1;
 
-camera.lookAt(0, 0, 0);
+    team.forEach((p, i) => {
+      const influence = i === 0 ? 0.08 : 0.19;
 
-renderer.render(scene, camera);
+      const shiftX = (ball.x - p.baseX) * influence;
+      const shiftY = (ball.y - p.baseY) * influence;
 
+      const movementX = Math.sin(time * 0.65 + p.phase) * 3;
+      const movementY = Math.cos(time * 0.7 + p.phase) * 3;
 
-// Animation
-const clock = new THREE.Clock();
+      p.targetX = p.baseX + shiftX + movementX;
+      p.targetY = p.baseY + shiftY + movementY;
 
-function animate() {
+      // Gradual team movement
+      p.targetY += attackDirection *
+        Math.sin(time * 0.22) * 9;
+
+      p.x += (p.targetX - p.x) * Math.min(1, dt * 2);
+      p.y += (p.targetY - p.y) * Math.min(1, dt * 2);
+
+      p.x = Math.max(35, Math.min(565, p.x));
+      p.y = Math.max(35, Math.min(695, p.y));
+    });
+  });
+}
+
+// Main animation
+const clock = { last: 0, elapsed: 0 };
+
+function animate(timestamp) {
   requestAnimationFrame(animate);
 
-  const t = clock.getElapsedTime();
+  if (!clock.last) clock.last = timestamp;
 
-  players.forEach((p,i)=>{
-    const movement = Math.sin(t*0.75+p.phase)*0.25;
+  const dt = Math.min((timestamp - clock.last) / 1000, 0.05);
+  clock.last = timestamp;
+  clock.elapsed += dt;
 
-    p.group.position.x = p.baseX + movement;
-    p.group.position.z = p.baseZ +
-      Math.cos(t*0.6+p.phase)*0.18;
+  updatePlayers(dt, clock.elapsed);
+  updateBall(dt, clock.elapsed);
 
-    p.legs.forEach((leg,j)=>{
-      leg.rotation.x = Math.sin(t*3+p.phase+j*Math.PI)*0.25;
-    });
-
-    p.group.rotation.y = p.team===0 ? 0 : Math.PI;
-  });
-
-  ball.position.x = Math.sin(t*0.42)*4;
-  ball.position.z = Math.cos(t*0.55)*2.2;
-  ball.position.y = 0.24 + Math.abs(Math.sin(t*2))*0.13;
-  ball.rotation.z += 0.035;
-
-  camera.position.set(
-    Math.sin(angle)*distance,
-    cameraHeight,
-    Math.cos(angle)*distance
-  );
-
-  camera.lookAt(0,0,0);
-
-  renderer.render(scene,camera);
+  drawPitch();
+  drawPlayers(home, "#c8102e", "#ffffff");
+  drawPlayers(away, "#f1f1f1", "#20242b");
+  drawBall();
 }
 
-animate();
+requestAnimationFrame(animate);
 
-const resizeObserver = new ResizeObserver(() => {
-  const width = container.clientWidth;
-  const height = container.clientHeight;
-
-  camera.aspect = width / height;
-  camera.updateProjectionMatrix();
-
-  renderer.setSize(width, height);
-});
-
-resizeObserver.observe(container);
 </script>
 </body>
 </html>
