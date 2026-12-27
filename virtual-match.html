@@ -362,30 +362,40 @@ let previousX = 0;
 let previousY = 0;
 let angle = 0;
 let cameraHeight = 13;
-let distance = 25;
-
-renderer.domElement.addEventListener("pointerdown", e => {
+let distance = 25;renderer.domElement.addEventListener("pointerdown", e => {
   dragging = true;
   previousX = e.clientX;
   previousY = e.clientY;
+  renderer.domElement.setPointerCapture(e.pointerId);
 });
 
 renderer.domElement.addEventListener("pointermove", e => {
   if (!dragging) return;
-angle += (e.clientX - previousX) * 0.006;
 
-angle = THREE.MathUtils.euclideanModulo(
-  angle,
-  Math.PI * 2
-);
+  angle += (e.clientX - previousX) * 0.02;
+
+  angle = THREE.MathUtils.euclideanModulo(
+    angle,
+    Math.PI * 2
+  );
+
   cameraHeight += (e.clientY - previousY) * 0.025;
-cameraHeight = THREE.MathUtils.clamp(cameraHeight, 9, 16);
+  cameraHeight = THREE.MathUtils.clamp(cameraHeight, 9, 16);
+
   previousX = e.clientX;
   previousY = e.clientY;
 });
 
-renderer.domElement.addEventListener("pointerup", () => dragging = false);
-renderer.domElement.addEventListener("pointercancel", () => dragging = false);
+renderer.domElement.addEventListener("pointerup", e => {
+  dragging = false;
+  if (renderer.domElement.hasPointerCapture(e.pointerId)) {
+    renderer.domElement.releasePointerCapture(e.pointerId);
+  }
+});
+
+renderer.domElement.addEventListener("pointercancel", () => {
+  dragging = false;
+});
 
 renderer.domElement.addEventListener("wheel", e => {
   distance += e.deltaY * 0.015;
