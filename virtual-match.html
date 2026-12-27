@@ -191,32 +191,40 @@ for (let i = 0; i < 8; i++) {
 
 // Pitch markings
 const lineMaterial = new THREE.LineBasicMaterial({
-  color:0xffffff,
-  transparent:true,
-  opacity:0.85
+  color: 0xffffff,
+  transparent: true,
+  opacity: 0.85
 });
 
 function line(points) {
   const geometry = new THREE.BufferGeometry().setFromPoints(
-    points.map(p => new THREE.Vector3(p[0],0.025,p[1]))
+    points.map(p => new THREE.Vector3(p[0], 0.025, p[1]))
   );
-  scene.add(new THREE.Line(geometry,lineMaterial));
+  scene.add(new THREE.Line(geometry, lineMaterial));
 }
 
+// Outer boundary
 line([[-30,-20],[30,-20],[30,20],[-30,20],[-30,-20]]);
-line([[0,-10],[0,10]]);
 
+// Halfway line
+line([[0,-20],[0,20]]);
+
+// Centre circle
 const circlePoints = [];
-for(let i=0;i<=80;i++){
-  const a=i/80*Math.PI*2;
-  circlePoints.push([Math.cos(a)*3,Math.sin(a)*3]);
+for (let i = 0; i <= 80; i++) {
+  const a = i / 80 * Math.PI * 2;
+  circlePoints.push([Math.cos(a)*6, Math.sin(a)*6]);
 }
 line(circlePoints);
 
-line([[-16,-5.5],[-10,-5.5],[-10,5.5],[-16,5.5]]);
-line([[16,-5.5],[10,-5.5],[10,5.5],[16,-5.5]]);
-line([[-16,-2],[-14,-2],[-14,2],[-16,2]]);
-line([[16,-2],[14,-2],[14,2],[16,2]]);
+// Penalty areas
+line([[-30,-9],[-20,-9],[-20,9],[-30,9]]);
+line([[30,-9],[20,-9],[20,9],[30,9]]);
+
+// Goal areas
+line([[-30,-4],[-25,-4],[-25,4],[-30,4]]);
+line([[30,-4],[25,-4],[25,4],[30,4]]);
+
 
 // Goals
 function createGoal(x) {
@@ -249,9 +257,8 @@ function createGoal(x) {
   scene.add(group);
 }
 
-createGoal(-16);
-createGoal(16);
-
+createGoal(-30);
+createGoal(30);
 
 // Player models
 const players = [];
