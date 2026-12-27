@@ -262,7 +262,6 @@ createGoal(30);
 
 // Player models
 const players = [];
-
 function createPlayer(team,x,z) {
   const group = new THREE.Group();
 
@@ -270,56 +269,138 @@ function createPlayer(team,x,z) {
   const shortsColor = team === 0 ? 0x171717 : 0x151515;
 
   const shirt = new THREE.MeshStandardMaterial({
-    color:shirtColor,
-    roughness:0.8
+    color: shirtColor,
+    roughness: 0.8
   });
 
   const shorts = new THREE.MeshStandardMaterial({
-    color:shortsColor
+    color: shortsColor
   });
 
   const skin = new THREE.MeshStandardMaterial({
-    color:0xb98260
+    color: 0xb98260
   });
 
+  const socks = new THREE.MeshStandardMaterial({
+    color: team === 0 ? 0xc90020 : 0xf1f1f1
+  });
+
+  const boots = new THREE.MeshStandardMaterial({
+    color: 0x101010,
+    roughness: 0.7
+  });
+
+  const hairMaterial = new THREE.MeshStandardMaterial({
+    color: 0x21170f
+  });
+
+  // Upper body
   const body = new THREE.Mesh(
-    new THREE.CapsuleGeometry(0.32,0.65,4,8),
+    new THREE.CapsuleGeometry(0.32, 0.65, 4, 8),
     shirt
   );
-  body.position.y = 1.25;
+  body.position.y = 1.35;
   group.add(body);
 
-  const head = new THREE.Mesh(
-    new THREE.SphereGeometry(0.22,10,8),
+  // Neck
+  const neck = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.105, 0.12, 0.2, 8),
     skin
   );
-  head.position.y = 2.05;
+  neck.position.y = 1.88;
+  group.add(neck);
+
+  // Head
+  const head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.22, 12, 10),
+    skin
+  );
+  head.position.y = 2.12;
   group.add(head);
 
+  // Hair
   const hair = new THREE.Mesh(
-    new THREE.SphereGeometry(0.225,10,6,0,Math.PI*2,0,Math.PI/2),
-    new THREE.MeshStandardMaterial({color:0x21170f})
+    new THREE.SphereGeometry(
+      0.225, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2
+    ),
+    hairMaterial
   );
-  hair.position.y = 2.13;
+  hair.position.y = 2.19;
   group.add(hair);
 
+  // Shorts
   const shortsMesh = new THREE.Mesh(
-    new THREE.BoxGeometry(0.56,0.35,0.43),
+    new THREE.BoxGeometry(0.56, 0.35, 0.43),
     shorts
   );
-  shortsMesh.position.y = 0.79;
+  shortsMesh.position.y = 0.83;
   group.add(shortsMesh);
 
-  const legs = [];
-  for(let i=0;i<2;i++){
-    const leg = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.105,0.52,3,6),
-      shorts
+  // Arms
+  for (let side of [-1, 1]) {
+    const arm = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.105, 0.48, 4, 7),
+      shirt
     );
-    leg.position.set(i===0?-0.16:0.16,0.35,0);
+
+    arm.position.set(side * 0.39, 1.38, 0);
+    arm.rotation.z = side * -0.18;
+    group.add(arm);
+
+    const hand = new THREE.Mesh(
+      new THREE.SphereGeometry(0.105, 8, 8),
+      skin
+    );
+
+    hand.position.set(side * 0.43, 1.04, 0);
+    group.add(hand);
+  }
+
+  // Legs and socks
+  const legs = [];
+
+  for (let i = 0; i < 2; i++) {
+    const side = i === 0 ? -1 : 1;
+
+    const leg = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.105, 0.48, 4, 7),
+      skin
+    );
+
+    leg.position.set(side * 0.16, 0.38, 0);
     group.add(leg);
     legs.push(leg);
+
+    const sock = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.09, 0.105, 0.28, 8),
+      socks
+    );
+
+    sock.position.set(side * 0.16, 0.15, 0);
+    group.add(sock);
+
+    // Football boots
+    const boot = new THREE.Mesh(
+      new THREE.BoxGeometry(0.19, 0.12, 0.32),
+      boots
+    );
+
+    boot.position.set(side * 0.16, 0.055, -0.12);
+    group.add(boot);
   }
+
+  group.position.set(x, 0, z);
+  scene.add(group);
+
+  players.push({
+    group,
+    legs,
+    baseX: x,
+    baseZ: z,
+    phase: Math.random() * Math.PI * 2,
+    team
+  });
+    }
 
   group.position.set(x,0,z);
   scene.add(group);
