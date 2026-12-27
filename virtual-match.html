@@ -345,6 +345,145 @@ function updatePlayers(dt, time) {
     });
   });
 }
+  
+// REAL MATCH EVENT CONNECTION
+
+const MATCH_EVENTS_URL =
+  "https://qmhhiggazbfekxspcogt.supabase.co/functions/v1/sportapi-match-test";
+
+const MATCH_ID = 19444062;
+
+let knownEventIds = new Set();
+let eventBaselineLoaded = false;
+let eventRequestRunning = false;
+
+let goalFlash = {
+  active: false,
+  side: "home",
+  started: 0
+};
+
+function triggerGoal(side) {
+  goalFlash.active = true;
+  goalFlash.side = side;
+  goalFlash.started = performance.now();
+}
+
+function drawGoalFlash() {
+  if (!goalFlash.active) return;
+
+  const elapsed = performance.now() - goalFlash.started;
+
+  if (elapsed > 1800) {
+    goalFlash.active = false;
+    return;
+  }
+
+  const progress = elapsed / 1800;
+  const alpha = Math.sin(progress * Math.PI) * 0.45;
+
+  const y = goalFlash.side === "home" ? 20 : 605;
+
+  ctx.save();
+
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(180, y, 240, 105);
+
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 5;
+
+  const radius = 20 + progress * 85;
+
+  ctx.beginPath();
+  ctx.arc(300, goalFlash.side === "home" ? 20 : 710,
+    radius, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+async function checkRealMatchEvents() {
+  if (eventRequestRunning) return;
+
+  eventRequestRunning = true;
+
+  try {
+    const { data, error } =
+      await window.uhqSupabase.auth.getSession();
+
+    if (error || !data.session) {
+      throw new Error("No active session");
+    }
+
+    const response = await fetch(
+      MATCH_EVENTS_URL + "?matchId=" + MATCH_ID,
+      {
+        method: "GET",
+        cache: "no-store",
+        headers: {
+          "Authorization": "Bearer " + data.session.access_token,
+          "apikey": window.uhqSupabase.supabaseKey
+        }
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Match events unavailable");
+    }
+
+    const payload = await response.json();
+
+    if (!payload.success) {
+      throw new Error(payload.error || "Events unavailable");
+    }
+
+    const events = payload.events || payload.data || [];
+
+    if (!eventBaselineLoaded) {
+      events.forEach(event => {
+        if (event.id != null) {
+          knownEventIds.add(String(event.id));
+        }
+      });
+
+      eventBaselineLoaded = true;
+      return;
+    }
+
+    events.forEach(event => {
+      if (event.id == null) return;
+
+      const id = String(event.id);
+
+      if (knownEventIds.has(id)) return;
+
+      knownEventIds.add(id);
+
+      if (
+        String(event.event_type || "").toLowerCase().includes("goal")
+      ) {
+        triggerGoal(
+          String(event.team_side).toLowerCase() === "home"
+            ? "home"
+            : "away"
+        );
+      }
+    });
+
+  } catch (error) {
+    console.error("Virtual Match events:", error);
+
+  } finally {
+    eventRequestRunning = false;
+  }
+}
+
+// Check immediately, then every 55 seconds.
+checkRealMatchEvents();
+setInterval(checkRealMatchEvents, 55000);
+                                                              
 
 // Main animation
 const clock = { last: 0, elapsed: 0 };
