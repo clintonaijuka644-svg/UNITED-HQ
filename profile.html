@@ -110,6 +110,27 @@
 <div class="setting-row"><span><i class="fa-solid fa-eye-slash"></i>Profile visibility</span><small>Public overview</small></div>
 <button class="action-btn logout" id="profileSignout" type="button"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button>
 </article>
+  <article class="panel profile-panel">
+  <div class="panel-heading">
+    <div>
+      <span class="eyebrow">STAY CONNECTED</span>
+      <h3>Push notifications</h3>
+    </div>
+    <i class="fa-solid fa-bell heading-icon"></i>
+  </div>
+
+  <p style="font-size:12px;color:#a5a8b1;line-height:1.7">
+    Receive match reminders, important club updates and messages
+    even when UNITED HQ is not open.
+  </p>
+
+  <button class="action-btn" id="enablePush" type="button">
+    <i class="fa-solid fa-bell"></i>
+    Enable push notifications
+  </button>
+
+  <p id="pushStatus" class="profile-status" aria-live="polite"></p>
+  </article>
 <article class="panel profile-panel">
 <div class="panel-heading"><div><span class="eyebrow">PUBLIC VIEW</span><h3>What others can see</h3></div><i class="fa-regular fa-eye heading-icon"></i></div>
 <p style="font-size:12px;color:#a5a8b1;line-height:1.7">Your profile photo, display name, username and bio appear on your public profile overview. Your email, account controls, connection list and private dashboard remain private.</p>
