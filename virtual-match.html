@@ -327,8 +327,8 @@ let dragging = false;
 let previousX = 0;
 let previousY = 0;
 let angle = 0;
-let cameraHeight = 27;
-let distance = 41;
+let cameraHeight = 17;
+let distance = 30;
 
 renderer.domElement.addEventListener("pointerdown", e => {
   dragging = true;
@@ -337,23 +337,36 @@ renderer.domElement.addEventListener("pointerdown", e => {
 });
 
 renderer.domElement.addEventListener("pointermove", e => {
-  if(!dragging) return;
+  if (!dragging) return;
 
-  angle += (e.clientX-previousX)*0.006;
-  cameraHeight += (e.clientY-previousY)*0.035;
-  cameraHeight = THREE.MathUtils.clamp(cameraHeight,12,48);
+  angle += (e.clientX - previousX) * 0.004;
+
+  cameraHeight += (e.clientY - previousY) * 0.025;
+  cameraHeight = THREE.MathUtils.clamp(cameraHeight, 10, 23);
 
   previousX = e.clientX;
   previousY = e.clientY;
 });
 
-renderer.domElement.addEventListener("pointerup",()=>dragging=false);
-renderer.domElement.addEventListener("pointercancel",()=>dragging=false);
+renderer.domElement.addEventListener("pointerup", () => dragging = false);
+renderer.domElement.addEventListener("pointercancel", () => dragging = false);
 
-renderer.domElement.addEventListener("wheel",e=>{
-  distance += e.deltaY*0.025;
-  distance = THREE.MathUtils.clamp(distance,25,65);
+renderer.domElement.addEventListener("wheel", e => {
+  distance += e.deltaY * 0.015;
+  distance = THREE.MathUtils.clamp(distance, 27, 36);
 });
+
+// Inside the animate() function, before renderer.render()
+camera.position.set(
+  Math.sin(angle) * distance,
+  cameraHeight,
+  Math.cos(angle) * distance
+);
+
+camera.lookAt(0, 0, 0);
+
+renderer.render(scene, camera);
+
 
 // Animation
 const clock = new THREE.Clock();
