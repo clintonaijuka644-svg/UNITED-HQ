@@ -333,17 +333,38 @@ function createPlayer(team,x,z) {
     team
   });
 }
+// Team formations: 4-3-3
 
-// Formations: 4-3-3
 const formation = [
-  [-14,0],
-  [-10,-6],[-10,-2],[-10,2],[-10,6],
-  [-5,-5],[-5,0],[-5,5],
-  [-1,-6],[-1,0],[-1,6]
+  // Goalkeeper
+  [-26, 0],
+
+  // Defenders
+  [-19, -12],
+  [-19, -4],
+  [-19, 4],
+  [-19, 12],
+
+  // Midfielders
+  [-10, -9],
+  [-10, 0],
+  [-10, 9],
+
+  // Forwards
+  [-3, -12],
+  [-3, 0],
+  [-3, 12]
 ];
 
-formation.forEach(([x,z],i) => createPlayer(0,x,z));
-formation.forEach(([x,z],i) => createPlayer(1,-x,-z));
+// Team 1
+formation.forEach(([x,z]) => {
+  createPlayer(0, x, z);
+});
+
+// Team 2
+formation.forEach(([x,z]) => {
+  createPlayer(1, -x, -z);
+});
 
 // Ball
 const ball = new THREE.Mesh(
