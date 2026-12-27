@@ -363,5 +363,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 <script src="app.js?v=12"></script>
 <script src="notifications.js?v=1"></script>
 <script src="visitor-tracker.js?v=1"></script>
+  
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/UNITED-HQ/service-worker.js")
+      .then(() => console.log("UNITED HQ app is ready"))
+      .catch(error => console.error("App setup failed:", error));
+  });
+}
+</script>
+  
 </body>
 </html>
