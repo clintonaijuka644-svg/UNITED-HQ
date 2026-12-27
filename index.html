@@ -118,6 +118,13 @@
       </div>
 
       <div class="top-actions">
+        <button id="installAppButton"
+        class="primary-button"
+        hidden
+        type="button">
+  <i class="fa-solid fa-download"></i>
+  INSTALL APP
+        </button>
         <button class="icon-button" aria-label="Search">
           <i class="fa-solid fa-magnifying-glass"></i>
         </button>
@@ -372,6 +379,42 @@ if ("serviceWorker" in navigator) {
       .catch(error => console.error("App setup failed:", error));
   });
 }
+</script>
+  
+<script>
+let deferredInstallPrompt = null;
+
+const installButton = document.getElementById("installAppButton");
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+
+  if (installButton) {
+    installButton.hidden = false;
+  }
+});
+
+if (installButton) {
+  installButton.addEventListener("click", async () => {
+    if (!deferredInstallPrompt) return;
+
+    deferredInstallPrompt.prompt();
+
+    const result = await deferredInstallPrompt.userChoice;
+
+    if (result.outcome === "accepted") {
+      installButton.hidden = true;
+    }
+
+    deferredInstallPrompt = null;
+  });
+}
+
+window.addEventListener("appinstalled", () => {
+  if (installButton) installButton.hidden = true;
+  console.log("UNITED HQ installed successfully");
+});
 </script>
   
 </body>
