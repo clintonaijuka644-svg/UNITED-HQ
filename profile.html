@@ -128,6 +128,10 @@
     <i class="fa-solid fa-bell"></i>
     Enable push notifications
   </button>
+    <button class="action-btn" id="testPush" type="button">
+  <i class="fa-solid fa-paper-plane"></i>
+  Send test notification
+    </button>
 
   <p id="pushStatus" class="profile-status" aria-live="polite"></p>
   </article>
@@ -283,6 +287,52 @@ pushStatus.textContent = "Saving your device subscription...";
   }
 });
   
+$("testPush").addEventListener("click", async () => {
+  const button = $("testPush");
+
+  button.disabled = true;
+  $("pushStatus").textContent = "Sending test notification...";
+
+  try {
+    const sessionResult = await db.auth.getSession();
+    const session = sessionResult.data.session;
+
+    if (!session) {
+      throw new Error("Please sign in again.");
+    }
+
+    const result = await db.functions.invoke(
+      "send-push-notification",
+      {
+        body: {
+          user_id: user.id,
+          title: "UNITED HQ",
+          body: "Your push notifications are working!",
+          url: "/UNITED-HQ/"
+        }
+      }
+    );
+
+    if (result.error) throw result.error;
+
+    if (!result.data?.success) {
+      throw new Error(result.data?.error || "Notification failed.");
+    }
+
+    $("pushStatus").textContent =
+      `Request completed. Sent: ${result.data.sent}, Failed: ${result.data.failed}`;
+
+    $("pushStatus").style.color =
+      result.data.sent > 0 ? "#55c987" : "#ff7373";
+
+  } catch (error) {
+    $("pushStatus").textContent = error.message;
+    $("pushStatus").style.color = "#ff7373";
+  } finally {
+    button.disabled = false;
+  }
+});
+      
 });
 </script>
   <script src="auth-guard.js?v=2"></script>
