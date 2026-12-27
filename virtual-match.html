@@ -400,19 +400,6 @@ function createPlayer(team,x,z) {
     phase: Math.random() * Math.PI * 2,
     team
   });
-    }
-
-  group.position.set(x,0,z);
-  scene.add(group);
-
-  players.push({
-    group,
-    legs,
-    baseX:x,
-    baseZ:z,
-    phase:Math.random()*Math.PI*2,
-    team
-  });
 }
 // Team formations: 4-3-3
 
