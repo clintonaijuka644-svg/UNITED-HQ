@@ -47,3 +47,53 @@ self.addEventListener("fetch", event => {
     )
   );
 });
+self.addEventListener("push", event => {
+  let data = {};
+
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = {
+      title: "UNITED HQ",
+      body: "You have a new notification."
+    };
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(
+      data.title || "UNITED HQ",
+      {
+        body: data.body || "You have a new update.",
+        icon: "/UNITED-HQ/icon-192.png",
+        badge: "/UNITED-HQ/icon-192.png",
+        data: {
+          url: data.url || "/UNITED-HQ/"
+        }
+      }
+    )
+  );
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+
+  const target = new URL(
+    event.notification.data.url,
+    self.location.origin
+  ).href;
+
+  event.waitUntil(
+    clients.matchAll({
+      type: "window",
+      includeUncontrolled: true
+    }).then(windowClients => {
+      for (const client of windowClients) {
+        if (client.url.startsWith(self.location.origin)) {
+          return client.navigate(target).then(() => client.focus());
+        }
+      }
+
+      return clients.openWindow(target);
+    })
+  );
+});
