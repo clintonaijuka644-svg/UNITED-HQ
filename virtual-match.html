@@ -430,8 +430,17 @@ h1{font-size:26px;margin:6px 0}
    if (data.homeName)
     document.getElementById("homeName").textContent = data.homeName;
 
-   if (data.awayName)
-    document.getElementById("awayName").textContent = data.awayName;
+  if (data.homeBadge) {
+ const badge = document.getElementById("homeCrest");
+ badge.src = data.homeBadge;
+ badge.style.visibility = "visible";
+}
+
+if (data.awayBadge) {
+ const badge = document.getElementById("awayCrest");
+ badge.src = data.awayBadge;
+ badge.style.visibility = "visible";
+}
 
    if (data.score)
     document.getElementById("score").textContent = data.score;
