@@ -202,6 +202,99 @@ start();
   });
 })();
 </script>
+
+<style>
+.member-directory{background:#101923;padding:12px;border-bottom:1px solid #283241}
+.member-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.member-count{font-size:11px;color:#35c77b;margin-top:5px}
+.member-toggle{background:#263548;color:white;border:0;padding:8px 12px;border-radius:20px}
+.member-list{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.member-list.open{display:grid}
+.member-item{display:flex;align-items:center;gap:8px;background:#192534;padding:8px;border-radius:9px;min-width:0}
+.member-item img,.member-initial{width:32px;height:32px;border-radius:50%;object-fit:cover;flex:none}
+.member-initial{display:grid;place-items:center;background:#713044}
+.member-name{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.member-user{font-size:9px;color:#9aa6b6}
+</style>
+
+<script>
+(async function(){
+ const db=window.uhqSupabase;
+ if(!db)return;
+
+ const banner=document.querySelector('.banner');
+ if(!banner)return;
+
+ const panel=document.createElement('section');
+ panel.className='member-directory';
+ panel.innerHTML=`
+ <div class="member-head">
+   <div>
+     <strong>Group members</strong>
+     <div class="member-count" id="memberCount">Loading members…</div>
+   </div>
+   <button class="member-toggle" id="memberToggle">View members</button>
+ </div>
+ <div class="member-list" id="memberList"></div>`;
+ banner.after(panel);
+
+ const list=panel.querySelector('#memberList');
+ const count=panel.querySelector('#memberCount');
+ const toggle=panel.querySelector('#memberToggle');
+
+ toggle.onclick=()=>{
+   const open=list.classList.toggle('open');
+   toggle.textContent=open?'Hide members':'View members';
+ };
+
+ const result=await db.from('uhq_profiles')
+   .select('id,full_name,username,avatar_url')
+   .order('full_name')
+   .limit(200);
+
+ if(result.error){
+   count.textContent='Member list unavailable';
+   return;
+ }
+
+ const members=result.data||[];
+ count.textContent=members.length+' registered members';
+
+ members.forEach(m=>{
+   const name=m.full_name||m.username||'UNITED Supporter';
+   const item=document.createElement('div');
+   item.className='member-item';
+
+   if(m.avatar_url){
+     const img=document.createElement('img');
+     img.src=m.avatar_url;
+     img.alt='';
+     item.appendChild(img);
+   }else{
+     const initial=document.createElement('div');
+     initial.className='member-initial';
+     initial.textContent=name[0].toUpperCase();
+     item.appendChild(initial);
+   }
+
+   const details=document.createElement('div');
+   details.style.minWidth='0';
+
+   const title=document.createElement('div');
+   title.className='member-name';
+   title.textContent=name;
+
+   const username=document.createElement('div');
+   username.className='member-user';
+   username.textContent=m.username?'@'+m.username:'UNITED HQ member';
+
+   details.append(title,username);
+   item.appendChild(details);
+   list.appendChild(item);
+ });
+})();
+                                </script>
+ 
  
 </body>
 </html>
