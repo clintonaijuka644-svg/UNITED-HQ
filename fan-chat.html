@@ -296,5 +296,169 @@ start();
                                 </script>
  
  
+<style>
+/* Chat settings */
+.chat-settings-wrap{position:relative;display:flex;align-items:center;gap:8px}
+.chat-settings-button{
+ width:38px;height:38px;border:1px solid #344153;
+ border-radius:50%;background:#1b2634;color:#fff;
+ font-size:19px;cursor:pointer;display:grid;place-items:center;
+}
+.chat-settings-button:active{transform:scale(.94)}
+.chat-settings-panel{
+ display:none;background:#172230;border:1px solid #344153;
+ border-radius:12px;padding:14px;margin-top:10px;
+}
+.chat-settings-panel.open{display:block}
+.chat-setting{display:flex;justify-content:space-between;
+ align-items:center;gap:12px;padding:12px 0;
+ border-bottom:1px solid #2b394a;font-size:12px}
+.chat-setting:last-child{border:0}
+.chat-setting select{background:#0d141e;color:white;
+ border:1px solid #405168;border-radius:7px;padding:8px;
+ max-width:145px}
+.chat-settings-title{font-size:13px;font-weight:bold;margin-bottom:5px}
+.chat-settings-note{font-size:10px;color:#aab5c4;margin-top:4px}
+
+/* Light appearance */
+body.chat-light{background:#e9edf3;color:#182333}
+body.chat-light .app{background:#fff;border-color:#ccd4df}
+body.chat-light header,
+body.chat-light .composer,
+body.chat-light .online-strip,
+body.chat-light .member-directory{background:#f3f6fa;color:#182333}
+body.chat-light .banner{background:#e5eaf1;color:#344153}
+body.chat-light #messages{background-color:#f5f7fa;background-image:none}
+body.chat-light .bubble{background:#e7edf5;color:#182333;border-color:#cbd5e1}
+body.chat-light .mine .bubble{background:#f9dce2;border-color:#e9b9c4}
+body.chat-light #messageInput{background:white;color:#182333;border-color:#c5cfdb}
+body.chat-light .member-item{background:#e5eaf1;color:#182333}
+body.chat-light .chat-settings-panel{background:#fff;color:#182333;border-color:#ccd4df}
+body.chat-light .chat-setting select{background:#f1f4f8;color:#182333}
+body.chat-light .chat-settings-button{background:#e5eaf1;color:#182333;border-color:#c5cfdb}
+body.chat-light .chat-settings-note{color:#64748b}
+</style>
+
+<script>
+(function(){
+ const directory=document.querySelector('.member-directory');
+ if(!directory)return;
+
+ const head=directory.querySelector('.member-head');
+ const toggle=directory.querySelector('#memberToggle');
+ const list=directory.querySelector('#memberList');
+
+ if(!head||!toggle||!list)return;
+
+ const saved=(key,fallback)=>{
+   try{
+     const value=localStorage.getItem('uhq-chat-'+key);
+     return value===null?fallback:value;
+   }catch(e){return fallback}
+ };
+
+ const save=(key,value)=>{
+   try{localStorage.setItem('uhq-chat-'+key,value)}catch(e){}
+ };
+
+ // Put the gear beside View members.
+ const wrap=document.createElement('div');
+ wrap.className='chat-settings-wrap';
+
+ const gear=document.createElement('button');
+ gear.className='chat-settings-button';
+ gear.type='button';
+ gear.textContent='⚙';
+ gear.title='Chat settings';
+ gear.setAttribute('aria-label','Chat settings');
+
+ toggle.parentNode.insertBefore(wrap,toggle);
+ wrap.append(toggle,gear);
+
+ // Settings panel.
+ const panel=document.createElement('section');
+ panel.className='chat-settings-panel';
+ panel.innerHTML=`
+   <div class="chat-settings-title">Chat settings</div>
+   <div class="chat-settings-note">Your preferences are saved on this device.</div>
+
+   <label class="chat-setting">
+     <span>Appearance</span>
+     <select id="chatTheme">
+       <option value="dark">Dark</option>
+       <option value="light">Light</option>
+     </select>
+   </label>
+
+   <label class="chat-setting">
+     <span>Enter key</span>
+     <select id="chatEnter">
+       <option value="send">Send message</option>
+       <option value="newline">New line</option>
+     </select>
+   </label>
+
+   <label class="chat-setting">
+     <span>Show usernames</span>
+     <select id="chatUsernames">
+       <option value="yes">Show</option>
+       <option value="no">Hide</option>
+     </select>
+   </label>
+ `;
+ directory.appendChild(panel);
+
+ const theme=panel.querySelector('#chatTheme');
+ const enter=panel.querySelector('#chatEnter');
+ const usernames=panel.querySelector('#chatUsernames');
+
+ theme.value=saved('theme','dark');
+ enter.value=saved('enter','send');
+ usernames.value=saved('usernames','yes');
+
+ document.body.classList.toggle('chat-light',theme.value==='light');
+
+ function updateUsernames(){
+   list.querySelectorAll('.member-user').forEach(el=>{
+     el.style.display=usernames.value==='yes'?'':'none';
+   });
+ }
+
+ updateUsernames();
+
+ gear.addEventListener('click',()=>{
+   panel.classList.toggle('open');
+ });
+
+ theme.addEventListener('change',()=>{
+   save('theme',theme.value);
+   document.body.classList.toggle('chat-light',theme.value==='light');
+ });
+
+ enter.addEventListener('change',()=>{
+   save('enter',enter.value);
+ });
+
+ usernames.addEventListener('change',()=>{
+   save('usernames',usernames.value);
+   updateUsernames();
+ });
+
+ // Respect the selected Enter-key preference.
+ const input=document.getElementById('messageInput');
+ if(input){
+   input.addEventListener('keydown',e=>{
+     if(e.key==='Enter'&&!e.shiftKey&&enter.value==='newline'){
+       e.stopImmediatePropagation();
+     }
+   },true);
+ }
+
+ // Also apply username preference to the existing member list.
+ const observer=new MutationObserver(updateUsernames);
+ observer.observe(list,{childList:true,subtree:true});
+})();
+ </script>
+ 
 </body>
 </html>
