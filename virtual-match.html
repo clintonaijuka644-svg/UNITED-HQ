@@ -37,10 +37,19 @@ h1{font-size:26px;margin:6px 0}
 .club{display:flex;align-items:center;gap:8px;min-width:0}
 .club.away{justify-content:flex-end;text-align:right}
 .crest{
- width:34px;height:34px;border-radius:50%;
- display:grid;place-items:center;
- background:#292a30;border:1px solid #555;
- font-size:10px;font-weight:900;flex:none
+ width:34px;
+ height:34px;
+ border-radius:50%;
+ display:block;
+ object-fit:contain;
+ padding:2px;
+ background:#292a30;
+ border:1px solid #555;
+ flex:none
+}
+.home .crest{
+ background:#5a1422;
+ border-color:#a82a40
 }
 .home .crest{background:#5a1422;border-color:#a82a40}
 .club strong{
@@ -205,7 +214,7 @@ h1{font-size:26px;margin:6px 0}
 
 <section class="scorebar">
  <div class="club home">
-  <span class="crest">MUN</span>
+  <img class="crest" id="homeCrest" alt="Home club badge">
   <div>
    <strong id="homeName">Manchester United</strong>
    <small>HOME</small>
@@ -222,7 +231,7 @@ h1{font-size:26px;margin:6px 0}
    <strong id="awayName">Opposition</strong>
    <small>AWAY</small>
   </div>
-  <span class="crest" id="awayCrest">OPP</span>
+  <img class="crest" id="awayCrest" alt="Away club badge">
  </div>
 </section>
 
