@@ -256,6 +256,27 @@ The Live Activity Monitor shows recent recorded page visits. It does not track a
 </div>
 
 <script src="supabase-client.js?v=3"></script>
+ <script>
+window.addEventListener("error", function(event) {
+  const box = document.getElementById("accessError");
+  const loading = document.getElementById("loading");
+  if (box) {
+    box.textContent = "Dashboard error: " + (event.message || "Unknown script error");
+    box.classList.remove("hidden");
+  }
+  if (loading) loading.classList.add("hidden");
+});
+
+window.addEventListener("unhandledrejection", function(event) {
+  const box = document.getElementById("accessError");
+  const loading = document.getElementById("loading");
+  if (box) {
+    box.textContent = "Dashboard request error: " + String(event.reason);
+    box.classList.remove("hidden");
+  }
+  if (loading) loading.classList.add("hidden");
+});
+ </script>
 <script>
 "use strict";
 
