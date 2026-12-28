@@ -229,12 +229,10 @@ body{margin:0;background:#101113;color:#f4f4f5;font-family:Arial,sans-serif}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-client.js?v=3"></script>
 
 <script>
-const SUPABASE_URL = "https://qmhhiggazbfekxspcogt.supabase.co";
-const SUPABASE_KEY = "sb_publishable_1fyQLrapatb2aoIUAbgNyw_SdNr3Bl2";
-
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const db = window.uhqSupabase;
 
 let currentUser = null;
 let profiles = [];
