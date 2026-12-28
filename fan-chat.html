@@ -460,5 +460,113 @@ body.chat-light .chat-settings-note{color:#64748b}
 })();
  </script>
  
+<style>
+.chat-wallpaper-option{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding:12px 0;
+  border-bottom:1px solid #2b394a;
+  font-size:12px;
+}
+.chat-wallpaper-option select{
+  background:#0d141e;
+  color:white;
+  border:1px solid #405168;
+  border-radius:7px;
+  padding:8px;
+  max-width:160px;
+}
+</style>
+
+<script>
+(function(){
+  const panel=document.querySelector('.chat-settings-panel');
+  const messages=document.getElementById('messages');
+  if(!panel||!messages)return;
+
+  const choices={
+    default:{
+      color:'#0c121a',
+      image:'radial-gradient(#1c2633 0.7px,transparent .7px)',
+      size:'18px 18px'
+    },
+    midnight:{
+      color:'#080d20',
+      image:'linear-gradient(145deg,#080d20,#17264a,#10141c)',
+      size:'cover'
+    },
+    red:{
+      color:'#210b15',
+      image:'linear-gradient(145deg,#210b15,#571426,#160b18)',
+      size:'cover'
+    },
+    stadium:{
+      color:'#071b17',
+      image:'linear-gradient(145deg,#071b17,#164b35,#081b25)',
+      size:'cover'
+    },
+    purple:{
+      color:'#160d2a',
+      image:'linear-gradient(145deg,#160d2a,#39205d,#101426)',
+      size:'cover'
+    },
+    plain:{
+      color:'#18202b',
+      image:'none',
+      size:'cover'
+    }
+  };
+
+  const row=document.createElement('label');
+  row.className='chat-wallpaper-option';
+  row.innerHTML=`
+    <span>Chat wallpaper</span>
+    <select id="chatWallpaper">
+      <option value="default">Classic pattern</option>
+      <option value="midnight">Midnight blue</option>
+      <option value="red">UNITED red</option>
+      <option value="stadium">Stadium green</option>
+      <option value="purple">Purple night</option>
+      <option value="plain">Plain dark</option>
+    </select>
+  `;
+
+  const themeRow=panel.querySelector('#chatTheme');
+  if(themeRow){
+    themeRow.closest('.chat-setting').after(row);
+  }else{
+    panel.appendChild(row);
+  }
+
+  const selector=row.querySelector('#chatWallpaper');
+
+  function applyWallpaper(name){
+    const wallpaper=choices[name]||choices.default;
+    messages.style.backgroundColor=wallpaper.color;
+    messages.style.backgroundImage=wallpaper.image;
+    messages.style.backgroundSize=wallpaper.size;
+    messages.style.backgroundPosition='center';
+    messages.style.backgroundAttachment='scroll';
+  }
+
+  let saved='default';
+  try{
+    saved=localStorage.getItem('uhq-chat-wallpaper')||'default';
+  }catch(e){}
+
+  selector.value=choices[saved]?saved:'default';
+  applyWallpaper(selector.value);
+
+  selector.addEventListener('change',()=>{
+    applyWallpaper(selector.value);
+    try{
+      localStorage.setItem('uhq-chat-wallpaper',selector.value);
+    }catch(e){}
+  });
+})();
+</script>
+ 
 </body>
 </html>
