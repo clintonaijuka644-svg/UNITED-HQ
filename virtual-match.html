@@ -5,509 +5,464 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101113">
-<title>UNITED HQ</title>
+<title>Live Tactical View | UNITED HQ</title>
 
 <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+*{box-sizing:border-box}
+html,body{
+ margin:0;min-height:100%;
+ background:#101113;color:#fff;
+ font-family:Arial,sans-serif
+}
+body{padding:12px}
+.shell{width:min(100%,950px);margin:auto}
+.top{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:12px;margin-bottom:14px
+}
+.brand{
+ color:#f16a7e;font-size:10px;
+ font-weight:900;letter-spacing:2px
+}
+h1{font-size:26px;margin:6px 0}
+.sub{font-size:10px;color:#92939a}
+.back{font-size:11px;color:#bbb;text-decoration:none}
+
+.scorebar{
+ display:grid;grid-template-columns:1fr auto 1fr;
+ align-items:center;gap:8px;
+ background:#191a1e;border:1px solid #303137;
+ border-radius:13px;padding:13px;margin-bottom:10px
+}
+.club{display:flex;align-items:center;gap:8px;min-width:0}
+.club.away{justify-content:flex-end;text-align:right}
+.crest{
+ width:34px;height:34px;border-radius:50%;
+ display:grid;place-items:center;
+ background:#292a30;border:1px solid #555;
+ font-size:10px;font-weight:900;flex:none
+}
+.home .crest{background:#5a1422;border-color:#a82a40}
+.club strong{
+ display:block;font-size:11px;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+.club small{font-size:8px;color:#999}
+.score{text-align:center;font-size:25px;font-weight:900}
+.score small{
+ display:block;font-size:8px;color:#ff7185;
+ letter-spacing:1px;margin-top:3px
 }
 
-html, body {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: #101113;
+.live-state{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:8px;
+ background:#191a1e;border:1px solid #303137;
+ border-radius:9px;padding:11px;margin-bottom:10px
+}
+.live-state strong{font-size:9px;letter-spacing:1px}
+.live-state span{font-size:9px;color:#aaa;text-align:right}
+.dot{
+ display:inline-block;width:7px;height:7px;
+ border-radius:50%;background:#e8a43e;margin-right:7px
 }
 
-body {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.pitch-frame{
+ padding:7px;background:#17191a;
+ border:1px solid #34363a;border-radius:13px
+}
+.pitch{
+ position:relative;width:min(100%,560px);
+ aspect-ratio:.78;margin:auto;overflow:hidden;
+ border:2px solid #ffffffb8;border-radius:4px;
+ background:repeating-linear-gradient(
+  to bottom,
+  #185332 0%,#185332 10%,
+  #1b5a37 10%,#1b5a37 20%
+ )
+}
+.line{
+ position:absolute;border:1.5px solid #ffffffa8;
+ pointer-events:none
+}
+.half{left:0;right:0;top:50%;border-width:1px 0 0}
+.center-circle{
+ width:28%;aspect-ratio:1;left:36%;top:50%;
+ transform:translateY(-50%);border-radius:50%
+}
+.center-spot{
+ position:absolute;left:50%;top:50%;
+ width:5px;height:5px;background:white;
+ border-radius:50%;transform:translate(-50%,-50%)
+}
+.box-top{left:24%;top:0;width:52%;height:14%}
+.box-bottom{left:24%;bottom:0;width:52%;height:14%}
+.six-top{left:37%;top:0;width:26%;height:6%}
+.six-bottom{left:37%;bottom:0;width:26%;height:6%}
+
+.player{
+ position:absolute;width:clamp(21px,5.2vw,31px);
+ aspect-ratio:1;border-radius:50%;
+ transform:translate(-50%,-50%);
+ display:grid;place-items:center;
+ font-size:10px;font-weight:900;
+ border:2px solid white;
+ box-shadow:0 2px 7px #0009;
+ z-index:2
+}
+.player.red{background:#c8102e;color:white}
+.player.white{
+ background:#f2f2f2;color:#171717;
+ border-color:#333
+}
+.player.holder{
+ outline:3px solid #ffd45b;
+ outline-offset:3px;z-index:5
+}
+.player-name{
+ position:absolute;left:50%;
+ top:calc(100% + 8px);
+ transform:translateX(-50%);
+ white-space:nowrap;background:#101113ed;
+ border:1px solid #ffffff40;
+ border-radius:4px;padding:4px 7px;
+ font-size:9px;color:white;
+ display:none;z-index:7
+}
+.player.holder .player-name{display:block}
+
+.pass-layer{
+ position:absolute;inset:0;width:100%;height:100%;
+ z-index:4;pointer-events:none;overflow:visible
+}
+.pitch-legend{
+ display:flex;justify-content:center;
+ flex-wrap:wrap;gap:15px;
+ padding:12px 4px 5px;color:#bbb;font-size:9px
+}
+.legend-item{display:flex;align-items:center;gap:6px}
+.legend-dot{
+ width:11px;height:11px;border-radius:50%;
+ border:1px solid white
+}
+.legend-dot.red{background:#c8102e}
+.legend-dot.white{background:#f2f2f2;border-color:#777}
+.legend-arrow{
+ width:20px;height:2px;background:#ffd45b;
+ position:relative
+}
+.legend-arrow:after{
+ content:"";position:absolute;right:-1px;top:-3px;
+ border-left:6px solid #ffd45b;
+ border-top:4px solid transparent;
+ border-bottom:4px solid transparent
 }
 
-#pitch {
-  display: block;
-  width: min(100vw, 82vh);
-  height: min(100vh, 121.95vw);
-  aspect-ratio: 0.82;
-  background: #17452d;
-  touch-action: none;
+.info-grid{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:10px;margin-top:10px
+}
+.info{
+ background:#191a1e;border:1px solid #303137;
+ border-radius:10px;padding:13px;min-width:0
+}
+.info label{
+ display:block;font-size:8px;color:#92939a;
+ letter-spacing:1px;margin-bottom:7px
+}
+.info strong{font-size:11px}
+.info p{
+ font-size:9px;color:#a7a8ae;
+ line-height:1.5;margin:6px 0 0
+}
+.foot{
+ color:#666;font-size:8px;
+ text-align:center;margin:15px 0 5px
+}
+
+@media(max-width:420px){
+ body{padding:8px}
+ .scorebar{padding:10px 7px}
+ .crest{width:28px;height:28px}
+ .club strong{font-size:9px}
+ .score{font-size:21px}
+ .info-grid{grid-template-columns:1fr}
 }
 </style>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-client.js?v=3"></script>
-<script src="auth-guard.js?v=1"></script>
 </head>
 
 <body>
+<main class="shell">
 
-<canvas id="pitch"></canvas>
+<header class="top">
+ <div>
+  <div class="brand">UNITED HQ · MATCH ENGINE</div>
+  <h1>Live Tactical View</h1>
+  <div class="sub">Overhead match view · player movement and passing</div>
+ </div>
+ <a class="back" href="live.html">← Live Centre</a>
+</header>
+
+<section class="scorebar">
+ <div class="club home">
+  <span class="crest">MUN</span>
+  <div>
+   <strong id="homeName">Manchester United</strong>
+   <small>HOME</small>
+  </div>
+ </div>
+
+ <div class="score">
+  <span id="score">— : —</span>
+  <small id="clock">WAITING FOR MATCH</small>
+ </div>
+
+ <div class="club away">
+  <div>
+   <strong id="awayName">Opposition</strong>
+   <small>AWAY</small>
+  </div>
+  <span class="crest" id="awayCrest">OPP</span>
+ </div>
+</section>
+
+<div class="live-state">
+ <strong><i class="dot"></i><span id="statusTitle">TACTICAL VIEW READY</span></strong>
+ <span id="statusText">Waiting for live tracking data</span>
+</div>
+
+<section class="pitch-frame">
+ <div class="pitch" id="pitch">
+
+  <div class="line half"></div>
+  <div class="line center-circle"></div>
+  <div class="center-spot"></div>
+
+  <div class="line box-top"></div>
+  <div class="line box-bottom"></div>
+  <div class="line six-top"></div>
+  <div class="line six-bottom"></div>
+
+  <svg
+   class="pass-layer"
+   id="passLayer"
+   viewBox="0 0 100 100"
+   preserveAspectRatio="none">
+   <defs>
+    <marker id="arrowHead"
+     markerWidth="5" markerHeight="5"
+     refX="4" refY="2.5"
+     orient="auto">
+     <path d="M0,0 L5,2.5 L0,5 Z"
+      fill="#ffd45b"/>
+    </marker>
+   </defs>
+  </svg>
+
+ </div>
+
+ <div class="pitch-legend">
+  <span class="legend-item">
+   <i class="legend-dot red"></i> Manchester United
+  </span>
+  <span class="legend-item">
+   <i class="legend-dot white"></i> Opposition
+  </span>
+  <span class="legend-item">
+   <i class="legend-arrow"></i> Pass direction
+  </span>
+ </div>
+</section>
+
+<section class="info-grid">
+
+ <div class="info">
+  <label>CURRENT POSSESSION</label>
+  <strong id="possessionName">Awaiting live data</strong>
+  <p id="possessionDetail">
+   The player in possession will be highlighted here.
+  </p>
+ </div>
+
+ <div class="info">
+  <label>LAST PASS</label>
+  <strong id="passDetail">No pass data yet</strong>
+  <p>
+   Verified pass information will determine the arrows.
+  </p>
+ </div>
+
+</section>
+
+<footer class="foot">
+ UNITED HQ · LIVE TACTICAL VIEW
+</footer>
+
+</main>
 
 <script>
-const canvas = document.getElementById("pitch");
-const ctx = canvas.getContext("2d");
+(() => {
+ "use strict";
 
-const W = 600;
-const H = 730;
+ const pitch = document.getElementById("pitch");
+ const svg = document.getElementById("passLayer");
 
-let scale = 1;
+ const homePositions = [
+  [50,91],[82,77],[62,80],[38,80],[18,77],
+  [68,62],[50,67],[32,62],[80,28],[50,19],[20,28]
+ ];
 
-function resize() {
-  const rect = canvas.getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+ const awayPositions = [
+  [50,9],[18,23],[38,20],[62,20],[82,23],
+  [32,38],[50,33],[68,38],[20,72],[50,81],[80,72]
+ ];
 
-  canvas.width = rect.width * dpr;
-  canvas.height = rect.height * dpr;
+ let playerElements = [];
 
-  scale = Math.min(canvas.width / W, canvas.height / H);
+ function createPlayers(positions, team) {
+  positions.forEach((position,index) => {
+   const marker = document.createElement("div");
 
-  ctx.setTransform(scale, 0, 0, scale, 0, 0);
-}
+   marker.className = "player " + team;
+   marker.style.left = position[0] + "%";
+   marker.style.top = position[1] + "%";
+   marker.textContent = String(index+1);
 
-window.addEventListener("resize", resize);
-resize();
+   marker.dataset.team = team;
+   marker.dataset.number = index+1;
 
-// Pitch dimensions
-const left = 20;
-const right = 580;
-const top = 20;
-const bottom = 710;
-
-// Team formations
-const formation = [
-  [300, 645],
-  [490, 540],
-  [370, 565],
-  [230, 565],
-  [110, 540],
-  [405, 440],
-  [300, 465],
-  [195, 440],
-  [475, 270],
-  [300, 220],
-  [125, 270]
-];
-
-const home = [];
-const away = [];
-
-function createTeam(team, positions) {
-  positions.forEach((p, i) => {
-    const direction = team === 0 ? -1 : 1;
-
-    const x = team === 0 ? p[0] : W - p[0];
-    const y = team === 0 ? p[1] : H - p[1];
-
-    const player = {
-      x,
-      y,
-      baseX: x,
-      baseY: y,
-      targetX: x,
-      targetY: y,
-      phase: Math.random() * Math.PI * 2,
-      radius: i === 0 ? 14 : 13,
-      team
-    };
-
-    (team === 0 ? home : away).push(player);
+   pitch.appendChild(marker);
+   playerElements.push(marker);
   });
-}
+ }
 
-createTeam(0, formation);
-createTeam(1, formation);
+ function clearPlayers() {
+  playerElements.forEach(player => player.remove());
+  playerElements = [];
+ }
 
-// Ball
-const ball = {
-  x: 300,
-  y: 365,
-  startX: 300,
-  startY: 365,
-  targetX: 300,
-  targetY: 365,
-  progress: 1,
-  duration: 1.2,
-  lastPass: 0
-};
+ function drawInitialLayout() {
+  clearPlayers();
+  createPlayers(homePositions,"red");
+  createPlayers(awayPositions,"white");
+ }
 
-// Pitch drawing
-function drawPitch() {
-  ctx.clearRect(0, 0, W, H);
+ function clearPassArrow() {
+  svg.querySelectorAll(".live-pass").forEach(el => el.remove());
+ }
 
-  // Grass
-  for (let i = 0; i < 10; i++) {
-    ctx.fillStyle = i % 2 ? "#176039" : "#1b6a40";
-    ctx.fillRect(left, top + i * 69, right - left, 69);
-  }
-
-  // Pitch boundary
-  ctx.strokeStyle = "rgba(255,255,255,0.85)";
-  ctx.lineWidth = 2.5;
-  ctx.strokeRect(left, top, right-left, bottom-top);
-
-  // Halfway line
-  ctx.beginPath();
-  ctx.moveTo(left, H / 2);
-  ctx.lineTo(right, H / 2);
-  ctx.stroke();
-
-  // Centre circle
-  ctx.beginPath();
-  ctx.arc(W / 2, H / 2, 65, 0, Math.PI * 2);
-  ctx.stroke();
-
-  // Centre spot
-  ctx.fillStyle = "#fff";
-  ctx.beginPath();
-  ctx.arc(W / 2, H / 2, 3, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Penalty areas
-  ctx.strokeRect(175, top, 250, 105);
-  ctx.strokeRect(175, bottom - 105, 250, 105);
-
-  // Goal areas
-  ctx.strokeRect(225, top, 150, 43);
-  ctx.strokeRect(225, bottom - 43, 150, 43);
-
-  // Penalty spots
-  ctx.beginPath();
-  ctx.arc(W/2, top + 75, 3, 0, Math.PI*2);
-  ctx.arc(W/2, bottom - 75, 3, 0, Math.PI*2);
-  ctx.fill();
-
-  // Penalty arcs
-  ctx.beginPath();
-  ctx.arc(W/2, top + 105, 55, 0.15, Math.PI - 0.15);
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.arc(W/2, bottom - 105, 55, Math.PI + 0.15, Math.PI*2 - 0.15);
-  ctx.stroke();
-
-  // Goals
-  ctx.lineWidth = 4;
-  ctx.strokeRect(245, top - 13, 110, 13);
-  ctx.strokeRect(245, bottom, 110, 13);
-
-  // Corner arcs
-  [
-    [left,top,0,Math.PI/2],
-    [right,top,Math.PI/2,Math.PI],
-    [left,bottom,-Math.PI/2,0],
-    [right,bottom,Math.PI,Math.PI*1.5]
-  ].forEach(([x,y,a,b]) => {
-    ctx.beginPath();
-    ctx.arc(x,y,12,a,b);
-    ctx.stroke();
+ function showPossession(team, number, playerName) {
+  playerElements.forEach(player => {
+   player.classList.remove("holder");
   });
-}
 
-// Player markers
-function drawPlayers(team, color, outline) {
-  team.forEach(player => {
-    // Shadow
-    ctx.beginPath();
-    ctx.fillStyle = "rgba(0,0,0,0.28)";
-    ctx.ellipse(
-      player.x + 2,
-      player.y + 4,
-      player.radius + 2,
-      player.radius,
-      0, 0, Math.PI * 2
+  const holder = playerElements.find(player =>
+   player.dataset.team === team &&
+   Number(player.dataset.number) === Number(number)
+  );
+
+  if (!holder) return;
+
+  holder.classList.add("holder");
+
+  const name = document.createElement("span");
+  name.className = "player-name";
+  name.textContent = playerName || "Player";
+
+  holder.appendChild(name);
+
+  document.getElementById("possessionName").textContent =
+   playerName || "Player in possession";
+
+  document.getElementById("possessionDetail").textContent =
+   "Currently in possession of the ball.";
+ }
+
+ function drawPass(from,to) {
+  clearPassArrow();
+
+  if (!from || !to) return;
+
+  const line = document.createElementNS(
+   "http://www.w3.org/2000/svg","line"
+  );
+
+  line.setAttribute("x1",from.x);
+  line.setAttribute("y1",from.y);
+  line.setAttribute("x2",to.x);
+  line.setAttribute("y2",to.y);
+
+  line.setAttribute("stroke","#ffd45b");
+  line.setAttribute("stroke-width","0.65");
+  line.setAttribute("stroke-dasharray","1.5 0.8");
+  line.setAttribute("marker-end","url(#arrowHead)");
+  line.classList.add("live-pass");
+
+  svg.appendChild(line);
+ }
+
+ drawInitialLayout();
+
+ /*
+  Provider integration interface.
+
+  The live provider connection will call:
+  window.UHQMatchView.update(...)
+  when verified match data becomes available.
+
+  Player coordinates use percentages from 0 to 100.
+ */
+
+ window.UHQMatchView = {
+
+  update(data) {
+   if (!data) return;
+
+   if (data.homeName)
+    document.getElementById("homeName").textContent = data.homeName;
+
+   if (data.awayName)
+    document.getElementById("awayName").textContent = data.awayName;
+
+   if (data.score)
+    document.getElementById("score").textContent = data.score;
+
+   if (data.clock)
+    document.getElementById("clock").textContent = data.clock;
+
+   if (data.status)
+    document.getElementById("statusTitle").textContent = data.status;
+
+   if (data.message)
+    document.getElementById("statusText").textContent = data.message;
+
+   if (data.possession) {
+    showPossession(
+     data.possession.team,
+     data.possession.number,
+     data.possession.name
     );
-    ctx.fill();
+   }
 
-    // Outer ring
-    ctx.beginPath();
-    ctx.fillStyle = outline;
-    ctx.arc(player.x, player.y, player.radius + 3, 0, Math.PI * 2);
-    ctx.fill();
+   if (data.pass) {
+    drawPass(data.pass.from,data.pass.to);
 
-    // Team marker
-    ctx.beginPath();
-    ctx.fillStyle = color;
-    ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
-    ctx.fill();
+    document.getElementById("passDetail").textContent =
+     (data.pass.fromName || "Player") +
+     " → " +
+     (data.pass.toName || "Player");
+   }
+  },
 
-    // Inner highlight
-    ctx.beginPath();
-    ctx.strokeStyle = "rgba(255,255,255,0.45)";
-    ctx.lineWidth = 1.5;
-    ctx.arc(
-      player.x,
-      player.y,
-      player.radius - 4,
-      0,
-      Math.PI * 2
-    );
-    ctx.stroke();
-  });
-}
-
-// Ball
-function drawBall() {
-  ctx.save();
-
-  ctx.shadowColor = "#000";
-  ctx.shadowBlur = 7;
-  ctx.shadowOffsetY = 3;
-
-  ctx.beginPath();
-  ctx.fillStyle = "#fff";
-  ctx.strokeStyle = "#171717";
-  ctx.lineWidth = 2;
-  ctx.arc(ball.x, ball.y, 8, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.restore();
-
-  ctx.beginPath();
-  ctx.fillStyle = "#222";
-  ctx.arc(ball.x, ball.y, 2.5, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-// Ball movement
-function chooseNextPass(time) {
-  const attackingTeam = Math.floor(time / 8) % 2;
-  const team = attackingTeam === 0 ? home : away;
-
-  const candidates = team.filter((p, i) => i !== 0);
-
-  const selected = candidates[
-    Math.floor(Math.random() * candidates.length)
-  ];
-
-  ball.startX = ball.x;
-  ball.startY = ball.y;
-
-  ball.targetX = selected.x;
-  ball.targetY = selected.y;
-
-  ball.progress = 0;
-  ball.duration = 0.9 + Math.random() * 0.8;
-}
-
-function updateBall(dt, time) {
-  ball.lastPass += dt;
-
-  if (ball.progress < 1) {
-    ball.progress += dt / ball.duration;
-
-    const p = Math.min(ball.progress, 1);
-    const smooth = p * p * (3 - 2 * p);
-
-    ball.x = ball.startX +
-      (ball.targetX - ball.startX) * smooth;
-
-    ball.y = ball.startY +
-      (ball.targetY - ball.startY) * smooth;
+  clearPass() {
+   clearPassArrow();
+   document.getElementById("passDetail").textContent =
+    "No pass data yet";
   }
+ };
 
-  if (ball.lastPass > 1.8 && ball.progress >= 1) {
-    ball.lastPass = 0;
-    chooseNextPass(time);
-  }
-}
-
-// Player movement
-function updatePlayers(dt, time) {
-  const all = [home, away];
-
-  all.forEach((team, teamIndex) => {
-    const attackDirection = teamIndex === 0 ? -1 : 1;
-
-    team.forEach((p, i) => {
-      const influence = i === 0 ? 0.08 : 0.19;
-
-      const shiftX = (ball.x - p.baseX) * influence;
-      const shiftY = (ball.y - p.baseY) * influence;
-
-      const movementX = Math.sin(time * 0.65 + p.phase) * 3;
-      const movementY = Math.cos(time * 0.7 + p.phase) * 3;
-
-      p.targetX = p.baseX + shiftX + movementX;
-      p.targetY = p.baseY + shiftY + movementY;
-
-      // Gradual team movement
-      p.targetY += attackDirection *
-        Math.sin(time * 0.22) * 9;
-
-      p.x += (p.targetX - p.x) * Math.min(1, dt * 2);
-      p.y += (p.targetY - p.y) * Math.min(1, dt * 2);
-
-      p.x = Math.max(35, Math.min(565, p.x));
-      p.y = Math.max(35, Math.min(695, p.y));
-    });
-  });
-}
-  
-// REAL MATCH EVENT CONNECTION
-
-const MATCH_EVENTS_URL =
-  "https://qmhhiggazbfekxspcogt.supabase.co/functions/v1/sportapi-match-test";
-
-const MATCH_ID = 19444062;
-
-let knownEventIds = new Set();
-let eventBaselineLoaded = false;
-let eventRequestRunning = false;
-
-let goalFlash = {
-  active: false,
-  side: "home",
-  started: 0
-};
-
-function triggerGoal(side) {
-  goalFlash.active = true;
-  goalFlash.side = side;
-  goalFlash.started = performance.now();
-}
-
-function drawGoalFlash() {
-  if (!goalFlash.active) return;
-
-  const elapsed = performance.now() - goalFlash.started;
-
-  if (elapsed > 1800) {
-    goalFlash.active = false;
-    return;
-  }
-
-  const progress = elapsed / 1800;
-  const alpha = Math.sin(progress * Math.PI) * 0.45;
-
-  const y = goalFlash.side === "home" ? 20 : 605;
-
-  ctx.save();
-
-  ctx.globalAlpha = alpha;
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(180, y, 240, 105);
-
-  ctx.globalAlpha = 1;
-  ctx.strokeStyle = "#ffffff";
-  ctx.lineWidth = 5;
-
-  const radius = 20 + progress * 85;
-
-  ctx.beginPath();
-  ctx.arc(300, goalFlash.side === "home" ? 20 : 710,
-    radius, 0, Math.PI * 2);
-  ctx.stroke();
-
-  ctx.restore();
-}
-
-async function checkRealMatchEvents() {
-  if (eventRequestRunning) return;
-
-  eventRequestRunning = true;
-
-  try {
-    const { data, error } =
-      await window.uhqSupabase.auth.getSession();
-
-    if (error || !data.session) {
-      throw new Error("No active session");
-    }
-
-    const response = await fetch(
-      MATCH_EVENTS_URL + "?matchId=" + MATCH_ID,
-      {
-        method: "GET",
-        cache: "no-store",
-        headers: {
-          "Authorization": "Bearer " + data.session.access_token,
-          "apikey": window.uhqSupabase.supabaseKey
-        }
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error("Match events unavailable");
-    }
-
-    const payload = await response.json();
-
-    if (!payload.success) {
-      throw new Error(payload.error || "Events unavailable");
-    }
-
-    const events = payload.events || payload.data || [];
-
-    if (!eventBaselineLoaded) {
-      events.forEach(event => {
-        if (event.id != null) {
-          knownEventIds.add(String(event.id));
-        }
-      });
-
-      eventBaselineLoaded = true;
-      return;
-    }
-
-    events.forEach(event => {
-      if (event.id == null) return;
-
-      const id = String(event.id);
-
-      if (knownEventIds.has(id)) return;
-
-      knownEventIds.add(id);
-
-      if (
-        String(event.event_type || "").toLowerCase().includes("goal")
-      ) {
-        triggerGoal(
-          String(event.team_side).toLowerCase() === "home"
-            ? "home"
-            : "away"
-        );
-      }
-    });
-
-  } catch (error) {
-    console.error("Virtual Match events:", error);
-
-  } finally {
-    eventRequestRunning = false;
-  }
-}
-
-// Check immediately, then every 55 seconds.
-checkRealMatchEvents();
-setInterval(checkRealMatchEvents, 55000);
-                                                              
-
-// Main animation
-const clock = { last: 0, elapsed: 0 };
-
-function animate(timestamp) {
-  requestAnimationFrame(animate);
-
-  if (!clock.last) clock.last = timestamp;
-
-  const dt = Math.min((timestamp - clock.last) / 1000, 0.05);
-  clock.last = timestamp;
-  clock.elapsed += dt;
-
-  updatePlayers(dt, clock.elapsed);
-  updateBall(dt, clock.elapsed);
-
-  drawPitch();
-  drawPlayers(home, "#c8102e", "#ffffff");
-  drawPlayers(away, "#f1f1f1", "#20242b");
-  drawBall();
-}
-
-requestAnimationFrame(animate);
-
+})();
 </script>
+
 </body>
 </html>
