@@ -244,6 +244,8 @@
       view().update({
         homeName: home,
         awayName: away,
+        homeBadge: match.homeTeam?.crest,
+awayBadge: match.awayTeam?.crest,
         score: scoreText,
         clock: status,
         status: status,
