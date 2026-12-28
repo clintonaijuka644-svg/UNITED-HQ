@@ -104,5 +104,104 @@ $('messages').addEventListener('click',async e=>{
 start();
 })();
 </script>
+ 
+<style>
+.online-strip{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 15px;background:#101923;
+  border-bottom:1px solid #283241;
+}
+.online-avatars{display:flex;padding-left:3px}
+.online-avatar{
+  width:29px;height:29px;border-radius:50%;
+  border:2px solid #101923;margin-left:-5px;
+  background:#713044;display:grid;place-items:center;
+  overflow:hidden;font-size:10px;font-weight:bold;
+}
+.online-avatar img{width:100%;height:100%;object-fit:cover}
+.online-info{font-size:11px;color:#aeb8c7}
+.online-info strong{color:#35c77b}
+</style>
+
+<div class="online-strip" id="onlineStrip">
+  <div class="online-avatars" id="onlineAvatars"></div>
+  <div class="online-info" id="onlineInfo">Checking members…</div>
+</div>
+
+<script>
+(async()=>{
+  const db=window.uhqSupabase;
+  if(!db)return;
+
+  const sessionResult=await db.auth.getSession();
+  const user=sessionResult.data?.session?.user;
+  if(!user)return;
+
+  const result=await db.from('uhq_profiles')
+    .select('full_name,username,avatar_url')
+    .eq('id',user.id).maybeSingle();
+
+  const me=result.data||{};
+  const channel=db.channel('uhq-fan-chat-presence',{
+    config:{presence:{key:user.id}}
+  });
+
+  function render(){
+    const state=channel.presenceState();
+    const members=[];
+
+    Object.values(state).forEach(entries=>{
+      const latest=entries[entries.length-1];
+      if(latest&&!members.some(m=>m.user_id===latest.user_id)){
+        members.push(latest);
+      }
+    });
+
+    const avatars=document.getElementById('onlineAvatars');
+    const info=document.getElementById('onlineInfo');
+    avatars.innerHTML='';
+
+    members.slice(0,6).forEach(member=>{
+      const el=document.createElement('div');
+      el.className='online-avatar';
+      el.title=member.full_name||member.username||'Supporter';
+
+      if(member.avatar_url){
+        const img=document.createElement('img');
+        img.src=member.avatar_url;
+        img.alt='';
+        el.appendChild(img);
+      }else{
+        el.textContent=(member.full_name||member.username||'R')
+          .charAt(0).toUpperCase();
+      }
+      avatars.appendChild(el);
+    });
+
+    const count=members.length;
+    info.innerHTML='<strong>'+count+
+      ' online</strong> · UNITED Supporters';
+  }
+
+  channel
+    .on('presence',{event:'sync'},render)
+    .subscribe(async status=>{
+      if(status==='SUBSCRIBED'){
+        await channel.track({
+          user_id:user.id,
+          full_name:me.full_name||'UNITED Supporter',
+          username:me.username||'',
+          avatar_url:me.avatar_url||''
+        });
+        render();
+      }
+    });
+
+  window.addEventListener('pagehide',()=>{
+    db.removeChannel(channel);
+  });
+})();
+</script>
+ 
 </body>
 </html>
