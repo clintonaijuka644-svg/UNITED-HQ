@@ -1179,7 +1179,7 @@ rows.forEach(m=>{
   refreshReactions(m.id);
  }
  
-   }).on('postgres_changes',{event:'*',schema:'public',table:'uhq_fan_reactions'},payload=>{
+   ).on('postgres_changes',{event:'*',schema:'public',table:'uhq_fan_reactions'},payload=>{
   const messageId = payload.new?.message_id || payload.old?.message_id;
   if (messageId) refreshReactions(messageId);
 }).on('postgres_changes',{event:'DELETE',schema:'public',table:'uhq_fan_messages'},payload=>{
