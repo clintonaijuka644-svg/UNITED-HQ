@@ -547,9 +547,8 @@ $('messages').addEventListener('click',async e=>{
  const r=await db.from('uhq_fan_messages').delete().eq('id',b.dataset.delete).eq('user_id',user.id);
  if(r.error)notice(r.error.message);
 });
-start();
-})();
- const msgInput = $('messageInput');
+
+const msgInput = $('messageInput');
 
 function updateComposer() {
   const hasText = msgInput.value.trim().length > 0;
@@ -568,15 +567,12 @@ $('emojiBtn').onclick = () => {
 
 $('emojiPanel').onclick = e => {
   if (e.target.tagName !== 'BUTTON') return;
-
   const emoji = e.target.textContent;
   const start = msgInput.selectionStart;
   const end = msgInput.selectionEnd;
 
-  msgInput.value =
-    msgInput.value.slice(0, start) +
-    emoji +
-    msgInput.value.slice(end);
+  msgInput.value = msgInput.value.slice(0, start) + emoji +
+                   msgInput.value.slice(end);
 
   msgInput.focus();
   msgInput.setSelectionRange(start + emoji.length, start + emoji.length);
@@ -589,8 +585,11 @@ $('voiceBtn').onclick = () => {
 
 $('fileInput').onchange = () => {
   const file = $('fileInput').files[0];
-  if (file) notice('Selected file: ' + file.name + '. File uploading will be added next.');
+  if (file) notice('Selected file: ' + file.name);
 };
+
+start();
+})();
 </script>
  
 <style>
