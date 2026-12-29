@@ -102,7 +102,31 @@ header{display:flex;align-items:center;gap:12px;padding:13px 16px;background:#15
  display:block;
  border-radius:50%;
 }
+/* Force message avatars to remain small */
+#messages .msg > .avatar {
+  display: block !important;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  max-width: 34px !important;
+  flex: 0 0 34px !important;
+  overflow: hidden !important;
+  border-radius: 50% !important;
+}
 
+#messages .msg > .avatar img {
+  display: block !important;
+  width: 34px !important;
+  height: 34px !important;
+  max-width: 34px !important;
+  max-height: 34px !important;
+  object-fit: cover !important;
+}
+
+#messages .msg > .bubble {
+  flex: 1 1 auto;
+  min-width: 0;
+}
 </style>
 </head>
 <body>
