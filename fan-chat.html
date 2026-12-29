@@ -555,6 +555,43 @@ body.chat-light .inside-btn {
 .media-download-button:disabled {
   opacity: .6;
 }
+ /* Message reactions */
+.reaction-picker {
+  display: flex;
+  gap: 5px;
+  padding: 7px;
+  background: #263445;
+  border: 1px solid #40516a;
+  border-radius: 24px;
+  width: max-content;
+  max-width: 90%;
+  margin: 8px 0 4px;
+  box-shadow: 0 5px 18px #0008;
+}
+.reaction-picker button {
+  border: 0;
+  background: transparent;
+  padding: 4px;
+  font-size: 23px;
+}
+.reaction-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+.reaction-chip {
+  border: 1px solid #40516a;
+  background: #263445;
+  color: white;
+  border-radius: 14px;
+  padding: 3px 7px;
+  font-size: 12px;
+}
+.reaction-chip.mine {
+  border-color: #ff6579;
+  background: #512431;
+}
 </style>
 </head>
 <body>
@@ -826,7 +863,8 @@ function addMessage(m, p = {}, reply = null) {
       ? '<button class="delete" data-delete="' +
         esc(m.id) + '">Delete</button>'
       : '') +
-    '</div></div>';
+        '</div>' +
+    '<div class="reaction-list" data-reaction-list></div></div>';
 
   $('messages').appendChild(node);
 
