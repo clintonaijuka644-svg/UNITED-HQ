@@ -134,6 +134,47 @@ h1{font-size:22px}
 .tournament-card .action:disabled{
   box-shadow:none;
 }
+ .capacity-box{
+  background:#0d121b;
+  border:1px solid #303847;
+  border-radius:12px;
+  padding:15px;
+  margin:15px 0;
+}
+
+.capacity-heading{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  font-size:10px;
+  color:#aab4c4;
+  margin-bottom:12px;
+}
+
+.capacity-heading span{
+  color:#ff7183;
+  font-weight:800;
+}
+
+.capacity-track{
+  height:9px;
+  background:#303847;
+  border-radius:20px;
+  overflow:hidden;
+}
+
+.capacity-fill{
+  height:100%;
+  background:linear-gradient(90deg,#9e172d,#ff5269);
+  border-radius:20px;
+  transition:width .4s ease;
+}
+
+.capacity-remaining{
+  margin-top:10px;
+  font-size:11px;
+  color:#b5bdc9;
+}
 
 .tournament-card .note{
   margin-top:13px;
@@ -318,30 +359,80 @@ h1{font-size:22px}
       safe(t.id) + '">REGISTER NOW</button>';
   }
 
-  function card(t){
-    const info = t.registrationInfo || {};
-    const registeredCount = Number(info.registered_count || 0);
+function card(t){
+  const info = t.registrationInfo || {};
+  const registeredCount = Number(info.registered_count || 0);
+  const capacity = Number(t.capacity || 0);
+  const remaining = Math.max(0, capacity - registeredCount);
 
-    return `
-      <article class="tournament-card">
-        <div class="status">${safe(label(t.status))}</div>
-        <h3>${safe(t.tournament_name)}</h3>
-        <p>${safe(t.description || "Official UNITED HQ competition.")}</p>
+  const percentage = capacity > 0
+    ? Math.min(100, (registeredCount / capacity) * 100)
+    : 0;
 
-        <div class="details">
-          <div><strong>Game</strong><span>${safe(t.game_key)}</span></div>
-          <div><strong>Capacity</strong><span>${safe(t.capacity)} players</span></div>
-          <div><strong>Registered</strong><span>${registeredCount} / ${safe(t.capacity)}</span></div>
-          <div><strong>Registration closes</strong><span>${date(t.registration_closes_at)}</span></div>
-          <div><strong>Starts</strong><span>${date(t.starts_at)}</span></div>
+  return `
+    <article class="tournament-card">
+
+      <div class="status">
+        <i class="fa-solid fa-circle-dot"></i>
+        ${safe(label(t.status))}
+      </div>
+
+      <h3>${safe(t.tournament_name)}</h3>
+
+      <p>${safe(t.description || "Official UNITED HQ competition.")}</p>
+
+      <div class="details">
+        <div>
+          <strong>Game</strong>
+          <span>${safe(t.game_key)}</span>
         </div>
 
-        ${registrationButton(t)}
-        <div class="note">Every player competes against the computer. Results are verified by the UNITED HQ competition system.</div>
-      </article>
-    `;
-  }
+        <div>
+          <strong>Capacity</strong>
+          <span>${capacity} players</span>
+        </div>
 
+        <div>
+          <strong>Registered</strong>
+          <span>${registeredCount} / ${capacity}</span>
+        </div>
+
+        <div>
+          <strong>Registration closes</strong>
+          <span>${date(t.registration_closes_at)}</span>
+        </div>
+
+        <div>
+          <strong>Tournament starts</strong>
+          <span>${date(t.starts_at)}</span>
+        </div>
+      </div>
+
+      <div class="capacity-box">
+        <div class="capacity-heading">
+          <strong>TOURNAMENT CAPACITY</strong>
+          <span>${Math.round(percentage)}% FILLED</span>
+        </div>
+
+        <div class="capacity-track">
+          <div class="capacity-fill" style="width:${percentage}%"></div>
+        </div>
+
+        <div class="capacity-remaining">
+          ${remaining} ${remaining === 1 ? "place" : "places"} remaining
+        </div>
+      </div>
+
+      ${registrationButton(t)}
+
+      <div class="note">
+        <i class="fa-solid fa-shield-halved"></i>
+        Every player competes against the computer. Results are verified by the UNITED HQ competition system.
+      </div>
+
+    </article>
+  `;
+     }
   function render(){
     const filtered = tournaments.filter(t => {
       if(currentFilter === "all") return true;
