@@ -47,6 +47,30 @@ h1{font-size:22px}
 .meta div{font-size:10px;color:var(--muted);line-height:1.6}
 .meta strong{display:block;color:#f2f4f8;font-size:11px}
 .note{background:#11151d;border:1px solid #343b49;border-radius:9px;padding:11px;color:var(--muted);font-size:10px;line-height:1.6}
+ 
+.action{
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:8px;
+ width:100%;
+ margin-top:12px;
+ padding:12px;
+ border:1px solid #a92c42;
+ border-radius:9px;
+ background:linear-gradient(120deg,#9e172d,#e32636);
+ color:#fff;
+ font-size:11px;
+ font-weight:800;
+ cursor:pointer;
+}
+.action:disabled{
+ opacity:.55;
+ cursor:not-allowed;
+ background:#252c38;
+ border-color:#3b4351;
+}
+ 
 .empty{border:1px dashed #3b4351;background:#11151d;border-radius:13px;padding:25px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7;grid-column:1/-1}
 .footer{text-align:center;padding:35px 10px 20px;color:var(--muted);font-size:10px}
 .mobile-nav{display:none}
@@ -128,98 +152,198 @@ h1{font-size:22px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-client.js?v=3"></script>
+
 <script>
 (function(){
- const list=document.getElementById("tournamentList");
- const count=document.getElementById("tournamentCount");
- let tournaments=[];
- let filter="all";
+  const db = window.uhqSupabase;
+  const list = document.getElementById("tournamentList");
+  const countLabel = document.getElementById("resultCount");
+  const filters = document.querySelectorAll("[data-filter]");
+  let tournaments = [];
+  let currentFilter = "all";
 
- function safe(value){
-  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- }
-
- function date(value){
-  if(!value)return "Not announced";
-  return new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short"}).format(new Date(value));
- }
-
- function label(status){
-  return ({draft:"Preparing",registration_open:"Registration Open",active:"Live",postponed:"Postponed",completed:"Completed",cancelled:"Cancelled",scheduled:"Upcoming"})[status]||status;
- }
-
- function card(t){
-  const status=t.status==="draft"?"scheduled":t.status;
-  let message="Keep an eye on the scheduled registration period for updates.";
-  if(status==="registration_open")message="Registration is open according to the schedule. Player registration will be enabled when the secure registration system is ready.";
-  if(status==="active")message="This tournament is active. Verified standings will appear when the standings view is connected.";
-  if(status==="postponed")message="This tournament has been postponed. Check back for an updated schedule.";
-  if(status==="completed")message="This tournament has finished. Archived standings will be added to tournament history.";
-  if(status==="cancelled")message="This tournament has been cancelled.";
-  return `
-  <article class="card">
-   <div class="card-top">
-    <div class="game-icon"><i class="fa-solid fa-trophy"></i></div>
-    <span class="status ${safe(status)}">${safe(label(status))}</span>
-   </div>
-   <h4>${safe(t.tournament_name)}</h4>
-   <p class="description">${safe(t.description||"Official UNITED HQ tournament.")}</p>
-   <div class="meta">
-    <div>GAME<strong>${safe(t.game_key==="football-tic-tac-toe"?"Football Tic-Tac-Toe":t.game_key)}</strong></div>
-    <div>CAPACITY<strong>${Number(t.capacity)||"—"} players</strong></div>
-    <div>REGISTRATION OPENS<strong>${safe(date(t.registration_opens_at))}</strong></div>
-    <div>REGISTRATION CLOSES<strong>${safe(date(t.registration_closes_at))}</strong></div>
-    <div>TOURNAMENT START<strong>${safe(date(t.starts_at))}</strong></div>
-    <div>STATUS<strong>${safe(label(status))}</strong></div>
-   </div>
-   <div class="note">${safe(message)}</div>
-  </article>`;
- }
-
- function render(){
-  const visible=tournaments.filter(t=>
-   filter==="all" ||
-   (filter==="scheduled"&&["draft","scheduled"].includes(t.status)) ||
-   t.status===filter
-  );
-  count.textContent=visible.length+" tournament"+(visible.length===1?"":"s");
-  if(!visible.length){
-   list.innerHTML='<div class="empty"><i class="fa-solid fa-trophy"></i><br><strong>No tournaments in this category yet.</strong><br>Official competitions will appear here when created.</div>';
-   return;
+  function safe(value){
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    }[c]));
   }
-  list.innerHTML=visible.map(card).join("");
- }
 
- document.querySelectorAll(".filter").forEach(button=>{
-  button.addEventListener("click",()=>{
-   document.querySelectorAll(".filter").forEach(b=>b.classList.remove("active"));
-   button.classList.add("active");
-   filter=button.dataset.filter;
-   render();
+  function date(value){
+    if(!value) return "Not announced";
+    return new Date(value).toLocaleString([], {
+      dateStyle:"medium",
+      timeStyle:"short"
+    });
+  }
+
+  function label(status){
+    return ({
+      draft:"Upcoming",
+      scheduled:"Upcoming",
+      registration_open:"Registration Open",
+      active:"Live",
+      postponed:"Postponed",
+      completed:"Completed",
+      cancelled:"Cancelled"
+    })[status] || status;
+  }
+
+  function registrationButton(t){
+    const info = t.registrationInfo || {};
+    const registered = info.is_registered === true;
+    const registeredCount = Number(info.registered_count || 0);
+    const full = registeredCount >= Number(t.capacity);
+
+    if(registered){
+      return '<button class="action" disabled>ALREADY REGISTERED</button>';
+    }
+
+    if(t.status !== "registration_open"){
+      return "";
+    }
+
+    if(full){
+      return '<button class="action" disabled>TOURNAMENT FULL</button>';
+    }
+
+    return '<button class="action register-button" data-register="' +
+      safe(t.id) + '">REGISTER NOW</button>';
+  }
+
+  function card(t){
+    const info = t.registrationInfo || {};
+    const registeredCount = Number(info.registered_count || 0);
+
+    return `
+      <article class="tournament-card">
+        <div class="status">${safe(label(t.status))}</div>
+        <h3>${safe(t.tournament_name)}</h3>
+        <p>${safe(t.description || "Official UNITED HQ competition.")}</p>
+
+        <div class="details">
+          <div><strong>Game</strong><span>${safe(t.game_key)}</span></div>
+          <div><strong>Capacity</strong><span>${safe(t.capacity)} players</span></div>
+          <div><strong>Registered</strong><span>${registeredCount} / ${safe(t.capacity)}</span></div>
+          <div><strong>Registration closes</strong><span>${date(t.registration_closes_at)}</span></div>
+          <div><strong>Starts</strong><span>${date(t.starts_at)}</span></div>
+        </div>
+
+        ${registrationButton(t)}
+        <div class="note">Every player competes against the computer. Results are verified by the UNITED HQ competition system.</div>
+      </article>
+    `;
+  }
+
+  function render(){
+    const filtered = tournaments.filter(t => {
+      if(currentFilter === "all") return true;
+      if(currentFilter === "scheduled")
+        return ["draft","scheduled"].includes(t.status);
+      return t.status === currentFilter;
+    });
+
+    if(countLabel) countLabel.textContent = filtered.length + " tournaments";
+
+    if(!filtered.length){
+      list.innerHTML = '<div class="empty">No tournaments in this category yet.</div>';
+      return;
+    }
+
+    list.innerHTML = filtered.map(card).join("");
+  }
+
+  async function load(){
+    list.innerHTML = '<div class="empty">Loading tournaments...</div>';
+
+    const {data,error} = await db
+      .from("uhq_tournaments")
+      .select("id,tournament_name,description,game_key,capacity,registration_opens_at,registration_closes_at,starts_at,ends_at,status")
+      .order("starts_at",{ascending:true});
+
+    if(error){
+      list.innerHTML = '<div class="empty">Unable to load tournaments. Please refresh.</div>';
+      console.error(error);
+      return;
+    }
+
+    tournaments = data || [];
+
+    await Promise.all(tournaments.map(async t => {
+      const {data:info,error:infoError} = await db.rpc(
+        "uhq_tournament_registration_info",
+        {p_tournament_id:t.id}
+      );
+
+      if(!infoError && info && info.length){
+        t.registrationInfo = info[0];
+      }else{
+        t.registrationInfo = {
+          registered_count:0,
+          is_registered:false
+        };
+      }
+    }));
+
+    render();
+  }
+
+  filters.forEach(button => {
+    button.addEventListener("click",() => {
+      filters.forEach(item => item.classList.remove("active"));
+      button.classList.add("active");
+      currentFilter = button.dataset.filter || "all";
+      render();
+    });
   });
- });
 
- async function load(){
-  const db=window.uhqSupabase;
+  list.addEventListener("click",async event => {
+    const button = event.target.closest(".register-button");
+    if(!button) return;
+
+    const tournamentId = button.dataset.register;
+    const {data:sessionData,error:sessionError} = await db.auth.getSession();
+
+    if(sessionError || !sessionData.session){
+      alert("Please sign in to UNITED HQ, then return here to register.");
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "REGISTERING...";
+
+    const {data,error} = await db.rpc(
+      "uhq_register_for_tournament",
+      {p_tournament_id:tournamentId}
+    );
+
+    if(error){
+      console.error(error);
+      alert("Registration could not be completed. Please try again.");
+      button.disabled = false;
+      button.textContent = "REGISTER NOW";
+      return;
+    }
+
+    const result = Array.isArray(data) ? data[0] : data;
+
+    if(!result || !result.success){
+      alert(result?.message || "Registration was unsuccessful.");
+      await load();
+      return;
+    }
+
+    alert(result.message || "Registration successful!");
+    await load();
+  });
+
   if(!db){
-   list.innerHTML='<div class="empty">Tournament service is unavailable. Please refresh later.</div>';
-   count.textContent="Unavailable";
-   return;
+    list.innerHTML = '<div class="empty">UNITED HQ connection is unavailable.</div>';
+    return;
   }
-  const {data,error}=await db.from("uhq_tournaments")
-   .select("id,tournament_name,description,game_key,capacity,registration_opens_at,registration_closes_at,starts_at,ends_at,status")
-   .order("starts_at",{ascending:true});
 
-  if(error){
-   list.innerHTML='<div class="empty">Tournament listings could not be loaded. Please refresh the page.</div>';
-   count.textContent="Unavailable";
-   return;
-  }
-  tournaments=data||[];
-  render();
- }
- load();
+  load();
 })();
-</script>
+   </script>
+ 
 </body>
 </html>
