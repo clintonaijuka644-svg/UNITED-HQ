@@ -96,6 +96,11 @@ h1{font-size:22px}
  <a class="nav" href="live.html"><i class="fa-solid fa-bolt"></i> Live Centre</a>
  <a class="nav" href="fan-zone.html"><i class="fa-solid fa-users"></i> Fan Zone</a>
  <a class="nav" href="games.html"><i class="fa-solid fa-gamepad"></i> Gaming Arena</a>
+ <a id="adminDashboardLink"
+   href="tournament-admin.html"
+   style="display:none;color:#ff5269;font-size:11px;font-weight:800">
+   <i class="fa-solid fa-shield-halved"></i> ADMIN DASHBOARD
+ </a>
  <a class="nav active" href="tournaments.html"><i class="fa-solid fa-trophy"></i> Tournaments</a>
 </aside>
 
@@ -341,32 +346,25 @@ h1{font-size:22px}
     list.innerHTML = '<div class="empty">UNITED HQ connection is unavailable.</div>';
     return;
   }
+async function checkAdminAccess(){
+  const adminLink = document.getElementById("adminDashboardLink");
 
-    async function checkAdminAccess(){
-    const workspace = document.getElementById("adminWorkspace");
-    const message = document.getElementById("adminAccessMessage");
-    const controls = document.getElementById("adminControls");
+  if(!adminLink || !db) return;
 
-    const {data:sessionData} = await db.auth.getSession();
+  const {data:sessionData} = await db.auth.getSession();
 
-    if(!sessionData.session){
-      workspace.style.display = "none";
-      return;
-    }
-
-    const {data,error} = await db.rpc(
-      "uhq_is_current_head_administrator"
-    );
-
-    if(error || data !== true){
-      workspace.style.display = "none";
-      return;
-    }
-
-    workspace.style.display = "block";
-    message.textContent = "Administrator verified. Welcome to the control centre.";
-    controls.style.display = "block";
+  if(!sessionData.session){
+    adminLink.style.display = "none";
+    return;
   }
+
+  const {data,error} = await db.rpc(
+    "uhq_is_current_head_administrator"
+  );
+
+  adminLink.style.display =
+    (!error && data === true) ? "inline-block" : "none";
+}
 
   checkAdminAccess();
   load();
