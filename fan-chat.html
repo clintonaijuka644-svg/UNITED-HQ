@@ -1148,6 +1148,7 @@ if(!rows.length){
 rows.forEach(m=>{
  addMessage(m,people[m.user_id]||{},replyMap[m.reply_to_id]);
 });
+ rows.forEach(m => refreshReactions(m.id));
  $('connection').textContent='Connecting live';$('connection').classList.remove('ready');
  channel=db.channel('uhq-fan-chat-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'uhq_fan_messages'},
  async payload=>{
