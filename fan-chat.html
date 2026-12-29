@@ -873,6 +873,101 @@ function addMessage(m, p = {}, reply = null) {
 
   $('messages').scrollTop = $('messages').scrollHeight;
 }
+ const reactionChoices = ['👍','❤️','😂','😮','😢','🔥'];
+const reactionCache = {};
+
+function renderReactions(messageId) {
+  const node = $('messages').querySelector(
+    '.msg[data-id="' + messageId + '"]'
+  );
+  if (!node) return;
+
+  const list = node.querySelector('[data-reaction-list]');
+  if (!list) return;
+
+  const counts = {};
+
+  (reactionCache[messageId] || []).forEach(r => {
+    if (!counts[r.emoji]) {
+      counts[r.emoji] = {count: 0, mine: false};
+    }
+    counts[r.emoji].count++;
+    if (r.user_id === user.id) counts[r.emoji].mine = true;
+  });
+
+  list.innerHTML = '';
+
+  Object.entries(counts).forEach(([emoji, data]) => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'reaction-chip' + (data.mine ? ' mine' : '');
+    chip.textContent = emoji + ' ' + data.count;
+    chip.onclick = () => toggleReaction(messageId, emoji);
+    list.appendChild(chip);
+  });
+}
+
+async function refreshReactions(messageId) {
+  const result = await db.from('uhq_fan_reactions')
+    .select('message_id,user_id,emoji')
+    .eq('message_id', messageId);
+
+  if (result.error) {
+    console.error('Reaction loading failed:', result.error);
+    return;
+  }
+
+  reactionCache[messageId] = result.data || [];
+  renderReactions(messageId);
+}
+
+function openReactionPicker(node) {
+  document.querySelectorAll('.reaction-picker')
+    .forEach(p => p.remove());
+
+  const picker = document.createElement('div');
+  picker.className = 'reaction-picker';
+
+  reactionChoices.forEach(emoji => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = emoji;
+
+    button.onclick = async () => {
+      await toggleReaction(node.dataset.id, emoji);
+      picker.remove();
+    };
+
+    picker.appendChild(button);
+  });
+
+  node.querySelector('.bubble').appendChild(picker);
+}
+
+async function toggleReaction(messageId, emoji) {
+  const mine = (reactionCache[messageId] || [])
+    .find(r => r.user_id === user.id);
+
+  const result = mine && mine.emoji === emoji
+    ? await db.from('uhq_fan_reactions').delete()
+        .eq('message_id', messageId)
+        .eq('user_id', user.id)
+    : await db.from('uhq_fan_reactions').upsert(
+        {
+          message_id: messageId,
+          user_id: user.id,
+          emoji
+        },
+        {onConflict: 'message_id,user_id'}
+      );
+
+  if (result.error) {
+    notice('Reaction not saved: ' + result.error.message);
+    return;
+  }
+
+  await refreshReactions(messageId);
+}
 async function getProfiles(ids){
  const unique=[...new Set(ids)];if(!unique.length)return {};
  const r=await db.from('uhq_profiles').select('id,full_name,username,avatar_url').in('id',unique);
