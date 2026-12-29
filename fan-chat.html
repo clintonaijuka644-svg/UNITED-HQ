@@ -907,7 +907,21 @@ function renderReactions(messageId) {
     chip.type = 'button';
     chip.className = 'reaction-chip' + (data.mine ? ' mine' : '');
     chip.textContent = emoji + ' ' + data.count;
-    chip.onclick = () => toggleReaction(messageId, emoji);
+    chip.onclick = async () => {
+  const reactions = (reactionCache[messageId] || [])
+    .filter(r => r.emoji === emoji);
+
+  const people = await getProfiles(
+    reactions.map(r => r.user_id)
+  );
+
+  const names = reactions.map(r => {
+    const p = people[r.user_id];
+    return p?.full_name || p?.username || 'UNITED Member';
+  });
+
+  alert(emoji + ' Reactions\n\n' + names.join('\n'));
+};
     list.appendChild(chip);
   });
 }
