@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UNITED Trivia | UNITED HQ</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090c13;color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+header{padding:17px 5%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #252d3a}
+.logo{font-weight:900;font-size:20px}.logo span{color:#e32636}
+header a{color:white;text-decoration:none;background:#202938;padding:11px 15px;border-radius:9px;font-size:12px}
+main{width:min(720px,92%);margin:35px auto}
+.hero{text-align:center;margin-bottom:25px}
+.tag{color:#ff5269;font-size:11px;font-weight:bold;letter-spacing:3px}
+h1{font-size:clamp(30px,7vw,46px);margin:12px 0}
+.subtitle{color:#9ba7b9;font-size:14px}
+.panel{background:linear-gradient(145deg,#192130,#10151e);border:1px solid #303b4c;border-radius:17px;padding:20px;margin-bottom:17px}
+label{display:block;color:#aab5c5;font-size:11px;font-weight:bold;margin-bottom:9px}
+select{width:100%;padding:14px;background:#222d3d;color:#fff;border:1px solid #3c485b;border-radius:10px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:17px}
+.stat{background:#151d29;padding:14px 5px;border-radius:11px;text-align:center;border:1px solid #2c3747}
+.stat strong{display:block;font-size:23px;margin-bottom:5px}
+.stat small{font-size:9px;color:#9eabba}
+#timer{color:#ff6578}
+.progress{height:8px;background:#303b4b;border-radius:20px;overflow:hidden;margin:14px 0}
+#progressFill{height:100%;width:0;background:linear-gradient(90deg,#a81731,#ff5269);transition:width .3s}
+.question-number{font-size:11px;color:#ff7586;font-weight:bold;letter-spacing:1px}
+.question{font-size:clamp(19px,4vw,25px);line-height:1.45;margin:17px 0 20px}
+.answers{display:grid;gap:11px}
+.answer{width:100%;text-align:left;padding:16px;border:1px solid #354154;background:#202a39;color:#fff;border-radius:11px;font-size:14px;font-weight:bold;cursor:pointer;transition:.2s}
+.answer:hover:not(:disabled){border-color:#ff5269;background:#2a2631}
+.answer:disabled{cursor:default;opacity:1}
+.answer.correct{background:#153d2a;border-color:#42c979}
+.answer.wrong{background:#481d28;border-color:#ed5268}
+.feedback{margin-top:16px;padding:14px;border-radius:10px;background:#101722;color:#c5cfdd;font-size:13px;line-height:1.6;display:none}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+button.action{border:0;padding:14px 20px;border-radius:10px;font-weight:bold;cursor:pointer}
+.primary{background:linear-gradient(110deg,#a81731,#ed354e);color:white}
+.secondary{background:#273345;color:white}
+button:disabled{opacity:.45;cursor:not-allowed}
+#next{display:none}
+#gamePanel{display:none}
+#resultPanel{display:none;text-align:center}
+.result-icon{font-size:55px;color:#f2c65b;margin:10px}
+.result-score{font-size:48px;font-weight:900;color:#ff6175;margin:12px}
+.result-details{color:#aab5c5;line-height:1.8;font-size:14px}
+.note{text-align:center;color:#778598;font-size:11px;line-height:1.7;margin-top:22px}
+@media(max-width:430px){main{margin:23px auto}.panel{padding:16px}.answer{padding:15px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">UNITED <span>HQ</span></div>
+ <a href="games.html"><i class="fa-solid fa-arrow-left"></i> Games Arcade</a>
+</header>
+
+<main>
+ <section class="hero">
+  <div class="tag">UNITED HQ GAMING ARENA</div>
+  <h1>UNITED <span style="color:#e32636">TRIVIA</span></h1>
+  <p class="subtitle">Test your football knowledge. Prove what you know.</p>
+ </section>
+
+ <section class="panel" id="setupPanel">
+  <label for="difficulty">SELECT DIFFICULTY</label>
+  <select id="difficulty">
+   <option value="easy">Easy</option>
+   <option value="medium" selected>Medium</option>
+   <option value="hard">Hard</option>
+  </select>
+  <p class="subtitle" id="levelInfo">Medium: A balanced football knowledge challenge.</p>
+  <div class="controls">
+   <button class="action primary" id="start">START CHALLENGE <i class="fa-solid fa-arrow-right"></i></button>
+  </div>
+ </section>
+
+ <section id="gamePanel">
+  <div class="stats">
+   <div class="stat"><strong id="questionStat">1/10</strong><small>QUESTION</small></div>
+   <div class="stat"><strong id="scoreStat">0</strong><small>POINTS</small></div>
+   <div class="stat"><strong id="timer">02:00</strong><small>TIME LEFT</small></div>
+  </div>
+
+  <div class="panel">
+   <div class="question-number" id="questionNumber">QUESTION 01 OF 10</div>
+   <div class="progress"><div id="progressFill"></div></div>
+   <h2 class="question" id="questionText"></h2>
+   <div class="answers" id="answers"></div>
+   <div class="feedback" id="feedback"></div>
+   <div class="controls">
+    <button class="action primary" id="next">NEXT QUESTION <i class="fa-solid fa-arrow-right"></i></button>
+   </div>
+  </div>
+ </section>
+
+ <section class="panel" id="resultPanel">
+  <div class="result-icon"><i class="fa-solid fa-trophy"></i></div>
+  <h2 id="resultTitle">CHALLENGE COMPLETE</h2>
+  <div class="result-score" id="finalScore">0/100</div>
+  <div class="result-details" id="resultDetails"></div>
+  <div class="controls" style="justify-content:center">
+   <button class="action primary" id="again">PLAY AGAIN</button>
+   <button class="action secondary" id="home">BACK TO ARCADE</button>
+  </div>
+ </section>
+
+ <p class="note">10 QUESTIONS · FOUR OPTIONS · ONE CHALLENGE<br>Casual practice mode. Official tournament verification will be connected separately.</p>
+</main>
+
+<script>
+const questions={
+ easy:[
+  {q:"How many players from one team are normally on the football pitch?",a:["9","10","11","12"],c:2,e:"A standard football team fields 11 players."},
+  {q:"What colour card means a player is sent off?",a:["Yellow","Red","Blue","Green"],c:1,e:"A red card means dismissal."},
+  {q:"How long is a standard football match, excluding added time?",a:["60 minutes","80 minutes","90 minutes","100 minutes"],c:2,e:"A standard match has two 45-minute halves."},
+  {q:"What is it called when a player scores three goals in one match?",a:["Hat-trick","Double","Brace","Treble save"],c:0,e:"Three goals by one player is a hat-trick."},
+  {q:"Which body governs world football?",a:["UEFA","FIFA","CAF","FA"],c:1,e:"FIFA is the world governing body."},
+  {q:"What is the goalkeeper's main special role?",a:["Take every corner","Guard the goal","Referee the match","Choose substitutions"],c:1,e:"The goalkeeper protects the team's goal."},
+  {q:"How many halves are in a normal football match?",a:["One","Two","Three","Four"],c:1,e:"A standard match has two halves."},
+  {q:"What is awarded when a foul occurs inside the defending team's penalty area and warrants it?",a:["Corner","Throw-in","Penalty kick","Goal kick"],c:2,e:"A qualifying direct-free-kick offence in the penalty area results in a penalty."},
+  {q:"Which shape is a football commonly made from?",a:["Cube","Sphere","Cylinder","Triangle"],c:1,e:"A football is spherical."},
+  {q:"What is the official who enforces the laws of the game called?",a:["Coach","Captain","Referee","Scout"],c:2,e:"The referee enforces the Laws of the Game."}
+ ],
+ medium:[
+  {q:"In which year was Manchester United founded as Newton Heath?",a:["1878","1885","1902","1910"],c:0,e:"The club began as Newton Heath in 1878."},
+  {q:"What is the name of Manchester United's home stadium?",a:["Anfield","Old Trafford","Etihad Stadium","Stamford Bridge"],c:1,e:"Manchester United play at Old Trafford."},
+  {q:"Which competition is contested by national teams in Europe?",a:["Copa America","AFCON","UEFA European Championship","AFC Asian Cup"],c:2,e:"The UEFA European Championship is a national-team competition."},
+  {q:"How many points does a team earn for a league win?",a:["1","2","3","4"],c:2,e:"A league win normally earns three points."},
+  {q:"Which position is usually responsible for organising the defence?",a:["Centre-back","Striker","Winger","Forward"],c:0,e:"Centre-backs are central defenders."},
+  {q:"What does VAR stand for?",a:["Video Assistant Referee","Verified Action Review","Virtual Assistant Replay","Video Attack Review"],c:0,e:"VAR means Video Assistant Referee."},
+  {q:"Which country won the 2022 FIFA World Cup?",a:["France","Brazil","Argentina","Germany"],c:2,e:"Argentina won the 2022 tournament."},
+  {q:"Which continent is the CAF Confederation based around?",a:["Europe","Africa","Asia","South America"],c:1,e:"CAF governs football in Africa."},
+  {q:"What is awarded when the ball completely crosses the goal line between the posts and beneath the crossbar, without an offence?",a:["Corner","Goal","Free kick","Throw-in"],c:1,e:"That is a goal."},
+  {q:"What is a pass that directly creates a scoring opportunity often called?",a:["Assist","Clearance","Tackle","Block"],c:0,e:"An assist is the final pass or touch leading to a goal, subject to competition rules."}
+ ],
+ hard:[
+  {q:"Which club won the first European Cup in 1956?",a:["Barcelona","Real Madrid","AC Milan","Benfica"],c:1,e:"Real Madrid won the inaugural European Cup in 1956."},
+  {q:"Which country hosted the 2010 FIFA World Cup?",a:["Brazil","Germany","South Africa","Japan"],c:2,e:"South Africa hosted the 2010 tournament."},
+  {q:"What is the minimum number of players a team must have to continue a match under the Laws of the Game?",a:["6","7","8","9"],c:1,e:"A match may not continue if a team has fewer than seven players."},
+  {q:"Which goalkeeper won the 1994 Ballon d'Or?",a:["Peter Schmeichel","Gianluigi Buffon","Lev Yashin","No goalkeeper has won it"],c:3,e:"No goalkeeper has won the men's Ballon d'Or."},
+  {q:"Which nation won the first Africa Cup of Nations in 1957?",a:["Egypt","Ghana","Nigeria","Ethiopia"],c:0,e:"Egypt won the inaugural AFCON."},
+  {q:"What does the football term 'gegenpressing' describe?",a:["Deep defending","Immediate pressing after losing possession","Long passing","Slow build-up"],c:1,e:"It means pressing immediately after losing the ball."},
+  {q:"Which country won the 1966 FIFA World Cup?",a:["West Germany","England","Italy","Argentina"],c:1,e:"England won the 1966 World Cup."},
+  {q:"How many teams competed in the original 1930 FIFA World Cup?",a:["8","12","13","16"],c:2,e:"Thirteen teams took part in 1930."},
+  {q:"Which club is nicknamed 'The Old Lady'?",a:["Inter Milan","Juventus","Roma","Napoli"],c:1,e:"Juventus is known as La Vecchia Signora."},
+  {q:"What is the name of the award given to the top scorer at a FIFA World Cup?",a:["Golden Glove","Golden Boot","Golden Ball","Fair Play Award"],c:1,e:"The Golden Boot recognises the tournament's leading scorer."}
+ ]
+};
+
+const $=id=>document.getElementById(id);
+let selected=[],index=0,score=0,correct=0,answered=false;
+let remaining=120,timerId=null,finished=false;
+
+function shuffle(arr){return [...arr].sort(()=>Math.random()-.5)}
+function updateLevel(){
+ const d=$("difficulty").value;
+ $("levelInfo").textContent={
+  easy:"Easy: Basic football knowledge.",
+  medium:"Medium: A balanced football knowledge challenge.",
+  hard:"Hard: Advanced football history and rules."
+ }[d];
+}
+function startGame(){
+ clearInterval(timerId);
+ selected=shuffle(questions[$("difficulty").value]).slice(0,10);
+ index=0;score=0;correct=0;answered=false;remaining=120;finished=false;
+ $("setupPanel").style.display="none";
+ $("resultPanel").style.display="none";
+ $("gamePanel").style.display="block";
+ showQuestion();
+ updateTimer();
+ timerId=setInterval(()=>{
+  remaining--;
+  updateTimer();
+  if(remaining<=0)finishGame(true);
+ },1000);
+}
+function updateTimer(){
+ $("timer").textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0");
+ $("timer").style.color=remaining<=20?"#ff5269":"#ff6578";
+}
+function showQuestion(){
+ answered=false;
+ const q=selected[index];
+ $("questionStat").textContent=(index+1)+"/10";
+ $("questionNumber").textContent="QUESTION "+String(index+1).padStart(2,"0")+" OF 10";
+ $("scoreStat").textContent=score;
+ $("progressFill").style.width=(index/10*100)+"%";
+ $("questionText").textContent=q.q;
+ $("feedback").style.display="none";
+ $("next").style.display="none";
+ $("answers").innerHTML="";
+ q.a.forEach((answer,i)=>{
+  const b=document.createElement("button");
+  b.className="answer";
+  b.textContent=String.fromCharCode(65+i)+". "+answer;
+  b.addEventListener("click",()=>chooseAnswer(i));
+  $("answers").appendChild(b);
+ });
+}
+function chooseAnswer(choice){
+ if(answered||finished)return;
+ answered=true;
+ const q=selected[index];
+ const buttons=[...$("answers").children];
+ buttons.forEach((b,i)=>{
+  b.disabled=true;
+  if(i===q.c)b.classList.add("correct");
+  if(i===choice&&choice!==q.c)b.classList.add("wrong");
+ });
+ if(choice===q.c){score+=10;correct++;}
+ $("scoreStat").textContent=score;
+ $("feedback").textContent=(choice===q.c?"CORRECT! ":"NOT QUITE. ")+q.e;
+ $("feedback").style.display="block";
+ $("next").style.display="inline-block";
+ $("next").textContent=index===9?"FINISH CHALLENGE":"NEXT QUESTION";
+}
+function nextQuestion(){
+ if(!answered)return;
+ if(index===9){finishGame(false);return;}
+ index++;
+ showQuestion();
+}
+function finishGame(timeUp){
+ if(finished)return;
+ finished=true;
+ clearInterval(timerId);
+ $("gamePanel").style.display="none";
+ $("resultPanel").style.display="block";
+ $("progressFill").style.width="100%";
+ $("resultTitle").textContent=timeUp?"TIME'S UP":"CHALLENGE COMPLETE";
+ $("finalScore").textContent=score+"/100";
+ $("resultDetails").innerHTML=
+  "<strong>"+correct+" / 10</strong> correct answers<br>"+
+  "Difficulty: "+$("difficulty").selectedOptions[0].text+
+  "<br>Questions answered: "+(index+(answered?1:0))+"/10"+
+  (timeUp?"<br>Time expired.":"<br>Great effort!");
+}
+$("start").addEventListener("click",startGame);
+$("difficulty").addEventListener("change",updateLevel);
+$("next").addEventListener("click",nextQuestion);
+$("again").addEventListener("click",()=>{
+ $("resultPanel").style.display="none";
+ $("setupPanel").style.display="block";
+});
+$("home").addEventListener("click",()=>location.href="games.html");
+updateLevel();
+</script>
+</body>
+</html>
