@@ -475,6 +475,46 @@ body.chat-light .inside-btn {
   font-size: 23px;
   flex-shrink: 0;
 }
+ /* Chat attachment previews */
+.chat-attachment {
+  margin-top: 7px;
+  max-width: min(72vw, 420px);
+}
+
+.chat-attachment img {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #080c12;
+}
+
+.chat-attachment video {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  border-radius: 10px;
+  background: #080c12;
+}
+
+.attachment-download {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #253244;
+  color: white;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+
+.attachment-download span {
+  font-size: 23px;
+  flex-shrink: 0;
+}
 </style>
 </head>
 <body>
@@ -571,66 +611,147 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const time=s=>new Date(s).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 function notice(s){$('notice').textContent=s;$('notice').style.display='block'}
 function avatar(p){return p?.avatar_url?'<div class="avatar"><img src="'+esc(p.avatar_url)+'" alt=""></div>':'<div class="avatar">'+esc((p?.full_name||p?.username||'R').slice(0,1).toUpperCase())+'</div>'}
-function addMessage(m,p={},reply=null){
- if(known.has(m.id))return;
- known.add(m.id);
+async function loadVoicePlayers() {
+  const items = document.querySelectorAll('[data-voice]');
 
- const mine=m.user_id===user.id;
- const who=p.full_name||p.username||(mine?'You':'UNITED Supporter');
+  for (const item of items) {
+    if (item.dataset.loaded) continue;
+    item.dataset.loaded = 'yes';
 
- const node=document.createElement('div');
- node.className='msg'+(mine?' mine':'');
- node.dataset.id=m.id;
+    const path = item.dataset.voice;
 
- const quote=reply?`
-   <div class="reply-quote">
-     <strong>${esc(reply.name)}</strong>
-     <div>${esc(reply.content)}</div>
-   </div>`:'';
+    const result = await db.storage
+      .from('uhq-chat-voice')
+      .createSignedUrl(path, 3600);
 
- node.innerHTML=
-   avatar(p)+
-   '<div class="bubble">'+
-   (!mine?'<div class="sender">'+esc(who)+'</div>':'')+
-   quote+
-   (m.voice_path
- ? '<div class="body voice-loading" data-voice="'+esc(m.voice_path)+'">🎤 Voice message · Loading audio…</div>'
- : '<div class="body">'+esc(m.content)+'</div>')+
-   '<div class="meta"><span>'+time(m.created_at)+'</span>'+
-   (mine?'<button class="delete" data-delete="'+esc(m.id)+'">Delete</button>':'')+
-   '</div></div>';
+    if (result.error) {
+      item.textContent = '🎤 Voice message unavailable';
+      continue;
+    }
 
- $('messages').appendChild(node);
- loadVoicePlayers();
- $('messages').scrollTop=$('messages').scrollHeight;
- async function loadVoicePlayers(){
- const items=document.querySelectorAll('[data-voice]');
+    const audio = document.createElement('audio');
+    audio.controls = true;
+    audio.preload = 'none';
+    audio.src = result.data.signedUrl;
+    audio.style.width = '220px';
+    audio.style.maxWidth = '100%';
 
- for(const item of items){
-  if(item.dataset.loaded)return;
-  item.dataset.loaded='yes';
+    item.replaceWith(audio);
+  }
+}
 
-  const path=item.dataset.voice;
-  const result=await db.storage
-   .from('uhq-chat-voice')
-   .createSignedUrl(path,3600);
+async function loadAttachmentPlayers() {
+  const items = document.querySelectorAll('[data-attachment]');
 
-  if(result.error){
-   item.textContent='🎤 Voice message unavailable';
-   continue;
+  for (const item of items) {
+    if (item.dataset.loaded) continue;
+    item.dataset.loaded = 'yes';
+
+    const path = item.dataset.attachment;
+    const name = item.dataset.name || 'Attachment';
+    const mime = item.dataset.mime || '';
+
+    const result = await db.storage
+      .from('uhq-chat-attachments')
+      .createSignedUrl(path, 3600);
+
+    if (result.error) {
+      item.textContent = 'Attachment unavailable';
+      continue;
+    }
+
+    const url = result.data.signedUrl;
+
+    if (mime.startsWith('image/')) {
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = name;
+      img.loading = 'lazy';
+      item.appendChild(img);
+
+    } else if (mime.startsWith('video/')) {
+      const video = document.createElement('video');
+      video.src = url;
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      item.appendChild(video);
+
+    } else {
+      const link = document.createElement('a');
+      link.className = 'attachment-download';
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener';
+
+      link.innerHTML =
+        '<span>📄</span><span>' + esc(name) +
+        '<br>Open or download</span>';
+
+      item.appendChild(link);
+    }
+  }
+}
+
+function addMessage(m, p = {}, reply = null) {
+  if (known.has(m.id)) return;
+  known.add(m.id);
+
+  const mine = m.user_id === user.id;
+  const who = p.full_name || p.username ||
+    (mine ? 'You' : 'UNITED Supporter');
+
+  const node = document.createElement('div');
+  node.className = 'msg' + (mine ? ' mine' : '');
+  node.dataset.id = m.id;
+
+  const quote = reply ? `
+    <div class="reply-quote">
+      <strong>${esc(reply.name)}</strong>
+      <div>${esc(reply.content)}</div>
+    </div>` : '';
+
+  let messageContent = '';
+
+  if (m.voice_path) {
+    messageContent =
+      '<div class="body voice-loading" data-voice="' +
+      esc(m.voice_path) +
+      '">🎤 Voice message · Loading audio…</div>';
+
+  } else if (m.attachment_path) {
+    messageContent =
+      '<div class="chat-attachment" data-attachment="' +
+      esc(m.attachment_path) +
+      '" data-name="' + esc(m.attachment_name) +
+      '" data-mime="' + esc(m.attachment_mime) +
+      '">Loading attachment…</div>';
+
+  } else {
+    messageContent =
+      '<div class="body">' + esc(m.content) + '</div>';
   }
 
-  const audio=document.createElement('audio');
-  audio.controls=true;
-  audio.preload='none';
-  audio.src=result.data.signedUrl;
-  audio.style.width='220px';
-  audio.style.maxWidth='100%';
+  node.innerHTML =
+    avatar(p) +
+    '<div class="bubble">' +
+    (!mine ? '<div class="sender">' + esc(who) + '</div>' : '') +
+    quote +
+    messageContent +
+    '<div class="meta"><span>' + time(m.created_at) + '</span>' +
+    (mine
+      ? '<button class="delete" data-delete="' +
+        esc(m.id) + '">Delete</button>'
+      : '') +
+    '</div></div>';
 
-  item.replaceWith(audio);
- }
- }
-                                                                                                                                        }
+  $('messages').appendChild(node);
+
+  loadVoicePlayers();
+  loadAttachmentPlayers();
+
+  $('messages').scrollTop = $('messages').scrollHeight;
+}
 async function getProfiles(ids){
  const unique=[...new Set(ids)];if(!unique.length)return {};
  const r=await db.from('uhq_profiles').select('id,full_name,username,avatar_url').in('id',unique);
@@ -733,7 +854,7 @@ async function start(){
  if(s.error||!user){location.replace('account.html?next=fan-chat.html');return}
  const p=await db.from('uhq_profiles').select('full_name,username,avatar_url').eq('id',user.id).maybeSingle();profile=p.data||{};
 const r=await db.from('uhq_fan_messages')
- .select('id,user_id,content,created_at,reply_to_id,voice_path,voice_mime,voice_duration')
+ .select('id,user_id,content,created_at,reply_to_id,voice_path,voice_mime,voice_duration,attachment_path,attachment_name,attachment_mime,attachment_size')
  .order('created_at',{ascending:false}).limit(100);
  if(r.error){$('messages').innerHTML='<div class="empty">Chat database is not ready yet. Please run the Fan Chat setup SQL in Supabase.</div>';notice(r.error.message);return}
 const rows=(r.data||[]).reverse();
@@ -1174,10 +1295,63 @@ $('cancelRecording').onclick = () => {
   }
 };
 
+$('fileInput').onchange = async () => {
+  const input = $('fileInput');
+  const file = input.files[0];
 
-$('fileInput').onchange = () => {
-  const file = $('fileInput').files[0];
-  if (file) notice('Selected file: ' + file.name);
+  if (!file || !user) return;
+
+  const MAX_SIZE = 20 * 1024 * 1024;
+
+  if (file.size > MAX_SIZE) {
+    notice('File is larger than 20 MB.');
+    input.value = '';
+    return;
+  }
+
+  const safeName = file.name
+    .replace(/[^\w.\-() ]/g, '_')
+    .slice(0, 120) || 'attachment';
+
+  const path =
+    user.id + '/' + Date.now() + '-' + safeName;
+
+  const upload = await db.storage
+    .from('uhq-chat-attachments')
+    .upload(path, file, {
+      contentType: file.type,
+      upsert: false
+    });
+
+  if (upload.error) {
+    notice('Upload failed: ' + upload.error.message);
+    input.value = '';
+    return;
+  }
+
+  const saved = await db.from('uhq_fan_messages').insert({
+    user_id: user.id,
+    content: '📎 ' + safeName,
+    reply_to_id: selectedReply?.id || null,
+    attachment_path: path,
+    attachment_name: safeName,
+    attachment_mime: file.type,
+    attachment_size: file.size
+  });
+
+  if (saved.error) {
+    await db.storage
+      .from('uhq-chat-attachments')
+      .remove([path]);
+
+    notice('Message failed: ' + saved.error.message);
+    input.value = '';
+    return;
+  }
+
+  input.value = '';
+  cancelReply();
+  $('empty')?.remove();
 };
 
 start();
