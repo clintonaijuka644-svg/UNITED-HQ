@@ -337,13 +337,43 @@ function addMessage(m,p={},reply=null){
    '<div class="bubble">'+
    (!mine?'<div class="sender">'+esc(who)+'</div>':'')+
    quote+
-   '<div class="body">'+esc(m.content)+'</div>'+
+   (m.voice_path
+ ? '<div class="body voice-loading" data-voice="'+esc(m.voice_path)+'">🎤 Voice message · Loading audio…</div>'
+ : '<div class="body">'+esc(m.content)+'</div>')+
    '<div class="meta"><span>'+time(m.created_at)+'</span>'+
    (mine?'<button class="delete" data-delete="'+esc(m.id)+'">Delete</button>':'')+
    '</div></div>';
 
  $('messages').appendChild(node);
+ loadVoicePlayers();
  $('messages').scrollTop=$('messages').scrollHeight;
+ async function loadVoicePlayers(){
+ const items=document.querySelectorAll('[data-voice]');
+
+ for(const item of items){
+  if(item.dataset.loaded)return;
+  item.dataset.loaded='yes';
+
+  const path=item.dataset.voice;
+  const result=await db.storage
+   .from('uhq-chat-voice')
+   .createSignedUrl(path,3600);
+
+  if(result.error){
+   item.textContent='🎤 Voice message unavailable';
+   continue;
+  }
+
+  const audio=document.createElement('audio');
+  audio.controls=true;
+  audio.preload='none';
+  audio.src=result.data.signedUrl;
+  audio.style.width='220px';
+  audio.style.maxWidth='100%';
+
+  item.replaceWith(audio);
+ }
+ }
                                                                                                                                         }
 async function getProfiles(ids){
  const unique=[...new Set(ids)];if(!unique.length)return {};
@@ -447,7 +477,7 @@ async function start(){
  if(s.error||!user){location.replace('account.html?next=fan-chat.html');return}
  const p=await db.from('uhq_profiles').select('full_name,username,avatar_url').eq('id',user.id).maybeSingle();profile=p.data||{};
 const r=await db.from('uhq_fan_messages')
- .select('id,user_id,content,created_at,reply_to_id')
+ .select('id,user_id,content,created_at,reply_to_id,voice_path,voice_mime,voice_duration')
  .order('created_at',{ascending:false}).limit(100);
  if(r.error){$('messages').innerHTML='<div class="empty">Chat database is not ready yet. Please run the Fan Chat setup SQL in Supabase.</div>';notice(r.error.message);return}
 const rows=(r.data||[]).reverse();
@@ -585,9 +615,130 @@ $('emojiPanel').onclick = e => {
   msgInput.setSelectionRange(start + emoji.length, start + emoji.length);
   updateComposer();
 };
+let mediaRecorder = null;
+let audioChunks = [];
+let recordingStarted = 0;
+let recordingLimit = null;
 
-$('voiceBtn').onclick = () => {
-  notice('Voice recording will be added in the next step.');
+$('voiceBtn').onclick = async () => {
+
+  // Stop and send when already recording
+  if (mediaRecorder && mediaRecorder.state === 'recording') {
+    mediaRecorder.stop();
+    return;
+  }
+
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    notice('Voice recording is not supported by this browser.');
+    return;
+  }
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: true
+    });
+
+    const formats = [
+      'audio/webm;codecs=opus',
+      'audio/ogg;codecs=opus',
+      'audio/mp4'
+    ];
+
+    const mimeType = formats.find(type =>
+      MediaRecorder.isTypeSupported(type)
+    );
+
+    mediaRecorder = new MediaRecorder(
+      stream,
+      mimeType ? { mimeType } : {}
+    );
+
+    audioChunks = [];
+    recordingStarted = Date.now();
+
+    mediaRecorder.ondataavailable = event => {
+      if (event.data.size > 0) audioChunks.push(event.data);
+    };
+
+    mediaRecorder.onstop = async () => {
+
+      clearTimeout(recordingLimit);
+      stream.getTracks().forEach(track => track.stop());
+
+      $('voiceBtn').textContent = '🎤';
+
+      const duration = Math.max(
+        1,
+        Math.round((Date.now() - recordingStarted) / 1000)
+      );
+
+      const mime = mediaRecorder.mimeType || 'audio/webm';
+      const blob = new Blob(audioChunks, { type: mime });
+
+      mediaRecorder = null;
+
+      if (blob.size > 10 * 1024 * 1024) {
+        notice('Voice note exceeds the 10 MB limit.');
+        return;
+      }
+
+      if (!blob.size) {
+        notice('No audio was recorded.');
+        return;
+      }
+
+      notice('Uploading voice message…');
+
+      const extension = mime.includes('ogg') ? 'ogg' :
+                        mime.includes('mp4') ? 'mp4' : 'webm';
+
+      const filePath = user.id + '/' +
+        Date.now() + '.' + extension;
+
+      const upload = await db.storage
+        .from('uhq-chat-voice')
+        .upload(filePath, blob, {
+          contentType: mime,
+          upsert: false
+        });
+
+      if (upload.error) {
+        notice('Voice upload failed: ' + upload.error.message);
+        return;
+      }
+
+      const saved = await db.from('uhq_fan_messages').insert({
+        user_id: user.id,
+        content: '🎤 Voice message',
+        voice_path: filePath,
+        voice_mime: mime,
+        voice_duration: duration
+      });
+
+      if (saved.error) {
+        await db.storage.from('uhq-chat-voice').remove([filePath]);
+        notice('Message could not be saved: ' + saved.error.message);
+        return;
+      }
+
+      $('empty')?.remove();
+      notice('Voice message sent!');
+    };
+
+    mediaRecorder.start();
+
+    $('voiceBtn').textContent = '⏹';
+    notice('Recording… Tap ⏹ to send.');
+
+    recordingLimit = setTimeout(() => {
+      if (mediaRecorder?.state === 'recording') {
+        mediaRecorder.stop();
+      }
+    }, 120000);
+
+  } catch (error) {
+    notice('Microphone unavailable. Please allow microphone access.');
+  }
 };
 
 $('fileInput').onchange = () => {
