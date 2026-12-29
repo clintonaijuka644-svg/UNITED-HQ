@@ -5,7 +5,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Football Tic-Tac-Toe | UNITED HQ</title>
+
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090b10;color:#fff;font-family:Arial,sans-serif;min-height:100vh}
@@ -42,6 +44,7 @@ select{width:100%;padding:12px;background:#222936;color:#fff;border:1px solid #3
 .note{color:#7f8999;font-size:12px;margin-top:25px;line-height:1.7}
 </style>
 </head>
+
 <body>
 <header>
  <div class="logo">UNITED <span>HQ</span></div>
@@ -84,16 +87,21 @@ select{width:100%;padding:12px;background:#222936;color:#fff;border:1px solid #3
  </section>
 
  <div class="controls">
-  <button class="action primary" id="restart"><i class="fa-solid fa-rotate-right"></i> Play Again</button>
+  <button class="action primary" id="restart">
+   <i class="fa-solid fa-rotate-right"></i> Play Again
+  </button>
   <button class="action secondary" id="reset">Reset Session</button>
  </div>
 
  <p class="note">
   YOU 🔴 vs COMPUTER ⚫<br>
-  Win: +3 session points · Draw: 0 · Loss: 0<br>
-  These are local session scores, not official competition points.
+  Win: +3 local session points · Draw: 0 · Loss: 0<br>
+  Official competition points are not yet activated.
  </p>
 </main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-client.js"></script>
 
 <script>
 const cells=[...document.querySelectorAll(".cell")];
@@ -108,6 +116,12 @@ let gameOver=false;
 let thinking=false;
 let scores={wins:0,draws:0,losses:0,points:0};
 let computerTimer=null;
+
+let matchMoves=[];
+let serverSessionId=null;
+let signedIn=false;
+let startingSession=false;
+let submitting=false;
 
 const lines=[
  [0,1,2],[3,4,5],[6,7,8],
@@ -127,11 +141,13 @@ function winner(b){
 
 function render(){
  cells.forEach((cell,i)=>{
-  cell.textContent=board[i]==="X"?"X":board[i]==="O"?"O":"";
+  cell.textContent=board[i]||"";
   cell.className="cell";
+
   if(board[i]==="X")cell.classList.add("player");
   if(board[i]==="O")cell.classList.add("computer");
-  cell.disabled=gameOver||thinking||!!board[i];
+
+  cell.disabled=gameOver||thinking||submitting||!!board[i];
  });
 }
 
@@ -142,7 +158,83 @@ function updateScores(){
  document.getElementById("points").textContent=scores.points;
 }
 
-function finish(result){
+async function startServerMatch(){
+ if(serverSessionId)return true;
+ if(!signedIn)return false;
+ if(startingSession)return false;
+
+ startingSession=true;
+
+ try{
+  const {data,error}=await window.uhqSupabase.functions.invoke(
+   "uhq-game-match",
+   {
+    body:{
+     action:"start",
+     game_key:"football-tic-tac-toe",
+     difficulty:difficulty.value
+    }
+   }
+  );
+
+  if(error)throw error;
+  if(!data?.success||!data?.session?.id){
+   throw new Error(data?.error||"Could not start server match.");
+  }
+
+  serverSessionId=data.session.id;
+  return true;
+
+ }catch(error){
+  console.error("Match start error:",error);
+  statusBox.textContent="Could not connect to match recording. You can still play casually.";
+  return false;
+
+ }finally{
+  startingSession=false;
+ }
+}
+
+async function submitServerMatch(result){
+ if(!serverSessionId)return;
+
+ submitting=true;
+ render();
+ statusBox.textContent="VERIFYING YOUR MATCH...";
+
+ try{
+  const {data,error}=await window.uhqSupabase.functions.invoke(
+   "uhq-game-match",
+   {
+    body:{
+     action:"finish",
+     session_id:serverSessionId,
+     moves:matchMoves
+    }
+   }
+  );
+
+  if(error)throw error;
+  if(!data?.success)throw new Error(data?.error||"Match verification failed.");
+
+  statusBox.textContent=
+   "SERVER VERIFIED: "+data.match.result.toUpperCase()+
+   ". Official points are not yet active.";
+
+ }catch(error){
+  console.error("Match submission error:",error);
+  statusBox.textContent=
+   "Match ended, but server verification failed. "+
+   (error.message||"Please report this result.");
+ }finally{
+  submitting=false;
+  render();
+ }
+}
+
+async function finish(result){
+ if(gameOver)return;
+
  gameOver=true;
  thinking=false;
 
@@ -162,8 +254,15 @@ function finish(result){
   result.line.forEach(i=>cells[i].classList.add("winner"));
  }
 
- render();
  updateScores();
+ render();
+
+ if(serverSessionId){
+  await submitServerMatch(
+   result.player==="X"?"win":
+   result.player==="O"?"loss":"draw"
+  );
+ }
 }
 
 function minimax(b,isMax,depth){
@@ -186,6 +285,7 @@ function minimax(b,isMax,depth){
 
   best=isMax?Math.max(best,value):Math.min(best,value);
  }
+
  return best;
 }
 
@@ -207,17 +307,21 @@ function chooseHardMove(){
    moves.push(i);
   }
  }
+
  return moves[Math.floor(Math.random()*moves.length)];
 }
 
 function immediateMove(player){
  for(let i=0;i<9;i++){
   if(board[i])continue;
+
   board[i]=player;
   const won=!!winner(board);
   board[i]="";
+
   if(won)return i;
  }
+
  return null;
 }
 
@@ -231,7 +335,10 @@ function chooseMediumMove(){
  if(!board[4])return 4;
 
  const corners=[0,2,6,8].filter(i=>!board[i]);
- if(corners.length)return corners[Math.floor(Math.random()*corners.length)];
+
+ if(corners.length){
+  return corners[Math.floor(Math.random()*corners.length)];
+ }
 
  const available=board.map((v,i)=>v?null:i).filter(v=>v!==null);
  return available[Math.floor(Math.random()*available.length)];
@@ -255,9 +362,11 @@ function computerMove(){
  if(move===undefined)return;
 
  board[move]=AI;
+ matchMoves.push({actor:"computer",cell:move});
  thinking=false;
 
  const result=winner(board);
+
  if(result){
   render();
   finish(result);
@@ -274,12 +383,20 @@ function computerMove(){
  statusBox.innerHTML="<span>YOUR TURN 🔴</span>";
 }
 
-function playerMove(index){
- if(gameOver||thinking||board[index])return;
+async function playerMove(index){
+ if(gameOver||thinking||submitting||board[index])return;
+
+ if(matchMoves.length===0){
+  await startServerMatch();
+ }
+
+ if(gameOver||board[index])return;
 
  board[index]=HUMAN;
+ matchMoves.push({actor:"player",cell:index});
 
  const result=winner(board);
+
  if(result){
   render();
   finish(result);
@@ -301,11 +418,37 @@ function playerMove(index){
 
 function restartGame(){
  clearTimeout(computerTimer);
+
  board=Array(9).fill("");
  gameOver=false;
  thinking=false;
+ submitting=false;
+
+ matchMoves=[];
+ serverSessionId=null;
+
  render();
  statusBox.innerHTML="<span>YOUR TURN 🔴</span>";
+}
+
+async function initializeGame(){
+ try{
+  const {data,error}=await window.uhqSupabase.auth.getSession();
+
+  if(error)throw error;
+
+  signedIn=!!data.session;
+
+  if(signedIn){
+   statusBox.innerHTML="<span>YOUR TURN 🔴</span> Match recording ready.";
+  }else{
+   statusBox.textContent="Casual mode: sign in to record a server match.";
+  }
+
+ }catch(error){
+  console.error("Authentication check failed:",error);
+  statusBox.textContent="Casual mode: match recording unavailable.";
+ }
 }
 
 cells.forEach(cell=>{
@@ -326,6 +469,7 @@ difficulty.addEventListener("change",restartGame);
 
 render();
 updateScores();
+initializeGame();
 </script>
 </body>
 </html>
