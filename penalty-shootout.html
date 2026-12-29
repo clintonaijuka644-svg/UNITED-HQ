@@ -1,171 +1,217 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d16">
 <title>Penalty Shootout | UNITED HQ</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090d17;color:#fff;font-family:Arial,sans-serif}
-header{padding:18px 16px;background:#151b29;border-bottom:2px solid #d71920}
-header a{color:#ff646b;text-decoration:none;font-weight:bold}
-main{max-width:650px;margin:25px auto;padding:16px}
-.card{background:#151b29;border:1px solid #30394c;border-radius:17px;padding:22px;margin-bottom:17px}
-h1{margin:8px 0;color:#fff}
-.muted{color:#aab5c8;line-height:1.6}
-select,button{width:100%;padding:14px;border-radius:10px;border:0;font-size:16px}
-select{background:#252f42;color:white;margin:12px 0}
-button{background:#d71920;color:white;font-weight:bold;cursor:pointer;margin-top:10px}
-button:disabled{opacity:.4;cursor:not-allowed}
-.score{display:flex;justify-content:space-between;gap:10px;text-align:center}
-.score div{flex:1;background:#222c3e;padding:15px;border-radius:12px}
-.score strong{display:block;font-size:28px;margin-top:7px}
-.goal{height:180px;border:7px solid white;border-bottom:0;border-radius:90px 90px 0 0;margin:20px auto 0;max-width:330px;position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#176b3c,#104b2d)}
-.keeper{font-size:55px}
-.ball{font-size:30px;position:absolute;bottom:15px}
-.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.choices button{background:#29364d}
-.choices button.selected{background:#d71920}
-.status{text-align:center;font-size:18px;font-weight:bold;margin:18px 0;min-height:28px}
-.hidden{display:none}
-.small{font-size:13px;color:#aab5c8}
+body{margin:0;background:#080d16;color:#fff;font-family:Arial,sans-serif}
+header{height:65px;padding:17px 20px;background:#101827;border-bottom:2px solid #d71920;display:flex;justify-content:space-between}
+header a{color:#fff;text-decoration:none;font-weight:bold}
+.brand{color:#ef4444;font-weight:900;letter-spacing:2px}
+main{max-width:900px;margin:22px auto;padding:14px}
+.panel{background:#121c2b;border:1px solid #29384c;border-radius:15px;padding:20px;margin-bottom:16px}
+h1{margin:7px 0;font-size:28px}
+.muted{color:#aab7c8;line-height:1.6}
+button,select{font-size:16px;border:0;border-radius:9px;padding:14px}
+button{background:#d71920;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.4}
+select{background:#263449;color:white;width:100%;margin:10px 0}
+.primary{width:100%;margin-top:12px}
+.hidden{display:none!important}
+.stadium{
+height:360px;border-radius:13px;overflow:hidden;position:relative;
+background:
+linear-gradient(0deg,rgba(3,12,8,.65),rgba(2,7,15,.12)),
+url("https://images.unsplash.com/photo-1786892898954-190756624b5c?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=85&w=1800") center/cover;
+}
+.stadium:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.25),transparent,rgba(0,0,0,.2));pointer-events:none}
+.scene-label{position:absolute;z-index:2;top:15px;left:15px;background:#080d16c9;padding:9px 13px;border-radius:7px;font-size:12px;letter-spacing:1px}
+.goal-scene{position:absolute;z-index:2;left:50%;bottom:32px;transform:translateX(-50%);width:min(75%,440px);height:205px}
+.goal-photo{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 9px #000)}
+.keeper{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:62px;transition:transform .55s ease}
+.keeper.left{transform:translate(-150%,-50%) rotate(-55deg)}
+.keeper.right{transform:translate(50%,-50%) rotate(55deg)}
+.keeper.center{transform:translate(-50%,-50%) scale(1.15)}
+.ball{position:absolute;left:50%;bottom:0;font-size:31px;transform:translateX(-50%);transition:all .55s cubic-bezier(.2,.8,.3,1);z-index:4}
+.ball.left{left:27%;bottom:125px;transform:scale(.75)}
+.ball.center{left:50%;bottom:150px;transform:translateX(-50%) scale(.75)}
+.ball.right{left:73%;bottom:125px;transform:scale(.75)}
+.ball.goal{filter:drop-shadow(0 0 12px #ffe58a)}
+.ball.saved{opacity:.4;transform:translate(-50%,30px) scale(.7)}
+.scoreboard{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:13px}
+.stat{background:#1d2a3d;padding:13px;text-align:center;border-radius:9px}
+.stat span{display:block;color:#aab7c8;font-size:11px;letter-spacing:1px}
+.stat strong{font-size:26px;display:block;margin-top:5px}
+.kick-title{text-align:center;margin:18px 0 12px}
+.directions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.directions button{background:#26364c;border:1px solid #43536a}
+.directions button:active{background:#d71920}
+.status{text-align:center;min-height:27px;font-weight:bold;margin:15px 0}
+.penalty-dots{display:flex;justify-content:center;gap:12px;margin:15px 0}
+.dot{width:34px;height:34px;border-radius:50%;background:#344258;display:grid;place-items:center;font-size:17px}
+.dot.scored{background:#167b48}
+.dot.missed{background:#8d2630}
+.timer{text-align:center;font-weight:bold;color:#ffcf70}
+.result-score{font-size:48px;font-weight:900;color:#ffcf70}
+.small{font-size:12px;color:#aab7c8;line-height:1.6}
+@media(max-width:520px){
+ .stadium{height:290px}
+ .goal-scene{height:170px;width:88%}
+ .panel{padding:15px}
+ h1{font-size:24px}
+}
 </style>
 </head>
 <body>
 <header>
 <a href="games.html">← Gaming Arena</a>
-<div class="small">UNITED HQ • OFFICIAL GAME</div>
+<div class="brand">UNITED HQ</div>
 </header>
 
 <main>
-<section class="card" id="setup">
+<section class="panel" id="setup">
+<div class="brand">MATCH DAY EXPERIENCE</div>
 <h1>⚽ Penalty Shootout</h1>
-<p class="muted">Take five penalties against the computer goalkeeper. Choose where to shoot and try to score as many goals as possible.</p>
-<label for="difficulty">Difficulty</label>
+<p class="muted">Step up to the spot. Read the goalkeeper. Pick your direction and take your penalties.</p>
+<label for="difficulty">Choose difficulty</label>
 <select id="difficulty">
 <option value="easy">Easy</option>
 <option value="medium" selected>Medium</option>
 <option value="hard">Hard</option>
 </select>
-<p class="small">Five shots • One attempt • No retries</p>
-<button id="start">Start Shootout</button>
+<p class="small">5 penalties · 2-minute match limit · One attempt · No retries</p>
+<button class="primary" id="start">ENTER THE PITCH</button>
 </section>
 
-<section class="card hidden" id="game">
-<div class="score">
-<div>YOUR GOALS<strong id="goals">0</strong></div>
-<div>SHOT<strong id="shot">1 / 5</strong></div>
-<div>GOALKEEPER<strong id="saved">0</strong></div>
+<section class="panel hidden" id="game">
+<div class="scoreboard">
+<div class="stat"><span>YOUR GOALS</span><strong id="goals">0</strong></div>
+<div class="stat"><span>PENALTY</span><strong id="shot">1/5</strong></div>
+<div class="stat"><span>GOALKEEPER SAVES</span><strong id="saves">0</strong></div>
 </div>
 
-<div class="goal"><div class="keeper" id="keeper">🧤</div><div class="ball" id="ball">⚽</div></div>
+<div class="timer">TIME LEFT: <span id="clock">02:00</span></div>
 
-<h2>Choose your shooting direction</h2>
-<div class="choices">
-<button data-side="left">← Left</button>
-<button data-side="center">↑ Centre</button>
-<button data-side="right">Right →</button>
+<div class="stadium">
+<div class="scene-label">UNITED HQ • PENALTY ARENA</div>
+<div class="goal-scene">
+<div class="keeper" id="keeper">🧤</div>
+<img class="goal-photo" alt="Football goal in a stadium" src="https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=900&q=85">
+<div class="ball" id="ball">⚽</div>
 </div>
-<div class="status" id="status">Choose your shot.</div>
-<p class="small" id="progress">Five penalties remaining.</p>
+</div>
+
+<div class="penalty-dots" id="dots">
+<div class="dot">1</div><div class="dot">2</div><div class="dot">3</div><div class="dot">4</div><div class="dot">5</div>
+</div>
+
+<h3 class="kick-title">Where will you shoot?</h3>
+<div class="directions">
+<button data-side="left">LEFT</button>
+<button data-side="center">CENTRE</button>
+<button data-side="right">RIGHT</button>
+</div>
+<div class="status" id="status">Choose your first shot.</div>
+<p class="small">The goalkeeper reacts according to the selected difficulty. Each penalty is final.</p>
 </section>
 
-<section class="card hidden" id="result">
-<h1>Shootout Complete</h1>
-<div class="score">
-<div>GOALS<strong id="finalGoals">0</strong></div>
-<div>SAVES<strong id="finalSaves">0</strong></div>
-</div>
-<h2 id="summary"></h2>
+<section class="panel hidden" id="result">
+<div class="brand">FULL TIME</div>
+<h1>Shootout completed</h1>
+<div class="result-score"><span id="finalGoals">0</span> / 5</div>
+<h2 id="summary">Good effort.</h2>
 <p class="muted" id="details"></p>
-<p class="small">This is a practice result. Official competition submission and server verification will be connected later.</p>
-<button onclick="location.href='games.html'">Return to Gaming Arena</button>
+<p class="small">Practice result only. Server verification and official tournament submission are not connected yet.</p>
+<button class="primary" onclick="location.href='games.html'">RETURN TO GAMING ARENA</button>
 </section>
 </main>
 
 <script>
-const setup=document.getElementById("setup");
-const game=document.getElementById("game");
-const result=document.getElementById("result");
-const difficulty=document.getElementById("difficulty");
-const goalsEl=document.getElementById("goals");
-const savedEl=document.getElementById("saved");
-const shotEl=document.getElementById("shot");
-const statusEl=document.getElementById("status");
-const keeper=document.getElementById("keeper");
-const ball=document.getElementById("ball");
-
+const $=id=>document.getElementById(id);
 let goals=0,saves=0,shot=0,level="medium",finished=false;
+let remaining=120,timer=null,locked=false;
 
-document.getElementById("start").onclick=()=>{
- goals=0;saves=0;shot=0;finished=false;
- level=difficulty.value;
- setup.classList.add("hidden");
- result.classList.add("hidden");
- game.classList.remove("hidden");
+function startGame(){
+ goals=0;saves=0;shot=0;remaining=120;finished=false;locked=false;
+ level=$("difficulty").value;
+ $("setup").classList.add("hidden");
+ $("result").classList.add("hidden");
+ $("game").classList.remove("hidden");
+ $("keeper").className="keeper";
+ $("ball").className="ball";
+ $("ball").textContent="⚽";
+ $("status").textContent="Choose your first shot.";
  update();
- statusEl.textContent="Choose your first shot.";
-};
-
+ clearInterval(timer);
+ timer=setInterval(()=>{
+  if(finished)return;
+  remaining--;
+  $("clock").textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0");
+  if(remaining<=0){
+   clearInterval(timer);
+   finish(true);
+  }
+ },1000);
+}
 function update(){
- goalsEl.textContent=goals;
- savedEl.textContent=saves;
- shotEl.textContent=(shot+1)+" / 5";
- document.getElementById("progress").textContent=(5-shot)+" penalties remaining.";
+ $("goals").textContent=goals;
+ $("saves").textContent=saves;
+ $("shot").textContent=Math.min(shot+1,5)+"/5";
+ [...$("dots").children].forEach((d,i)=>{
+  d.className="dot";
+  if(i<shot)d.classList.add(d.dataset.result||"missed");
+ });
 }
-
-function finish(){
- finished=true;
- game.classList.add("hidden");
- result.classList.remove("hidden");
- document.getElementById("finalGoals").textContent=goals;
- document.getElementById("finalSaves").textContent=saves;
- document.getElementById("summary").textContent=
- goals>=4?"Outstanding shooting!":goals>=3?"Good performance!":"Shootout completed.";
- document.getElementById("details").textContent=
- "You scored "+goals+" out of 5 penalties. The goalkeeper saved "+saves+".";
+function finish(timeExpired=false){
+ if(finished)return;
+ finished=true;clearInterval(timer);
+ $("game").classList.add("hidden");
+ $("result").classList.remove("hidden");
+ $("finalGoals").textContent=goals;
+ $("summary").textContent=timeExpired?"Time is up.":goals>=4?"Outstanding finishing!":goals>=3?"A strong performance!":"Shootout completed.";
+ $("details").textContent="You scored "+goals+" out of 5. The goalkeeper saved "+saves+"."+(timeExpired?" The time limit expired.":"");
 }
+function takeShot(side){
+ if(finished||locked||shot>=5)return;
+ locked=true;
+ const roll=Math.random();
+ let keeperSide;
+ if(level==="easy")keeperSide=["left","center","right"][Math.floor(Math.random()*3)];
+ else if(level==="medium")keeperSide=roll<.4?side:["left","center","right"][Math.floor(Math.random()*3)];
+ else keeperSide=roll<.65?side:["left","center","right"][Math.floor(Math.random()*3)];
 
-document.querySelectorAll("[data-side]").forEach(button=>{
- button.onclick=()=>{
-  if(finished||shot>=5)return;
-  const chosen=button.dataset.side;
-  const random=Math.random();
-  let keeperChoice;
-
-  if(level==="easy"){
-   keeperChoice=["left","center","right"][Math.floor(Math.random()*3)];
-  }else if(level==="medium"){
-   keeperChoice=random<.4?chosen:["left","center","right"][Math.floor(Math.random()*3)];
-  }else{
-   keeperChoice=random<.65?chosen:["left","center","right"][Math.floor(Math.random()*3)];
+ const keeper=$("keeper"),ball=$("ball");
+ keeper.className="keeper "+keeperSide;
+ ball.className="ball "+side;
+ shot++;
+ const scored=side!==keeperSide;
+ if(scored){
+  goals++;
+  ball.classList.add("goal");
+  $("status").textContent="GOOOOOAL! What a finish!";
+ }else{
+  saves++;
+  ball.classList.add("saved");
+  $("status").textContent="SAVED! The goalkeeper got there!";
+ }
+ $("dots").children[shot-1].classList.add(scored?"scored":"missed");
+ update();
+ setTimeout(()=>{
+  if(shot>=5)finish();
+  else if(remaining>0){
+   keeper.className="keeper";
+   ball.className="ball";
+   $("status").textContent="Next penalty. Choose your direction.";
+   locked=false;
   }
-
-  shot++;
-  keeper.textContent="🧤";
-  if(chosen===keeperChoice){
-   saves++;
-   statusEl.textContent="SAVED! The goalkeeper guessed correctly.";
-   ball.textContent="🧤";
-  }else{
-   goals++;
-   statusEl.textContent="GOAL! Excellent shot!";
-   ball.textContent="⚽";
-  }
-
-  document.querySelectorAll("[data-side]").forEach(b=>b.disabled=true);
-  update();
-
-  setTimeout(()=>{
-   document.querySelectorAll("[data-side]").forEach(b=>b.disabled=false);
-   if(shot>=5)finish();
-   else{
-    ball.textContent="⚽";
-    statusEl.textContent="Choose your next shot.";
-   }
-  },850);
- };
-});
+ },1000);
+}
+$("start").addEventListener("click",startGame);
+document.querySelectorAll("[data-side]").forEach(b=>b.addEventListener("click",()=>takeShot(b.dataset.side)));
 </script>
 </body>
 </html>
