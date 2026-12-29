@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Football Tic-Tac-Toe | UNITED HQ</title>
-
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
 <style>
@@ -28,6 +27,7 @@ h1{font-size:clamp(27px,6vw,42px);margin:12px 0}
 .settings{background:#151a23;border:1px solid #292f3a;border-radius:13px;padding:16px;margin-bottom:18px;text-align:left}
 .settings label{display:block;color:#aab2c0;font-size:12px;margin-bottom:9px}
 select{width:100%;padding:12px;background:#222936;color:#fff;border:1px solid #3b4555;border-radius:9px;font-size:14px}
+.level-info{color:#aab2c0;font-size:12px;line-height:1.6;margin-top:10px}
 .status{background:#171d27;border:1px solid #303847;border-radius:12px;padding:15px;margin-bottom:18px;color:#dce3ed;font-weight:bold}
 .status span{color:#ff4657}
 .board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(390px,100%);margin:0 auto}
@@ -42,6 +42,7 @@ select{width:100%;padding:12px;background:#222936;color:#fff;border:1px solid #3
 .primary{background:#e32636;color:white}
 .secondary{background:#222936;color:white}
 .note{color:#7f8999;font-size:12px;margin-top:25px;line-height:1.7}
+@media(max-width:420px){.scoreboard{gap:5px}.score{padding:11px 2px}.score strong{font-size:21px}.score small{font-size:9px}}
 </style>
 </head>
 
@@ -70,6 +71,9 @@ select{width:100%;padding:12px;background:#222936;color:#fff;border:1px solid #3
    <option value="medium" selected>Medium</option>
    <option value="hard">Hard</option>
   </select>
+  <div class="level-info" id="levelInfo">
+   Medium: The computer looks ahead and uses tactical decisions.
+  </div>
  </div>
 
  <div class="status" id="status"><span>YOUR TURN 🔴</span></div>
@@ -107,6 +111,7 @@ select{width:100%;padding:12px;background:#222936;color:#fff;border:1px solid #3
 const cells=[...document.querySelectorAll(".cell")];
 const statusBox=document.getElementById("status");
 const difficulty=document.getElementById("difficulty");
+const levelInfo=document.getElementById("levelInfo");
 
 const HUMAN="X";
 const AI="O";
@@ -143,10 +148,8 @@ function render(){
  cells.forEach((cell,i)=>{
   cell.textContent=board[i]||"";
   cell.className="cell";
-
   if(board[i]==="X")cell.classList.add("player");
   if(board[i]==="O")cell.classList.add("computer");
-
   cell.disabled=gameOver||thinking||submitting||!!board[i];
  });
 }
@@ -168,13 +171,11 @@ async function startServerMatch(){
  try{
   const {data,error}=await window.uhqSupabase.functions.invoke(
    "uhq-game-match",
-   {
-    body:{
-     action:"start",
-     game_key:"football-tic-tac-toe",
-     difficulty:difficulty.value
-    }
-   }
+   {body:{
+    action:"start",
+    game_key:"football-tic-tac-toe",
+    difficulty:difficulty.value
+   }}
   );
 
   if(error)throw error;
@@ -187,15 +188,14 @@ async function startServerMatch(){
 
  }catch(error){
   console.error("Match start error:",error);
-  statusBox.textContent="Could not connect to match recording. You can still play casually.";
+  statusBox.textContent="Could not connect to match recording. Casual play is available.";
   return false;
-
  }finally{
   startingSession=false;
  }
 }
 
-async function submitServerMatch(result){
+async function submitServerMatch(){
  if(!serverSessionId)return;
 
  submitting=true;
@@ -205,13 +205,11 @@ async function submitServerMatch(result){
  try{
   const {data,error}=await window.uhqSupabase.functions.invoke(
    "uhq-game-match",
-   {
-    body:{
-     action:"finish",
-     session_id:serverSessionId,
-     moves:matchMoves
-    }
-   }
+   {body:{
+    action:"finish",
+    session_id:serverSessionId,
+    moves:matchMoves
+   }}
   );
 
   if(error)throw error;
@@ -257,22 +255,51 @@ async function finish(result){
  updateScores();
  render();
 
- if(serverSessionId){
-  await submitServerMatch(
-   result.player==="X"?"win":
-   result.player==="O"?"loss":"draw"
-  );
- }
+ if(serverSessionId)await submitServerMatch();
 }
 
-function minimax(b,isMax,depth){
+function evaluate(b){
  const result=winner(b);
+ if(result?.player===AI)return 100;
+ if(result?.player===HUMAN)return -100;
 
- if(result){
-  return result.player===AI?10-depth:depth-10;
+ let score=0;
+
+ for(const line of lines){
+  const values=line.map(i=>b[i]);
+  const ai=values.filter(v=>v===AI).length;
+  const human=values.filter(v=>v===HUMAN).length;
+
+  if(human===0){
+   if(ai===2)score+=8;
+   else if(ai===1)score+=2;
+  }
+
+  if(ai===0){
+   if(human===2)score-=9;
+   else if(human===1)score-=2;
+  }
  }
 
+ if(b[4]===AI)score+=3;
+ if(b[4]===HUMAN)score-=3;
+
+ for(const i of [0,2,6,8]){
+  if(b[i]===AI)score+=1;
+  if(b[i]===HUMAN)score-=1;
+ }
+
+ return score;
+}
+
+function minimax(b,isMax,depth,limit){
+ const result=winner(b);
+
+ if(result?.player===AI)return 100-depth;
+ if(result?.player===HUMAN)return depth-100;
  if(b.every(Boolean))return 0;
+
+ if(depth>=limit)return evaluate(b);
 
  let best=isMax?-Infinity:Infinity;
 
@@ -280,7 +307,7 @@ function minimax(b,isMax,depth){
   if(b[i])continue;
 
   b[i]=isMax?AI:HUMAN;
-  const value=minimax(b,!isMax,depth+1);
+  const value=minimax(b,!isMax,depth+1,limit);
   b[i]="";
 
   best=isMax?Math.max(best,value):Math.min(best,value);
@@ -289,74 +316,54 @@ function minimax(b,isMax,depth){
  return best;
 }
 
-function chooseHardMove(){
+function bestMoves(limit){
  let best=-Infinity;
- let moves=[];
+ const choices=[];
 
  for(let i=0;i<9;i++){
   if(board[i])continue;
 
   board[i]=AI;
-  const value=minimax(board,false,0);
+  const score=minimax(board,false,0,limit);
   board[i]="";
 
-  if(value>best){
-   best=value;
-   moves=[i];
-  }else if(value===best){
-   moves.push(i);
+  if(score>best){
+   best=score;
+   choices.length=0;
+   choices.push(i);
+  }else if(score===best){
+   choices.push(i);
   }
  }
 
- return moves[Math.floor(Math.random()*moves.length)];
-}
-
-function immediateMove(player){
- for(let i=0;i<9;i++){
-  if(board[i])continue;
-
-  board[i]=player;
-  const won=!!winner(board);
-  board[i]="";
-
-  if(won)return i;
- }
-
- return null;
-}
-
-function chooseMediumMove(){
- const win=immediateMove(AI);
- if(win!==null)return win;
-
- const block=immediateMove(HUMAN);
- if(block!==null)return block;
-
- if(!board[4])return 4;
-
- const corners=[0,2,6,8].filter(i=>!board[i]);
-
- if(corners.length){
-  return corners[Math.floor(Math.random()*corners.length)];
- }
-
- const available=board.map((v,i)=>v?null:i).filter(v=>v!==null);
- return available[Math.floor(Math.random()*available.length)];
+ return choices;
 }
 
 function chooseEasyMove(){
- const available=board.map((v,i)=>v?null:i).filter(v=>v!==null);
+ const available=board
+  .map((v,i)=>v?null:i)
+  .filter(v=>v!==null);
+
  return available[Math.floor(Math.random()*available.length)];
+}
+
+function chooseMediumMove(){
+ const choices=bestMoves(3);
+ return choices[Math.floor(Math.random()*choices.length)];
+}
+
+function chooseHardMove(){
+ const choices=bestMoves(9);
+ return choices[Math.floor(Math.random()*choices.length)];
 }
 
 function computerMove(){
  if(gameOver)return;
 
  let move;
- const level=difficulty.value;
 
- if(level==="easy")move=chooseEasyMove();
- else if(level==="medium")move=chooseMediumMove();
+ if(difficulty.value==="easy")move=chooseEasyMove();
+ else if(difficulty.value==="medium")move=chooseMediumMove();
  else move=chooseHardMove();
 
  if(move===undefined)return;
@@ -384,7 +391,7 @@ function computerMove(){
 }
 
 async function playerMove(index){
- if(gameOver||thinking||submitting||board[index])return;
+ if(gameOver||thinking||submitting||startingSession||board[index])return;
 
  if(matchMoves.length===0){
   await startServerMatch();
@@ -423,6 +430,7 @@ function restartGame(){
  gameOver=false;
  thinking=false;
  submitting=false;
+ startingSession=false;
 
  matchMoves=[];
  serverSessionId=null;
@@ -431,10 +439,19 @@ function restartGame(){
  statusBox.innerHTML="<span>YOUR TURN 🔴</span>";
 }
 
+function updateLevelInfo(){
+ const descriptions={
+  easy:"Easy: The computer makes random moves and often misses winning opportunities.",
+  medium:"Medium: The computer looks ahead three moves and uses tactical decisions.",
+  hard:"Hard: The computer searches the full game and plays optimally."
+ };
+
+ levelInfo.textContent=descriptions[difficulty.value];
+}
+
 async function initializeGame(){
  try{
   const {data,error}=await window.uhqSupabase.auth.getSession();
-
   if(error)throw error;
 
   signedIn=!!data.session;
@@ -444,7 +461,6 @@ async function initializeGame(){
   }else{
    statusBox.textContent="Casual mode: sign in to record a server match.";
   }
-
  }catch(error){
   console.error("Authentication check failed:",error);
   statusBox.textContent="Casual mode: match recording unavailable.";
@@ -465,10 +481,14 @@ document.getElementById("reset").addEventListener("click",()=>{
  restartGame();
 });
 
-difficulty.addEventListener("change",restartGame);
+difficulty.addEventListener("change",()=>{
+ restartGame();
+ updateLevelInfo();
+});
 
 render();
 updateScores();
+updateLevelInfo();
 initializeGame();
 </script>
 </body>
