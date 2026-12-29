@@ -144,7 +144,19 @@ a{color:inherit;text-decoration:none}
  </div>
  <i class="fa-solid fa-gamepad hero-icon"></i>
 </section>
-
+<section class="section">
+ <div class="panel" style="display:flex;align-items:center;gap:14px">
+  <img id="playerAvatar"
+       src="https://placehold.co/70x70/252c38/ffffff?text=U"
+       alt="Player profile"
+       style="width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #e32636">
+  <div style="min-width:0">
+   <div class="eyebrow">YOUR PLAYER ACCOUNT</div>
+   <h3 id="playerName" style="margin:6px 0;font-size:17px">Loading account...</h3>
+   <div id="playerUsername" class="muted">Connecting to UNITED HQ</div>
+  </div>
+ </div>
+</section>
 <section class="section">
  <div class="section-heading">
   <div><div class="eyebrow">YOUR GAMING OVERVIEW</div><h3>Championship Centre</h3></div>
@@ -306,5 +318,51 @@ a{color:inherit;text-decoration:none}
  <a href="games.html" class="active"><i class="fa-solid fa-gamepad"></i> Games</a>
  <a href="fan-chat.html"><i class="fa-solid fa-comments"></i> Chat</a>
 </nav>
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-client.js?v=3"></script>
+
+<script>
+(async function loadGamingPlayer(){
+ const db = window.uhqSupabase;
+
+ const nameBox = document.getElementById('playerName');
+ const usernameBox = document.getElementById('playerUsername');
+ const avatarBox = document.getElementById('playerAvatar');
+
+ try {
+  const {data:{user},error:authError} = await db.auth.getUser();
+
+  if(authError || !user){
+   nameBox.textContent = 'Guest Player';
+   usernameBox.innerHTML =
+    '<a href="account.html?next=games.html" style="color:#ff5269">Sign in to join the competition</a>';
+   return;
+  }
+
+  const {data:profile,error} = await db
+   .from('uhq_profiles')
+   .select('full_name,username,avatar_url')
+   .eq('id',user.id)
+   .maybeSingle();
+
+  if(error) throw error;
+
+  const fullName = profile?.full_name || 'UNITED Supporter';
+  const username = profile?.username || user.email || 'Player';
+
+  nameBox.textContent = fullName;
+  usernameBox.textContent = '@' + username;
+
+  if(profile?.avatar_url){
+   avatarBox.src = profile.avatar_url;
+  }
+
+ } catch(error) {
+  console.error('Gaming account error:',error);
+  nameBox.textContent = 'Account unavailable';
+  usernameBox.textContent = 'Please refresh the page.';
+ }
+})();
+</script>
 </body>
 </html>
