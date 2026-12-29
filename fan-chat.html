@@ -833,6 +833,15 @@ attachmentMenu.onclick = e => {
   attachmentMenu.hidden = true;
   fileInput.click();
 };
+ document.addEventListener('click', e => {
+  if (
+    !attachmentMenu.hidden &&
+    !attachmentMenu.contains(e.target) &&
+    !$('attachBtn').contains(e.target)
+  ) {
+    attachmentMenu.hidden = true;
+  }
+});
 const emojiPanel = $('emojiPanel');
 
 emojiPanel.style.display = 'none';
