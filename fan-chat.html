@@ -515,6 +515,22 @@ body.chat-light .inside-btn {
   font-size: 23px;
   flex-shrink: 0;
 }
+ .media-load-button {
+  width: 100%;
+  min-height: 65px;
+  padding: 15px;
+  border: 1px solid #34465c;
+  border-radius: 12px;
+  background: #172536;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.media-load-button:disabled {
+  opacity: 0.65;
+}
 </style>
 </head>
 <body>
@@ -638,61 +654,86 @@ async function loadVoicePlayers() {
 
     item.replaceWith(audio);
   }
-  }async function loadAttachmentPlayers() {
+  }
+ async function loadAttachmentPlayers() {
   const items = document.querySelectorAll('[data-attachment]');
 
   for (const item of items) {
     if (item.dataset.loaded) continue;
     item.dataset.loaded = 'yes';
 
-    try {
-      const path = item.dataset.attachment;
-      const name = item.dataset.name || 'Attachment';
-      const mime = item.dataset.mime || '';
+    const path = item.dataset.attachment;
+    const name = item.dataset.name || 'Attachment';
+    const mime = item.dataset.mime || '';
 
-      const result = await db.storage
-        .from('uhq-chat-attachments')
-        .createSignedUrl(path, 3600);
+    if (mime.startsWith('image/') || mime.startsWith('video/')) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'media-load-button';
+      button.textContent = mime.startsWith('image/')
+        ? '▧  Tap to load photo'
+        : '▶  Tap to load video';
 
-      if (result.error) {
-        item.textContent =
-          'Attachment error: ' + result.error.message;
-        continue;
-      }
+      button.onclick = async () => {
+        button.disabled = true;
+        button.textContent = 'Loading…';
 
-      const url = result.data.signedUrl;
+        try {
+          const result = await db.storage
+            .from('uhq-chat-attachments')
+            .createSignedUrl(path, 3600);
 
-      if (mime.startsWith('image/')) {
-        const img = document.createElement('img');
-        img.src = url;
-        img.alt = name;
-        img.loading = 'lazy';
-        item.replaceChildren(img);
+          if (result.error) throw result.error;
 
-      } else if (mime.startsWith('video/')) {
-        const video = document.createElement('video');
-        video.src = url;
-        video.controls = true;
-        video.playsInline = true;
-        video.preload = 'metadata';
-        item.replaceChildren(video);
+          const url = result.data.signedUrl;
 
-      } else {
+          if (mime.startsWith('image/')) {
+            const img = document.createElement('img');
+            img.src = url;
+            img.alt = name;
+            img.loading = 'lazy';
+            item.replaceChildren(img);
+          } else {
+            const video = document.createElement('video');
+            video.src = url;
+            video.controls = true;
+            video.playsInline = true;
+            video.preload = 'none';
+            item.replaceChildren(video);
+          }
+
+        } catch (error) {
+          button.disabled = false;
+          button.textContent = 'Tap to retry';
+          notice('Media could not load: ' + error.message);
+        }
+      };
+
+      item.replaceChildren(button);
+
+    } else {
+      try {
+        const result = await db.storage
+          .from('uhq-chat-attachments')
+          .createSignedUrl(path, 3600);
+
+        if (result.error) throw result.error;
+
         const link = document.createElement('a');
         link.className = 'attachment-download';
-        link.href = url;
+        link.href = result.data.signedUrl;
         link.target = '_blank';
         link.rel = 'noopener';
         link.textContent = '📄 ' + name + ' — Open or download';
-        item.replaceChildren(link);
-      }
 
-    } catch (error) {
-      item.textContent =
-        'Attachment error: ' + (error.message || 'Unknown error');
+        item.replaceChildren(link);
+
+      } catch (error) {
+        item.textContent = 'Attachment unavailable';
+      }
     }
   }
-}
+ }
 
 function addMessage(m, p = {}, reply = null) {
   if (known.has(m.id)) return;
