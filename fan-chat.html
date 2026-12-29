@@ -396,42 +396,38 @@ body.chat-light .inside-btn {
 
 .attachment-menu button span {
   font-size:20px;
-}
- .attachment-menu {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 1000;
+ }.attachment-menu {
+  position: relative;
+  flex-shrink: 0;
   width: 100%;
-  box-sizing: border-box;
-  padding: 12px 16px calc(24px + env(safe-area-inset-bottom));
+  padding: 10px 12px 16px;
   background: #111820;
   border-top: 1px solid #303a46;
-  border-radius: 22px 22px 0 0;
+  border-radius: 18px 18px 0 0;
+  animation: attachmentSlideUp .22s ease-out;
 }
 
 .attachment-menu[hidden] {
   display: none !important;
 }
 
-.composer {
-  position: relative;
-  z-index: 1002;
+@keyframes attachmentSlideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
 }
 
 .sheet-handle {
-  width: 38px;
+  width: 36px;
   height: 4px;
   background: #89939e;
   border-radius: 5px;
-  margin: 0 auto 22px;
+  margin: 0 auto 16px;
 }
 
 .attachment-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 22px 8px;
+  gap: 15px 5px;
 }
 
 .attachment-grid button,
@@ -442,32 +438,30 @@ body.chat-light .inside-btn {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  font-size: 12px;
+  gap: 6px;
+  font-size: 11px;
+  padding: 2px;
 }
 
 .file-icon {
-  width: 58px;
-  height: 58px;
+  width: 44px;
+  height: 44px;
   border: 1px solid #303a46;
-  border-radius: 20px;
+  border-radius: 15px;
   display: grid;
   place-items: center;
-  font-size: 28px;
+  font-size: 23px;
   background: #18212b;
 }
 
-.purple { color: #a77aff; }
-.blue { color: #168cff; }
-.grey { color: #66838b; }
-.yellow { color: #ffc044; }
-.green { color: #00c99a; }
-.cyan { color: #00aeea; }
-.orange { color: #ffae35; }
-.pink { color: #f23891; }
-
 .camera-option {
-  margin: 24px auto 0;
+  margin: 14px auto 0;
+}
+
+.composer {
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
  }
 </style>
 </head>
