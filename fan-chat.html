@@ -563,9 +563,13 @@ msgInput.addEventListener('input', updateComposer);
 updateComposer();
 
 $('attachBtn').onclick = () => $('fileInput').click();
+const emojiPanel = $('emojiPanel');
+
+emojiPanel.style.display = 'none';
 
 $('emojiBtn').onclick = () => {
-  $('emojiPanel').hidden = !$('emojiPanel').hidden;
+  const isClosed = emojiPanel.style.display === 'none';
+  emojiPanel.style.display = isClosed ? 'flex' : 'none';
 };
 
 $('emojiPanel').onclick = e => {
