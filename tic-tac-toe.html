@@ -6,117 +6,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Football Tic-Tac-Toe | UNITED HQ</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- background:#090b10;
- color:#fff;
- font-family:Arial,sans-serif;
- min-height:100vh;
-}
-header{
- display:flex;
- justify-content:space-between;
- align-items:center;
- padding:18px 6%;
- border-bottom:1px solid #252a34;
-}
+body{margin:0;background:#090b10;color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 6%;border-bottom:1px solid #252a34}
 .logo{font-size:20px;font-weight:900;letter-spacing:1px}
 .logo span{color:#e32636}
-header a{
- color:#fff;text-decoration:none;
- background:#202530;padding:11px 16px;
- border-radius:9px;font-size:13px;
-}
-main{
- width:min(650px,92%);
- margin:35px auto;
- text-align:center;
-}
-.tag{
- color:#ff4858;
- font-size:11px;
- letter-spacing:3px;
- font-weight:bold;
-}
+header a{color:#fff;text-decoration:none;background:#202530;padding:11px 16px;border-radius:9px;font-size:13px}
+main{width:min(650px,92%);margin:35px auto;text-align:center}
+.tag{color:#ff4858;font-size:11px;letter-spacing:3px;font-weight:bold}
 h1{font-size:clamp(27px,6vw,42px);margin:12px 0}
 .subtitle{color:#9ca4b3;font-size:14px}
-.scoreboard{
- display:grid;
- grid-template-columns:1fr 1fr 1fr;
- gap:10px;margin:28px 0;
-}
-.score{
- background:#151a23;
- border:1px solid #292f3a;
- border-radius:13px;
- padding:15px 5px;
-}
-.score strong{display:block;font-size:27px;margin-bottom:5px}
-.score small{color:#aab2c0;font-size:11px}
-.score.home strong{color:#ff4657}
-.score.away strong{color:#dce3ed}
-.status{
- background:#171d27;
- border:1px solid #303847;
- border-radius:12px;
- padding:15px;
- margin-bottom:18px;
- color:#dce3ed;
- font-weight:bold;
-}
+.scoreboard{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:26px 0}
+.score{background:#151a23;border:1px solid #292f3a;border-radius:12px;padding:13px 4px}
+.score strong{display:block;font-size:25px;margin-bottom:5px}
+.score small{color:#aab2c0;font-size:10px}
+.score.points strong{color:#f5c451}
+.score.wins strong{color:#ff4657}
+.settings{background:#151a23;border:1px solid #292f3a;border-radius:13px;padding:16px;margin-bottom:18px;text-align:left}
+.settings label{display:block;color:#aab2c0;font-size:12px;margin-bottom:9px}
+select{width:100%;padding:12px;background:#222936;color:#fff;border:1px solid #3b4555;border-radius:9px;font-size:14px}
+.status{background:#171d27;border:1px solid #303847;border-radius:12px;padding:15px;margin-bottom:18px;color:#dce3ed;font-weight:bold}
 .status span{color:#ff4657}
-.board{
- display:grid;
- grid-template-columns:repeat(3,1fr);
- gap:10px;
- width:min(390px,100%);
- margin:0 auto;
-}
-.cell{
- aspect-ratio:1;
- border:1px solid #303847;
- border-radius:15px;
- background:#171d27;
- color:white;
- font-size:clamp(38px,12vw,65px);
- font-weight:900;
- cursor:pointer;
- transition:.2s;
-}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(390px,100%);margin:0 auto}
+.cell{aspect-ratio:1;border:1px solid #303847;border-radius:15px;background:#171d27;color:white;font-size:clamp(38px,12vw,65px);font-weight:900;cursor:pointer;transition:.2s}
 .cell:active{transform:scale(.96)}
 .cell:disabled{cursor:default}
-.cell.home{color:#ff4657}
-.cell.away{color:#e2e8f0}
-.cell.winner{
- background:#263a2c;
- border:2px solid #57d879;
-}
-.controls{
- display:flex;
- justify-content:center;
- gap:10px;
- flex-wrap:wrap;
- margin:24px 0;
-}
-button.action{
- border:0;border-radius:10px;
- padding:13px 20px;
- font-weight:bold;cursor:pointer;
-}
+.cell.player{color:#ff4657}
+.cell.computer{color:#dce3ed}
+.cell.winner{background:#263a2c;border:2px solid #57d879}
+.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:24px 0}
+.action{border:0;border-radius:10px;padding:13px 20px;font-weight:bold;cursor:pointer}
 .primary{background:#e32636;color:white}
 .secondary{background:#222936;color:white}
-.note{
- color:#7f8999;font-size:12px;
- margin-top:25px;line-height:1.6
-}
+.note{color:#7f8999;font-size:12px;margin-top:25px;line-height:1.7}
 </style>
 </head>
-
 <body>
-
 <header>
  <div class="logo">UNITED <span>HQ</span></div>
  <a href="games.html"><i class="fa-solid fa-arrow-left"></i> Games Arcade</a>
@@ -125,26 +51,25 @@ button.action{
 <main>
  <div class="tag">UNITED HQ GAMING ARENA</div>
  <h1>FOOTBALL TIC-TAC-TOE</h1>
- <p class="subtitle">Think ahead. Make your move. Take the win.</p>
+ <p class="subtitle">Challenge the computer. Earn your victory.</p>
 
  <section class="scoreboard">
-  <div class="score home">
-   <strong id="homeScore">0</strong>
-   <small>🔴 HOME WINS</small>
-  </div>
-  <div class="score">
-   <strong id="drawScore">0</strong>
-   <small>DRAWS</small>
-  </div>
-  <div class="score away">
-   <strong id="awayScore">0</strong>
-   <small>⚫ AWAY WINS</small>
-  </div>
+  <div class="score wins"><strong id="wins">0</strong><small>YOUR WINS</small></div>
+  <div class="score"><strong id="draws">0</strong><small>DRAWS</small></div>
+  <div class="score"><strong id="losses">0</strong><small>LOSSES</small></div>
+  <div class="score points"><strong id="points">0</strong><small>SESSION POINTS</small></div>
  </section>
 
- <div class="status" id="status">
-  <span>HOME 🔴</span> — YOUR TURN
+ <div class="settings">
+  <label for="difficulty">COMPUTER DIFFICULTY</label>
+  <select id="difficulty">
+   <option value="easy">Easy</option>
+   <option value="medium" selected>Medium</option>
+   <option value="hard">Hard</option>
+  </select>
  </div>
+
+ <div class="status" id="status"><span>YOUR TURN 🔴</span></div>
 
  <section class="board" id="board">
   <button class="cell" data-index="0"></button>
@@ -159,133 +84,248 @@ button.action{
  </section>
 
  <div class="controls">
-  <button class="action primary" id="restart">
-   <i class="fa-solid fa-rotate-right"></i> Play Again
-  </button>
-  <button class="action secondary" id="reset">
-   Reset Scores
-  </button>
+  <button class="action primary" id="restart"><i class="fa-solid fa-rotate-right"></i> Play Again</button>
+  <button class="action secondary" id="reset">Reset Session</button>
  </div>
 
  <p class="note">
-  Two-player mode · Take turns on the same device.<br>
-  Get three matching symbols in a row, column or diagonal to win.
+  YOU 🔴 vs COMPUTER ⚫<br>
+  Win: +3 session points · Draw: 0 · Loss: 0<br>
+  These are local session scores, not official competition points.
  </p>
 </main>
 
 <script>
 const cells=[...document.querySelectorAll(".cell")];
 const statusBox=document.getElementById("status");
+const difficulty=document.getElementById("difficulty");
 
-let board=["","","","","","","","",""];
-let current="X";
+const HUMAN="X";
+const AI="O";
+
+let board=Array(9).fill("");
 let gameOver=false;
+let thinking=false;
+let scores={wins:0,draws:0,losses:0,points:0};
+let computerTimer=null;
 
-let scores={home:0,away:0,draw:0};
-
-const wins=[
+const lines=[
  [0,1,2],[3,4,5],[6,7,8],
  [0,3,6],[1,4,7],[2,5,8],
  [0,4,8],[2,4,6]
 ];
 
-function updateScores(){
- document.getElementById("homeScore").textContent=scores.home;
- document.getElementById("awayScore").textContent=scores.away;
- document.getElementById("drawScore").textContent=scores.draw;
-}
-
-function updateStatus(){
- if(gameOver)return;
-
- statusBox.innerHTML=current==="X"
- ?'<span>HOME 🔴</span> — YOUR TURN'
- :'AWAY ⚫ — YOUR TURN';
-}
-
-function checkWinner(){
- for(const combination of wins){
-  const [a,b,c]=combination;
-
-  if(board[a] && board[a]===board[b] && board[a]===board[c]){
-   return combination;
+function winner(b){
+ for(const line of lines){
+  const [a,c,d]=line;
+  if(b[a] && b[a]===b[c] && b[a]===b[d]){
+   return {player:b[a],line};
   }
  }
  return null;
 }
 
-function play(index){
- if(gameOver || board[index])return;
+function render(){
+ cells.forEach((cell,i)=>{
+  cell.textContent=board[i]==="X"?"X":board[i]==="O"?"O":"";
+  cell.className="cell";
+  if(board[i]==="X")cell.classList.add("player");
+  if(board[i]==="O")cell.classList.add("computer");
+  cell.disabled=gameOver||thinking||!!board[i];
+ });
+}
 
- board[index]=current;
+function updateScores(){
+ document.getElementById("wins").textContent=scores.wins;
+ document.getElementById("draws").textContent=scores.draws;
+ document.getElementById("losses").textContent=scores.losses;
+ document.getElementById("points").textContent=scores.points;
+}
 
- const cell=cells[index];
- cell.textContent=current==="X"?"X":"O";
- cell.classList.add(current==="X"?"home":"away");
- cell.disabled=true;
+function finish(result){
+ gameOver=true;
+ thinking=false;
 
- const winningLine=checkWinner();
+ if(result.player==="X"){
+  scores.wins++;
+  scores.points+=3;
+  statusBox.innerHTML="<span>YOU WIN! 🔴</span> Brilliant play!";
+ }else if(result.player==="O"){
+  scores.losses++;
+  statusBox.textContent="COMPUTER WINS ⚫ Try again!";
+ }else{
+  scores.draws++;
+  statusBox.textContent="IT'S A DRAW! 🤝";
+ }
 
- if(winningLine){
-  gameOver=true;
+ if(result.line){
+  result.line.forEach(i=>cells[i].classList.add("winner"));
+ }
 
-  winningLine.forEach(i=>{
-   cells[i].classList.add("winner");
-  });
+ render();
+ updateScores();
+}
 
-  if(current==="X"){
-   scores.home++;
-   statusBox.innerHTML="<span>HOME 🔴 WINS!</span> Great play!";
-  }else{
-   scores.away++;
-   statusBox.textContent="AWAY ⚫ WINS! Great play!";
+function minimax(b,isMax,depth){
+ const result=winner(b);
+
+ if(result){
+  return result.player===AI?10-depth:depth-10;
+ }
+
+ if(b.every(Boolean))return 0;
+
+ let best=isMax?-Infinity:Infinity;
+
+ for(let i=0;i<9;i++){
+  if(b[i])continue;
+
+  b[i]=isMax?AI:HUMAN;
+  const value=minimax(b,!isMax,depth+1);
+  b[i]="";
+
+  best=isMax?Math.max(best,value):Math.min(best,value);
+ }
+ return best;
+}
+
+function chooseHardMove(){
+ let best=-Infinity;
+ let moves=[];
+
+ for(let i=0;i<9;i++){
+  if(board[i])continue;
+
+  board[i]=AI;
+  const value=minimax(board,false,0);
+  board[i]="";
+
+  if(value>best){
+   best=value;
+   moves=[i];
+  }else if(value===best){
+   moves.push(i);
   }
+ }
+ return moves[Math.floor(Math.random()*moves.length)];
+}
 
-  updateScores();
-  cells.forEach(c=>c.disabled=true);
+function immediateMove(player){
+ for(let i=0;i<9;i++){
+  if(board[i])continue;
+  board[i]=player;
+  const won=!!winner(board);
+  board[i]="";
+  if(won)return i;
+ }
+ return null;
+}
+
+function chooseMediumMove(){
+ const win=immediateMove(AI);
+ if(win!==null)return win;
+
+ const block=immediateMove(HUMAN);
+ if(block!==null)return block;
+
+ if(!board[4])return 4;
+
+ const corners=[0,2,6,8].filter(i=>!board[i]);
+ if(corners.length)return corners[Math.floor(Math.random()*corners.length)];
+
+ const available=board.map((v,i)=>v?null:i).filter(v=>v!==null);
+ return available[Math.floor(Math.random()*available.length)];
+}
+
+function chooseEasyMove(){
+ const available=board.map((v,i)=>v?null:i).filter(v=>v!==null);
+ return available[Math.floor(Math.random()*available.length)];
+}
+
+function computerMove(){
+ if(gameOver)return;
+
+ let move;
+ const level=difficulty.value;
+
+ if(level==="easy")move=chooseEasyMove();
+ else if(level==="medium")move=chooseMediumMove();
+ else move=chooseHardMove();
+
+ if(move===undefined)return;
+
+ board[move]=AI;
+ thinking=false;
+
+ const result=winner(board);
+ if(result){
+  render();
+  finish(result);
   return;
  }
 
  if(board.every(Boolean)){
-  gameOver=true;
-  scores.draw++;
-  updateScores();
-  statusBox.textContent="IT'S A DRAW! 🤝";
+  render();
+  finish({player:null});
   return;
  }
 
- current=current==="X"?"O":"X";
- updateStatus();
+ render();
+ statusBox.innerHTML="<span>YOUR TURN 🔴</span>";
+}
+
+function playerMove(index){
+ if(gameOver||thinking||board[index])return;
+
+ board[index]=HUMAN;
+
+ const result=winner(board);
+ if(result){
+  render();
+  finish(result);
+  return;
+ }
+
+ if(board.every(Boolean)){
+  render();
+  finish({player:null});
+  return;
+ }
+
+ thinking=true;
+ render();
+ statusBox.textContent="COMPUTER IS THINKING... ⚫";
+
+ computerTimer=setTimeout(computerMove,550);
 }
 
 function restartGame(){
- board=["","","","","","","","",""];
- current="X";
+ clearTimeout(computerTimer);
+ board=Array(9).fill("");
  gameOver=false;
-
- cells.forEach(cell=>{
-  cell.textContent="";
-  cell.disabled=false;
-  cell.className="cell";
- });
-
- updateStatus();
+ thinking=false;
+ render();
+ statusBox.innerHTML="<span>YOUR TURN 🔴</span>";
 }
 
 cells.forEach(cell=>{
  cell.addEventListener("click",()=>{
-  play(Number(cell.dataset.index));
+  playerMove(Number(cell.dataset.index));
  });
 });
 
 document.getElementById("restart").addEventListener("click",restartGame);
 
 document.getElementById("reset").addEventListener("click",()=>{
- scores={home:0,away:0,draw:0};
+ scores={wins:0,draws:0,losses:0,points:0};
  updateScores();
  restartGame();
 });
-</script>
 
+difficulty.addEventListener("change",restartGame);
+
+render();
+updateScores();
+</script>
 </body>
 </html>
