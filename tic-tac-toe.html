@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Football Tic-Tac-Toe | UNITED HQ</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#090b10;
+ color:#fff;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+}
+header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:18px 6%;
+ border-bottom:1px solid #252a34;
+}
+.logo{font-size:20px;font-weight:900;letter-spacing:1px}
+.logo span{color:#e32636}
+header a{
+ color:#fff;text-decoration:none;
+ background:#202530;padding:11px 16px;
+ border-radius:9px;font-size:13px;
+}
+main{
+ width:min(650px,92%);
+ margin:35px auto;
+ text-align:center;
+}
+.tag{
+ color:#ff4858;
+ font-size:11px;
+ letter-spacing:3px;
+ font-weight:bold;
+}
+h1{font-size:clamp(27px,6vw,42px);margin:12px 0}
+.subtitle{color:#9ca4b3;font-size:14px}
+.scoreboard{
+ display:grid;
+ grid-template-columns:1fr 1fr 1fr;
+ gap:10px;margin:28px 0;
+}
+.score{
+ background:#151a23;
+ border:1px solid #292f3a;
+ border-radius:13px;
+ padding:15px 5px;
+}
+.score strong{display:block;font-size:27px;margin-bottom:5px}
+.score small{color:#aab2c0;font-size:11px}
+.score.home strong{color:#ff4657}
+.score.away strong{color:#dce3ed}
+.status{
+ background:#171d27;
+ border:1px solid #303847;
+ border-radius:12px;
+ padding:15px;
+ margin-bottom:18px;
+ color:#dce3ed;
+ font-weight:bold;
+}
+.status span{color:#ff4657}
+.board{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:10px;
+ width:min(390px,100%);
+ margin:0 auto;
+}
+.cell{
+ aspect-ratio:1;
+ border:1px solid #303847;
+ border-radius:15px;
+ background:#171d27;
+ color:white;
+ font-size:clamp(38px,12vw,65px);
+ font-weight:900;
+ cursor:pointer;
+ transition:.2s;
+}
+.cell:active{transform:scale(.96)}
+.cell:disabled{cursor:default}
+.cell.home{color:#ff4657}
+.cell.away{color:#e2e8f0}
+.cell.winner{
+ background:#263a2c;
+ border:2px solid #57d879;
+}
+.controls{
+ display:flex;
+ justify-content:center;
+ gap:10px;
+ flex-wrap:wrap;
+ margin:24px 0;
+}
+button.action{
+ border:0;border-radius:10px;
+ padding:13px 20px;
+ font-weight:bold;cursor:pointer;
+}
+.primary{background:#e32636;color:white}
+.secondary{background:#222936;color:white}
+.note{
+ color:#7f8999;font-size:12px;
+ margin-top:25px;line-height:1.6
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">UNITED <span>HQ</span></div>
+ <a href="games.html"><i class="fa-solid fa-arrow-left"></i> Games Arcade</a>
+</header>
+
+<main>
+ <div class="tag">UNITED HQ GAMING ARENA</div>
+ <h1>FOOTBALL TIC-TAC-TOE</h1>
+ <p class="subtitle">Think ahead. Make your move. Take the win.</p>
+
+ <section class="scoreboard">
+  <div class="score home">
+   <strong id="homeScore">0</strong>
+   <small>🔴 HOME WINS</small>
+  </div>
+  <div class="score">
+   <strong id="drawScore">0</strong>
+   <small>DRAWS</small>
+  </div>
+  <div class="score away">
+   <strong id="awayScore">0</strong>
+   <small>⚫ AWAY WINS</small>
+  </div>
+ </section>
+
+ <div class="status" id="status">
+  <span>HOME 🔴</span> — YOUR TURN
+ </div>
+
+ <section class="board" id="board">
+  <button class="cell" data-index="0"></button>
+  <button class="cell" data-index="1"></button>
+  <button class="cell" data-index="2"></button>
+  <button class="cell" data-index="3"></button>
+  <button class="cell" data-index="4"></button>
+  <button class="cell" data-index="5"></button>
+  <button class="cell" data-index="6"></button>
+  <button class="cell" data-index="7"></button>
+  <button class="cell" data-index="8"></button>
+ </section>
+
+ <div class="controls">
+  <button class="action primary" id="restart">
+   <i class="fa-solid fa-rotate-right"></i> Play Again
+  </button>
+  <button class="action secondary" id="reset">
+   Reset Scores
+  </button>
+ </div>
+
+ <p class="note">
+  Two-player mode · Take turns on the same device.<br>
+  Get three matching symbols in a row, column or diagonal to win.
+ </p>
+</main>
+
+<script>
+const cells=[...document.querySelectorAll(".cell")];
+const statusBox=document.getElementById("status");
+
+let board=["","","","","","","","",""];
+let current="X";
+let gameOver=false;
+
+let scores={home:0,away:0,draw:0};
+
+const wins=[
+ [0,1,2],[3,4,5],[6,7,8],
+ [0,3,6],[1,4,7],[2,5,8],
+ [0,4,8],[2,4,6]
+];
+
+function updateScores(){
+ document.getElementById("homeScore").textContent=scores.home;
+ document.getElementById("awayScore").textContent=scores.away;
+ document.getElementById("drawScore").textContent=scores.draw;
+}
+
+function updateStatus(){
+ if(gameOver)return;
+
+ statusBox.innerHTML=current==="X"
+ ?'<span>HOME 🔴</span> — YOUR TURN'
+ :'AWAY ⚫ — YOUR TURN';
+}
+
+function checkWinner(){
+ for(const combination of wins){
+  const [a,b,c]=combination;
+
+  if(board[a] && board[a]===board[b] && board[a]===board[c]){
+   return combination;
+  }
+ }
+ return null;
+}
+
+function play(index){
+ if(gameOver || board[index])return;
+
+ board[index]=current;
+
+ const cell=cells[index];
+ cell.textContent=current==="X"?"X":"O";
+ cell.classList.add(current==="X"?"home":"away");
+ cell.disabled=true;
+
+ const winningLine=checkWinner();
+
+ if(winningLine){
+  gameOver=true;
+
+  winningLine.forEach(i=>{
+   cells[i].classList.add("winner");
+  });
+
+  if(current==="X"){
+   scores.home++;
+   statusBox.innerHTML="<span>HOME 🔴 WINS!</span> Great play!";
+  }else{
+   scores.away++;
+   statusBox.textContent="AWAY ⚫ WINS! Great play!";
+  }
+
+  updateScores();
+  cells.forEach(c=>c.disabled=true);
+  return;
+ }
+
+ if(board.every(Boolean)){
+  gameOver=true;
+  scores.draw++;
+  updateScores();
+  statusBox.textContent="IT'S A DRAW! 🤝";
+  return;
+ }
+
+ current=current==="X"?"O":"X";
+ updateStatus();
+}
+
+function restartGame(){
+ board=["","","","","","","","",""];
+ current="X";
+ gameOver=false;
+
+ cells.forEach(cell=>{
+  cell.textContent="";
+  cell.disabled=false;
+  cell.className="cell";
+ });
+
+ updateStatus();
+}
+
+cells.forEach(cell=>{
+ cell.addEventListener("click",()=>{
+  play(Number(cell.dataset.index));
+ });
+});
+
+document.getElementById("restart").addEventListener("click",restartGame);
+
+document.getElementById("reset").addEventListener("click",()=>{
+ scores={home:0,away:0,draw:0};
+ updateScores();
+ restartGame();
+});
+</script>
+
+</body>
+</html>
