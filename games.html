@@ -49,7 +49,7 @@ a{color:inherit;text-decoration:none}
 .section-heading h3{font-size:17px;margin:5px 0}
 .eyebrow{color:#ff687d;font-size:10px;letter-spacing:1.8px;font-weight:800}
 .muted{color:var(--muted);font-size:11px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .stat{background:var(--panel);border:1px solid var(--line);padding:17px;border-radius:13px}
 .stat i{color:#ff5269;font-size:19px}
 .stat strong{display:block;font-size:23px;margin:12px 0 5px}
@@ -110,6 +110,7 @@ a{color:inherit;text-decoration:none}
  .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:10;background:#11151d;border-top:1px solid var(--line);justify-content:space-around;padding:13px 5px calc(13px + env(safe-area-inset-bottom))}
  .mobile-nav a{color:#b5bdc9;font-size:10px}
  .mobile-nav a.active{color:#ff5269}
+ .stats{grid-template-columns:repeat(2,1fr)}
 }
 </style>
 </head>
@@ -166,6 +167,11 @@ a{color:inherit;text-decoration:none}
   <div class="stat"><i class="fa-solid fa-ranking-star"></i><strong>—</strong><small>YOUR LEAGUE RANK</small></div>
   <div class="stat"><i class="fa-solid fa-star"></i><strong>0</strong><small>COMPETITION POINTS</small></div>
   <div class="stat"><i class="fa-solid fa-trophy"></i><strong>0</strong><small>CHAMPIONSHIPS</small></div>
+ <div class="stat">
+ <i class="fa-solid fa-gamepad"></i>
+ <strong id="gamesPlayed">—</strong>
+ <small>GAMES PLAYED</small>
+ </div>
  </div>
 </section>
 
@@ -364,5 +370,33 @@ a{color:inherit;text-decoration:none}
  }
 })();
 </script>
+ <script>
+(async function loadGamesPlayed(){
+ const db = window.uhqSupabase;
+ const box = document.getElementById('gamesPlayed');
+
+ try {
+  const {data:{user},error:authError} = await db.auth.getUser();
+
+  if(authError || !user){
+   box.textContent = '—';
+   return;
+  }
+
+  const {count,error} = await db
+   .from('uhq_game_matches')
+   .select('id',{count:'exact',head:true})
+   .eq('user_id',user.id);
+
+  if(error) throw error;
+
+  box.textContent = count ?? 0;
+
+ } catch(error) {
+  console.error('Games played error:',error);
+  box.textContent = '—';
+ }
+})();
+ </script>
 </body>
 </html>
