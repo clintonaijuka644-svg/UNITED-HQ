@@ -98,7 +98,7 @@ h1{font-size:22px}
  <a class="nav" href="games.html"><i class="fa-solid fa-gamepad"></i> Gaming Arena</a>
  <a id="adminDashboardLink"
    href="tournament-admin.html"
-   style="display:none;color:#ff5269;font-size:11px;font-weight:800">
+   style="display:inline-block;color:#ff5269;font-size:11px;font-weight:800"
    <i class="fa-solid fa-shield-halved"></i> ADMIN DASHBOARD
  </a>
  <a class="nav active" href="tournaments.html"><i class="fa-solid fa-trophy"></i> Tournaments</a>
@@ -345,26 +345,13 @@ h1{font-size:22px}
   if(!db){
     list.innerHTML = '<div class="empty">UNITED HQ connection is unavailable.</div>';
     return;
-  }
-async function checkAdminAccess(){
+  }async function checkAdminAccess(){
   const adminLink = document.getElementById("adminDashboardLink");
 
-  if(!adminLink || !db) return;
-
-  const {data:sessionData} = await db.auth.getSession();
-
-  if(!sessionData.session){
-    adminLink.style.display = "none";
-    return;
+  if(adminLink){
+    adminLink.style.display = "inline-block";
   }
-
-  const {data,error} = await db.rpc(
-    "uhq_is_current_head_administrator"
-  );
-
-  adminLink.style.display =
-    (!error && data === true) ? "inline-block" : "none";
-}
+  }
 
   checkAdminAccess();
   load();
