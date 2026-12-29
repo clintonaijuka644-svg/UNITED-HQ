@@ -180,18 +180,19 @@ function chooseReply(node){
  replyBar.style.display='flex';
  $('messageInput').focus();
 }
-
 let swipe=null;
 
 $('messages').addEventListener('pointerdown',e=>{
  const node=e.target.closest('.msg');
  if(!node)return;
 
+ $('messages').setPointerCapture(e.pointerId);
+
  swipe={
-   node,
-   x:e.clientX,
-   y:e.clientY,
-   active:false
+  node,
+  x:e.clientX,
+  y:e.clientY,
+  active:false
  };
 });
 
@@ -201,11 +202,11 @@ $('messages').addEventListener('pointermove',e=>{
  const dx=e.clientX-swipe.x;
  const dy=e.clientY-swipe.y;
 
- if(dx>12&&Math.abs(dx)>Math.abs(dy)){
-   swipe.active=true;
-   swipe.node.style.transform=
-     `translateX(${Math.min(dx,75)}px)`;
-   swipe.node.style.transition='none';
+ if(dx>8 && Math.abs(dx)>Math.abs(dy)*1.2){
+  swipe.active=true;
+  swipe.node.style.transition='none';
+  swipe.node.style.transform=
+   `translateX(${Math.min(dx,85)}px)`;
  }
 });
 
@@ -216,11 +217,11 @@ $('messages').addEventListener('pointerup',e=>{
  const dy=e.clientY-swipe.y;
  const node=swipe.node;
 
- node.style.transition='transform .2s ease';
+ node.style.transition='transform .18s ease';
  node.style.transform='translateX(0)';
 
- if(swipe.active&&dx>55&&Math.abs(dy)<45){
-   chooseReply(node);
+ if(swipe.active && dx>45 && Math.abs(dy)<60){
+  chooseReply(node);
  }
 
  swipe=null;
@@ -231,6 +232,8 @@ $('messages').addEventListener('pointercancel',()=>{
  swipe.node.style.transform='translateX(0)';
  swipe=null;
 });
+
+                               
 async function start(){
  if(!db){notice('UNITED HQ account connection is unavailable.');return}
  const s=await db.auth.getSession();user=s.data?.session?.user;
