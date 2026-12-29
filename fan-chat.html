@@ -531,6 +531,30 @@ body.chat-light .inside-btn {
 .media-load-button:disabled {
   opacity: 0.65;
 }
+ .media-download-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 7px 10px;
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+.media-download-button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #0757c9;
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.media-download-button:disabled {
+  opacity: .6;
+}
 </style>
 </head>
 <body>
@@ -654,8 +678,14 @@ async function loadVoicePlayers() {
 
     item.replaceWith(audio);
   }
-  }
- async function loadAttachmentPlayers() {
+       }
+ function formatFileSize(bytes) {
+  const mb = bytes / (1024 * 1024);
+  return mb >= 1 ? mb.toFixed(1) + ' MB' :
+    Math.max(1, Math.round(bytes / 1024)) + ' KB';
+}
+
+async function loadAttachmentPlayers() {
   const items = document.querySelectorAll('[data-attachment]');
 
   for (const item of items) {
@@ -665,75 +695,85 @@ async function loadVoicePlayers() {
     const path = item.dataset.attachment;
     const name = item.dataset.name || 'Attachment';
     const mime = item.dataset.mime || '';
+    const size = Number(item.dataset.size || 0);
 
-    if (mime.startsWith('image/') || mime.startsWith('video/')) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'media-load-button';
-      button.textContent = mime.startsWith('image/')
-        ? '▧  Tap to load photo'
-        : '▶  Tap to load video';
+    try {
+      const result = await db.storage
+        .from('uhq-chat-attachments')
+        .createSignedUrl(path, 3600);
 
-      button.onclick = async () => {
-        button.disabled = true;
-        button.textContent = 'Loading…';
+      if (result.error) throw result.error;
+
+      const url = result.data.signedUrl;
+      const preview = document.createElement('div');
+
+      if (mime.startsWith('image/')) {
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = name;
+        img.loading = 'lazy';
+        preview.appendChild(img);
+
+      } else if (mime.startsWith('video/')) {
+        const video = document.createElement('video');
+        video.src = url;
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = 'metadata';
+        preview.appendChild(video);
+
+      } else {
+        preview.textContent = '📄 ' + name;
+      }
+
+      const downloadBar = document.createElement('div');
+      downloadBar.className = 'media-download-bar';
+
+      const details = document.createElement('span');
+      details.textContent = formatFileSize(size);
+
+      const download = document.createElement('button');
+      download.type = 'button';
+      download.className = 'media-download-button';
+      download.textContent = '⬇';
+
+      download.onclick = async () => {
+        download.disabled = true;
+        download.textContent = '…';
 
         try {
-          const result = await db.storage
-            .from('uhq-chat-attachments')
-            .createSignedUrl(path, 3600);
+          const response = await fetch(url);
+          if (!response.ok) throw new Error('Download failed');
 
-          if (result.error) throw result.error;
+          const blob = await response.blob();
+          const blobUrl = URL.createObjectURL(blob);
+          const link = document.createElement('a');
 
-          const url = result.data.signedUrl;
+          link.href = blobUrl;
+          link.download = name;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
 
-          if (mime.startsWith('image/')) {
-            const img = document.createElement('img');
-            img.src = url;
-            img.alt = name;
-            img.loading = 'lazy';
-            item.replaceChildren(img);
-          } else {
-            const video = document.createElement('video');
-            video.src = url;
-            video.controls = true;
-            video.playsInline = true;
-            video.preload = 'none';
-            item.replaceChildren(video);
-          }
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+          download.textContent = '✓';
 
         } catch (error) {
-          button.disabled = false;
-          button.textContent = 'Tap to retry';
-          notice('Media could not load: ' + error.message);
+          download.textContent = '⬇';
+          notice('Download failed: ' + error.message);
         }
+
+        download.disabled = false;
       };
 
-      item.replaceChildren(button);
+      downloadBar.append(details, download);
+      item.replaceChildren(preview, downloadBar);
 
-    } else {
-      try {
-        const result = await db.storage
-          .from('uhq-chat-attachments')
-          .createSignedUrl(path, 3600);
-
-        if (result.error) throw result.error;
-
-        const link = document.createElement('a');
-        link.className = 'attachment-download';
-        link.href = result.data.signedUrl;
-        link.target = '_blank';
-        link.rel = 'noopener';
-        link.textContent = '📄 ' + name + ' — Open or download';
-
-        item.replaceChildren(link);
-
-      } catch (error) {
-        item.textContent = 'Attachment unavailable';
-      }
+    } catch (error) {
+      item.textContent = 'Attachment unavailable';
     }
   }
- }
+           }
 
 function addMessage(m, p = {}, reply = null) {
   if (known.has(m.id)) return;
@@ -767,7 +807,8 @@ function addMessage(m, p = {}, reply = null) {
       esc(m.attachment_path) +
       '" data-name="' + esc(m.attachment_name) +
       '" data-mime="' + esc(m.attachment_mime) +
-      '">Loading attachment…</div>';
+'" data-size="' + Number(m.attachment_size || 0) +
+'">Loading attachment…</div>';
 
   } else {
     messageContent =
