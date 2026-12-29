@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b10">
+<title>Tournaments | UNITED HQ</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<style>
+:root{--bg:#090b10;--panel:#141821;--line:#292f3b;--red:#e32636;--white:#f6f7fa;--muted:#9ba4b3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+.shell{max-width:1200px;margin:auto;padding:22px;display:grid;grid-template-columns:200px 1fr;gap:25px}
+.sidebar{position:sticky;top:20px;height:calc(100vh - 40px);border-right:1px solid var(--line);padding-right:15px}
+.brand{font-size:22px;font-weight:900;margin:12px 0 35px}
+.brand span,h1 span{color:#ff4058}
+.nav{display:block;padding:13px;margin:5px 0;border-radius:9px;color:#c5cad3;font-size:13px}
+.nav i{width:22px}
+.nav.active,.nav:hover{background:#35121b;color:white}
+.main{min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin:8px 0 22px}
+h1{font-size:22px}
+.back{font-size:12px;color:var(--muted)}
+.hero{padding:30px;border:1px solid #51202b;border-radius:17px;background:radial-gradient(circle at 85% 20%,#b51a3540,transparent 35%),linear-gradient(115deg,#260c14,#571020 60%,#170d13);margin-bottom:25px;position:relative;overflow:hidden}
+.eyebrow{font-size:10px;letter-spacing:1.8px;color:#ff8796;font-weight:800}
+.hero h2{font-size:clamp(27px,5vw,42px);margin:12px 0 8px}
+.hero p{font-size:13px;line-height:1.7;color:#e1cbd0;max-width:570px}
+.hero-icon{position:absolute;right:30px;top:25px;font-size:100px;color:#ffffff12}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:28px 0 14px}
+.section-head h3{font-size:17px;margin:5px 0}
+.muted{color:var(--muted);font-size:11px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
+.filter{border:1px solid var(--line);background:#151a23;color:#c5cad3;border-radius:20px;padding:9px 13px;font-size:10px;font-weight:bold}
+.filter.active{background:#5a1724;border-color:#a52b40;color:white}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.card{background:linear-gradient(145deg,#171d28,#11151d);border:1px solid var(--line);border-radius:14px;padding:17px;min-width:0}
+.card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
+.game-icon{width:42px;height:42px;border-radius:12px;background:#35121b;color:#ff5269;display:grid;place-items:center}
+.status{font-size:9px;padding:6px 9px;border-radius:20px;background:#252c38;color:#c5cad3}
+.status.active{background:#123d2b;color:#82e0ac}
+.status.registration_open{background:#3b2b12;color:#f5cf77}
+.card h4{font-size:16px;margin:0 0 7px}
+.description{font-size:11px;line-height:1.6;color:var(--muted)}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0;padding:13px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.meta div{font-size:10px;color:var(--muted);line-height:1.6}
+.meta strong{display:block;color:#f2f4f8;font-size:11px}
+.note{background:#11151d;border:1px solid #343b49;border-radius:9px;padding:11px;color:var(--muted);font-size:10px;line-height:1.6}
+.empty{border:1px dashed #3b4351;background:#11151d;border-radius:13px;padding:25px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7;grid-column:1/-1}
+.footer{text-align:center;padding:35px 10px 20px;color:var(--muted);font-size:10px}
+.mobile-nav{display:none}
+@media(max-width:750px){
+.shell{display:block;padding:14px 12px 85px}
+.sidebar{display:none}
+.topbar h1{font-size:18px}
+.hero{padding:23px 18px}
+.hero-icon{font-size:65px;right:12px}
+.grid{grid-template-columns:1fr}
+.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:10;background:#11151d;border-top:1px solid var(--line);justify-content:space-around;padding:13px 5px calc(13px + env(safe-area-inset-bottom))}
+.mobile-nav a{color:#b5bdc9;font-size:10px}
+.mobile-nav a.active{color:#ff5269}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+ <div class="brand">UNITED <span>HQ</span></div>
+ <a class="nav" href="index.html"><i class="fa-solid fa-house"></i> Overview</a>
+ <a class="nav" href="fixtures.html"><i class="fa-regular fa-calendar"></i> Fixtures</a>
+ <a class="nav" href="live.html"><i class="fa-solid fa-bolt"></i> Live Centre</a>
+ <a class="nav" href="fan-zone.html"><i class="fa-solid fa-users"></i> Fan Zone</a>
+ <a class="nav" href="games.html"><i class="fa-solid fa-gamepad"></i> Gaming Arena</a>
+ <a class="nav active" href="tournaments.html"><i class="fa-solid fa-trophy"></i> Tournaments</a>
+</aside>
+
+<main class="main">
+<header class="topbar">
+ <h1>UNITED <span>TOURNAMENTS</span></h1>
+ <a class="back" href="games.html"><i class="fa-solid fa-arrow-left"></i> Gaming Arena</a>
+</header>
+
+<section class="hero">
+ <div class="eyebrow">THE ROAD TO GLORY STARTS HERE</div>
+ <h2>YOUR NEXT CHAMPIONSHIP AWAITS.</h2>
+ <p>Explore official UNITED HQ gaming competitions, check registration windows and follow tournament status. Every competitor plays the computer; verified results determine the standings.</p>
+ <i class="fa-solid fa-trophy hero-icon"></i>
+</section>
+
+<section>
+ <div class="section-head">
+  <div><div class="eyebrow">COMPETITION CALENDAR</div><h3>Find a Tournament</h3></div>
+  <span class="muted" id="tournamentCount">Loading...</span>
+ </div>
+ <div class="filters">
+  <button class="filter active" data-filter="all">All</button>
+  <button class="filter" data-filter="registration_open">Registration Open</button>
+  <button class="filter" data-filter="active">Live</button>
+  <button class="filter" data-filter="scheduled">Upcoming</button>
+  <button class="filter" data-filter="completed">Completed</button>
+ </div>
+ <div id="tournamentList" class="grid">
+  <div class="empty">Loading tournament listings...</div>
+ </div>
+</section>
+
+<section>
+ <div class="section-head"><div><div class="eyebrow">HOW IT WORKS</div><h3>Competition Basics</h3></div></div>
+ <div class="grid">
+  <article class="card"><div class="game-icon"><i class="fa-solid fa-calendar-check"></i></div><h4>Registration dates</h4><p class="description">Each tournament has its own registration opening and closing period. Late entries are not accepted after the competition starts.</p></article>
+  <article class="card"><div class="game-icon"><i class="fa-solid fa-gamepad"></i></div><h4>Play against the computer</h4><p class="description">Players complete their own matches against the computer. Verified results are compared on the tournament standings.</p></article>
+  <article class="card"><div class="game-icon"><i class="fa-solid fa-ranking-star"></i></div><h4>Qualify on points</h4><p class="description">Accumulated points determine who advances. A single loss does not automatically eliminate a player.</p></article>
+  <article class="card"><div class="game-icon"><i class="fa-solid fa-award"></i></div><h4>Earn recognition</h4><p class="description">The top three receive digital trophies, achievement badges and certificates when the award system is activated.</p></article>
+ </div>
+</section>
+<footer class="footer">UNITED HQ · TOURNAMENT CENTRE · COMPETE FAIRLY</footer>
+</main>
+</div>
+
+<nav class="mobile-nav">
+ <a href="index.html"><i class="fa-solid fa-house"></i> Home</a>
+ <a href="fan-zone.html"><i class="fa-solid fa-users"></i> Fan Zone</a>
+ <a href="games.html"><i class="fa-solid fa-gamepad"></i> Games</a>
+ <a href="tournaments.html" class="active"><i class="fa-solid fa-trophy"></i> Cups</a>
+ <a href="fan-chat.html"><i class="fa-solid fa-comments"></i> Chat</a>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-client.js?v=3"></script>
+<script>
+(function(){
+ const list=document.getElementById("tournamentList");
+ const count=document.getElementById("tournamentCount");
+ let tournaments=[];
+ let filter="all";
+
+ function safe(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ }
+
+ function date(value){
+  if(!value)return "Not announced";
+  return new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short"}).format(new Date(value));
+ }
+
+ function label(status){
+  return ({draft:"Preparing",registration_open:"Registration Open",active:"Live",postponed:"Postponed",completed:"Completed",cancelled:"Cancelled",scheduled:"Upcoming"})[status]||status;
+ }
+
+ function card(t){
+  const status=t.status==="draft"?"scheduled":t.status;
+  let message="Keep an eye on the scheduled registration period for updates.";
+  if(status==="registration_open")message="Registration is open according to the schedule. Player registration will be enabled when the secure registration system is ready.";
+  if(status==="active")message="This tournament is active. Verified standings will appear when the standings view is connected.";
+  if(status==="postponed")message="This tournament has been postponed. Check back for an updated schedule.";
+  if(status==="completed")message="This tournament has finished. Archived standings will be added to tournament history.";
+  if(status==="cancelled")message="This tournament has been cancelled.";
+  return `
+  <article class="card">
+   <div class="card-top">
+    <div class="game-icon"><i class="fa-solid fa-trophy"></i></div>
+    <span class="status ${safe(status)}">${safe(label(status))}</span>
+   </div>
+   <h4>${safe(t.tournament_name)}</h4>
+   <p class="description">${safe(t.description||"Official UNITED HQ tournament.")}</p>
+   <div class="meta">
+    <div>GAME<strong>${safe(t.game_key==="football-tic-tac-toe"?"Football Tic-Tac-Toe":t.game_key)}</strong></div>
+    <div>CAPACITY<strong>${Number(t.capacity)||"—"} players</strong></div>
+    <div>REGISTRATION OPENS<strong>${safe(date(t.registration_opens_at))}</strong></div>
+    <div>REGISTRATION CLOSES<strong>${safe(date(t.registration_closes_at))}</strong></div>
+    <div>TOURNAMENT START<strong>${safe(date(t.starts_at))}</strong></div>
+    <div>STATUS<strong>${safe(label(status))}</strong></div>
+   </div>
+   <div class="note">${safe(message)}</div>
+  </article>`;
+ }
+
+ function render(){
+  const visible=tournaments.filter(t=>
+   filter==="all" ||
+   (filter==="scheduled"&&["draft","scheduled"].includes(t.status)) ||
+   t.status===filter
+  );
+  count.textContent=visible.length+" tournament"+(visible.length===1?"":"s");
+  if(!visible.length){
+   list.innerHTML='<div class="empty"><i class="fa-solid fa-trophy"></i><br><strong>No tournaments in this category yet.</strong><br>Official competitions will appear here when created.</div>';
+   return;
+  }
+  list.innerHTML=visible.map(card).join("");
+ }
+
+ document.querySelectorAll(".filter").forEach(button=>{
+  button.addEventListener("click",()=>{
+   document.querySelectorAll(".filter").forEach(b=>b.classList.remove("active"));
+   button.classList.add("active");
+   filter=button.dataset.filter;
+   render();
+  });
+ });
+
+ async function load(){
+  const db=window.uhqSupabase;
+  if(!db){
+   list.innerHTML='<div class="empty">Tournament service is unavailable. Please refresh later.</div>';
+   count.textContent="Unavailable";
+   return;
+  }
+  const {data,error}=await db.from("uhq_tournaments")
+   .select("id,tournament_name,description,game_key,capacity,registration_opens_at,registration_closes_at,starts_at,ends_at,status")
+   .order("starts_at",{ascending:true});
+
+  if(error){
+   list.innerHTML='<div class="empty">Tournament listings could not be loaded. Please refresh the page.</div>';
+   count.textContent="Unavailable";
+   return;
+  }
+  tournaments=data||[];
+  render();
+ }
+ load();
+})();
+</script>
+</body>
+</html>
