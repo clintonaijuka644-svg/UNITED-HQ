@@ -201,59 +201,69 @@ button:disabled{opacity:.5;cursor:not-allowed}
    document.getElementById("tDescription").value="";
    loadTournaments();
  });
+async function loadTournaments(){
+  tournamentList.textContent = "Loading tournaments...";
 
- async function loadTournaments(){
-   tournamentList.textContent="Loading tournaments...";
+  const {data,error} = await db.from("uhq_tournaments")
+    .select("id,tournament_name,capacity,status,registration_opens_at,registration_closes_at,starts_at")
+    .order("created_at",{ascending:false});
 
-   const {data,error}=await db.from("uhq_tournaments")
-     .select("id,tournament_name,capacity,status,registration_opens_at,registration_closes_at,starts_at")
-     .order("created_at",{ascending:false});
+  if(error){
+    tournamentList.textContent = "Could not load tournaments.";
+    return;
+  }
 
-   if(error){
-     tournamentList.textContent="Could not load tournaments.";
-     return;
-   }
+  if(!data?.length){
+    tournamentList.textContent = "No tournaments have been created yet.";
+    return;
+  }
 
-   if(!data?.length){
-     tournamentList.textContent="No tournaments have been created yet.";
-     return;
-   }
+  tournamentList.innerHTML = "";
 
-   tournamentList.innerHTML="";
+  for(const t of data){
+    const {data:info,error:countError} = await db.rpc(
+      "uhq_tournament_registration_info",
+      {p_tournament_id:t.id}
+    );
 
-   data.forEach(t=>{
-     const item=document.createElement("div");
-     item.className="tournament";
+    const registered = countError ? "Unavailable" :
+      (Array.isArray(info) ? info[0]?.registered_count : info?.registered_count) ?? 0;
 
-     const heading=document.createElement("h3");
-     heading.textContent=t.tournament_name;
+    const item = document.createElement("div");
+    item.className = "tournament";
 
-     const details=document.createElement("div");
-     details.className="small";
-     details.textContent="Status: "+t.status+" · Capacity: "+t.capacity;
+    const heading = document.createElement("h3");
+    heading.textContent = t.tournament_name;
 
-     item.append(heading,details);
+    const details = document.createElement("div");
+    details.className = "small";
 
-     const actions=document.createElement("div");
-     actions.className="actions";
+    details.textContent =
+      "Status: " + t.status +
+      " · Registered: " + registered + " / " + t.capacity;
 
-     if(t.status==="draft"){
-       addAction(actions,"OPEN REGISTRATION","open_registration",t.id);
-     }
+    item.append(heading,details);
 
-     if(t.status==="registration_open"){
-       addAction(actions,"ACTIVATE","activate",t.id);
-       addAction(actions,"POSTPONE","postpone",t.id,"secondary");
-     }
+    const actions = document.createElement("div");
+    actions.className = "actions";
 
-     if(["draft","registration_open","active","postponed"].includes(t.status)){
-       addAction(actions,"CANCEL","cancel",t.id,"secondary");
-     }
+    if(t.status === "draft"){
+      addAction(actions,"OPEN REGISTRATION","open_registration",t.id);
+    }
 
-     item.append(actions);
-     tournamentList.append(item);
-   });
- }
+    if(t.status === "registration_open"){
+      addAction(actions,"ACTIVATE","activate",t.id);
+      addAction(actions,"POSTPONE","postpone",t.id,"secondary");
+    }
+
+    if(["draft","registration_open","active","postponed"].includes(t.status)){
+      addAction(actions,"CANCEL","cancel",t.id,"secondary");
+    }
+
+    item.append(actions);
+    tournamentList.append(item);
+  }
+    }
 
  function addAction(container,label,action,id,style=""){
    const button=document.createElement("button");
