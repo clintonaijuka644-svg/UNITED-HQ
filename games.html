@@ -87,6 +87,104 @@ a{color:inherit;text-decoration:none}
 .achievement small{display:block;color:var(--muted);font-size:9px;margin-top:6px}
 .footer{text-align:center;padding:35px 10px 20px;color:var(--muted);font-size:10px;letter-spacing:1px}
 .mobile-nav{display:none}
+ 
+/* GAMING INSTRUCTIONS */
+.instructions{
+ background:linear-gradient(135deg,#171d29,#24111a);
+ border:1px solid #49232e;
+ border-radius:16px;
+ padding:20px;
+}
+.instructions-intro{
+ color:var(--muted);
+ font-size:12px;
+ line-height:1.7;
+ margin:8px 0 18px;
+}
+.quick-rules{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:10px;
+ margin-bottom:18px;
+}
+.quick-rule{
+ background:#11151d;
+ border:1px solid var(--line);
+ border-radius:11px;
+ padding:13px;
+}
+.quick-rule i{
+ color:#ff5269;
+ font-size:19px;
+ margin-bottom:9px;
+}
+.quick-rule strong{
+ display:block;
+ font-size:12px;
+ margin-bottom:5px;
+}
+.quick-rule small{
+ color:var(--muted);
+ font-size:10px;
+ line-height:1.5;
+}
+.rule-list{
+ display:grid;
+ gap:9px;
+}
+.rule-item{
+ background:#11151d;
+ border:1px solid var(--line);
+ border-radius:10px;
+ overflow:hidden;
+}
+.rule-item summary{
+ list-style:none;
+ cursor:pointer;
+ padding:15px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ font-size:12px;
+ font-weight:800;
+}
+.rule-item summary::-webkit-details-marker{
+ display:none;
+}
+.rule-item summary i{
+ color:#ff5269;
+ margin-right:9px;
+}
+.rule-item summary .arrow{
+ color:var(--muted);
+ transition:.2s;
+}
+.rule-item[open] summary .arrow{
+ transform:rotate(180deg);
+}
+.rule-content{
+ padding:0 15px 15px;
+ color:var(--muted);
+ font-size:11px;
+ line-height:1.8;
+}
+.rule-content ul{
+ padding-left:18px;
+ margin:5px 0;
+}
+.rule-content li{
+ margin-bottom:5px;
+}
+@media(max-width:750px){
+ .quick-rules{
+  grid-template-columns:repeat(2,1fr);
+ }
+ .instructions{
+  padding:14px;
+ }
+ }
+ 
 @media(max-width:750px){
  .shell{display:block;padding:14px 12px 85px}
  .sidebar{display:none}
@@ -145,6 +243,218 @@ a{color:inherit;text-decoration:none}
  </div>
  <i class="fa-solid fa-gamepad hero-icon"></i>
 </section>
+ 
+<!-- HOW TO PLAY AND COMPETITION RULES -->
+<section class="section" id="instructions">
+ <div class="section-heading">
+  <div>
+   <div class="eyebrow">PLAYER GUIDE</div>
+   <h3>How to Play & Competition Rules</h3>
+  </div>
+  <span class="status-tag">OFFICIAL GUIDE</span>
+ </div>
+
+ <div class="instructions">
+  <div class="eyebrow">WELCOME TO THE ARENA</div>
+  <h2 style="font-size:23px;margin:9px 0">
+   KNOW THE RULES. PLAY FOR GLORY.
+  </h2>
+  <p class="instructions-intro">
+   Learn how UNITED HQ Gaming works before entering competitions.
+   Understand the match rules, tournament system and rewards.
+  </p>
+
+  <h4 style="font-size:12px;margin:0 0 11px">
+   QUICK RULES
+  </h4>
+
+  <div class="quick-rules">
+   <div class="quick-rule">
+    <i class="fa-solid fa-clock"></i>
+    <strong>2 Minutes</strong>
+    <small>Every competition match has a two-minute timer.</small>
+   </div>
+
+   <div class="quick-rule">
+    <i class="fa-solid fa-pause"></i>
+    <strong>2 Pauses</strong>
+    <small>Maximum two manual pauses of 15 seconds each.</small>
+   </div>
+
+   <div class="quick-rule">
+    <i class="fa-solid fa-wifi"></i>
+    <strong>Connection</strong>
+    <small>Timer pauses automatically when connection is lost.</small>
+   </div>
+
+   <div class="quick-rule">
+    <i class="fa-solid fa-ban"></i>
+    <strong>No Retries</strong>
+    <small>Completed matches cannot be replayed.</small>
+   </div>
+
+   <div class="quick-rule">
+    <i class="fa-solid fa-stopwatch"></i>
+    <strong>Time Expiry</strong>
+    <small>Running out of time means an automatic loss.</small>
+   </div>
+
+   <div class="quick-rule">
+    <i class="fa-solid fa-check-circle"></i>
+    <strong>Early Submission</strong>
+    <small>Submit your completed match before time expires.</small>
+   </div>
+  </div>
+
+  <h4 style="font-size:12px;margin:0 0 11px">
+   EXPLORE THE FULL RULES
+  </h4>
+
+  <div class="rule-list">
+
+   <details class="rule-item">
+    <summary>
+     <span><i class="fa-solid fa-gamepad"></i> Getting Started</span>
+     <i class="fa-solid fa-chevron-down arrow"></i>
+    </summary>
+    <div class="rule-content">
+     <ul>
+      <li>Choose a game from the Gaming Arena.</li>
+      <li>Learn the instructions for that game.</li>
+      <li>Competition matches must follow the activated difficulty.</li>
+      <li>Official competition results must be verified.</li>
+     </ul>
+    </div>
+   </details>
+
+   <details class="rule-item">
+    <summary>
+     <span><i class="fa-solid fa-clock"></i> Match Rules & Timer</span>
+     <i class="fa-solid fa-chevron-down arrow"></i>
+    </summary>
+    <div class="rule-content">
+     <ul>
+      <li>Every match has two minutes.</li>
+      <li>The timer starts when the match begins.</li>
+      <li>Players can manually pause twice per match.</li>
+      <li>Each manual pause lasts a maximum of 15 seconds.</li>
+      <li>Connection loss pauses the timer automatically.</li>
+      <li>Reconnection resumes the remaining time.</li>
+      <li>Time expiry results in an automatic loss.</li>
+      <li>Players can submit completed matches early.</li>
+      <li>There are no retries.</li>
+     </ul>
+    </div>
+   </details>
+
+   <details class="rule-item">
+    <summary>
+     <span><i class="fa-solid fa-trophy"></i> Tournaments & Points</span>
+     <i class="fa-solid fa-chevron-down arrow"></i>
+    </summary>
+    <div class="rule-content">
+     <ul>
+      <li>Tournaments can have 10, 15, 20, 25 or more competitors.</li>
+      <li>Registration closes when the tournament starts.</li>
+      <li>A win earns competition points.</li>
+      <li>A draw earns one point.</li>
+      <li>A loss earns zero points.</li>
+      <li>Accumulated points determine qualification.</li>
+      <li>Losing a stage does not automatically eliminate a player.</li>
+      <li>The Head Administrator manually starts each new stage.</li>
+     </ul>
+    </div>
+   </details>
+
+   <details class="rule-item">
+    <summary>
+     <span><i class="fa-solid fa-bolt"></i> Hard Try-Off</span>
+     <i class="fa-solid fa-chevron-down arrow"></i>
+    </summary>
+    <div class="rule-content">
+     The three selected tie-break games are:
+     <ul>
+      <li>Football Tic-Tac-Toe.</li>
+      <li>UNITED Trivia.</li>
+      <li>Penalty Shootout.</li>
+     </ul>
+     All three are played at their hardest difficulty.
+     Results determine the remaining qualification positions.
+     Tie-break results do not add normal competition points.
+    </div>
+   </details>
+
+   <details class="rule-item">
+    <summary>
+     <span><i class="fa-solid fa-medal"></i> Rewards & Achievements</span>
+     <i class="fa-solid fa-chevron-down arrow"></i>
+    </summary>
+    <div class="rule-content">
+     The top three tournament competitors receive:
+     <ul>
+      <li>First place: Gold trophy and champion badge.</li>
+      <li>Second place: Silver trophy and runner-up badge.</li>
+      <li>Third place: Bronze trophy and third-place badge.</li>
+      <li>Digital certificates and permanent achievement records.</li>
+     </ul>
+     Seasonal rewards are awarded separately.
+    </div>
+   </details>
+
+   <details class="rule-item">
+    <summary>
+     <span><i class="fa-solid fa-calendar-days"></i> Gaming Seasons</span>
+     <i class="fa-solid fa-chevron-down arrow"></i>
+    </summary>
+    <div class="rule-content">
+     <ul>
+      <li>Each season lasts 14 days.</li>
+      <li>Seasons cannot be ended early.</li>
+      <li>Seasonal points reset after each season.</li>
+      <li>Lifetime career achievements remain.</li>
+      <li>Tournament and continuous-ranking points count towards seasonal rankings.</li>
+      <li>Top three seasonal players receive additional digital rewards.</li>
+     </ul>
+    </div>
+   </details>
+
+   <details class="rule-item">
+    <summary>
+     <span><i class="fa-solid fa-shield-halved"></i> Appeals & Fair Play</span>
+     <i class="fa-solid fa-chevron-down arrow"></i>
+    </summary>
+    <div class="rule-content">
+     <ul>
+      <li>Players can appeal disqualification decisions.</li>
+      <li>Players can report incorrect match results and technical errors.</li>
+      <li>Appeals are reviewed by the single Head Administrator.</li>
+      <li>A disqualified player cannot play while an appeal is pending.</li>
+      <li>Previous points and results remain recorded.</li>
+      <li>The Head Administrator cannot manually edit competition points.</li>
+     </ul>
+    </div>
+   </details>
+
+   <details class="rule-item">
+    <summary>
+     <span><i class="fa-solid fa-user"></i> Player Profiles & History</span>
+     <i class="fa-solid fa-chevron-down arrow"></i>
+    </summary>
+    <div class="rule-content">
+     Gaming achievements appear inside existing public UNITED HQ profiles.
+     Players can display their career statistics, trophies, badges,
+     championship titles and previous competition records.
+    </div>
+   </details>
+
+  </div>
+
+  <p style="font-size:10px;color:var(--muted);margin:15px 0 0">
+   UNITED HQ Gaming · Compete fairly. Earn your place.
+  </p>
+ </div>
+</section>
+
 <section class="section">
  <div class="panel" style="display:flex;align-items:center;gap:14px">
   <img id="playerAvatar"
