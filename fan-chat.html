@@ -25,6 +25,49 @@ header{display:flex;align-items:center;gap:12px;padding:13px 16px;background:#15
 #send{width:44px;height:44px;border:0;border-radius:50%;background:var(--red);color:white;font-size:18px;font-weight:bold}#send:disabled{opacity:.5}
 .notice{display:none;padding:9px 13px;background:#3b2717;color:#f2d7a9;font-size:11px}
 @media(min-width:700px){.app{height:min(100dvh,900px);margin:20px auto;border:1px solid var(--line);border-radius:15px;overflow:hidden}body{padding:1px 12px}}
+#replyBar{
+ display:none;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ padding:10px 14px;
+ background:#192534;
+ border-left:4px solid #d71935;
+ color:white;
+ font-size:12px;
+}
+#replyBar strong{
+ color:#ff8999;
+ display:block;
+ margin-bottom:4px;
+}
+#replyText{
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+ max-width:270px;
+ color:#b9c5d3;
+}
+#cancelReply{
+ border:0;
+ background:none;
+ color:white;
+ font-size:24px;
+}
+.reply-quote{
+ border-left:3px solid #ff6579;
+ background:#101923;
+ padding:7px 9px;
+ margin-bottom:8px;
+ border-radius:5px;
+ font-size:11px;
+}
+.reply-quote strong{
+ display:block;
+ color:#ff8999;
+ margin-bottom:4px;
+}
+
 </style>
 </head>
 <body>
@@ -47,29 +90,144 @@ header{display:flex;align-items:center;gap:12px;padding:13px 16px;background:#15
 <script src="supabase-client.js?v=3"></script>
 <script>
 (()=>{
-const db=window.uhqSupabase,$=id=>document.getElementById(id);let user=null,profile={},channel=null,known=new Set();
+const db=window.uhqSupabase,$=id=>document.getElementById(id);
+let user=null,profile={},channel=null,known=new Set();
+let selectedReply=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const time=s=>new Date(s).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 function notice(s){$('notice').textContent=s;$('notice').style.display='block'}
 function avatar(p){return p?.avatar_url?'<div class="avatar"><img src="'+esc(p.avatar_url)+'" alt=""></div>':'<div class="avatar">'+esc((p?.full_name||p?.username||'R').slice(0,1).toUpperCase())+'</div>'}
-function addMessage(m,p={}){
- if(known.has(m.id))return;known.add(m.id);
- const mine=m.user_id===user.id,who=p.full_name||p.username|| (mine?'You':'UNITED Supporter');
- const node=document.createElement('div');node.className='msg'+(mine?' mine':'');node.dataset.id=m.id;
- node.innerHTML=avatar(p)+'<div class="bubble">'+(!mine?'<div class="sender">'+esc(who)+'</div>':'')+'<div class="body">'+esc(m.content)+'</div><div class="meta"><span>'+time(m.created_at)+'</span>'+(mine?'<button class="delete" data-delete="'+esc(m.id)+'">Delete</button>':'')+'</div></div>';
- $('messages').appendChild(node);$('messages').scrollTop=$('messages').scrollHeight;
-}
+function addMessage(m,p={},reply=null){
+ if(known.has(m.id))return;
+ known.add(m.id);
+
+ const mine=m.user_id===user.id;
+ const who=p.full_name||p.username||(mine?'You':'UNITED Supporter');
+
+ const node=document.createElement('div');
+ node.className='msg'+(mine?' mine':'');
+ node.dataset.id=m.id;
+
+ const quote=reply?`
+   <div class="reply-quote">
+     <strong>${esc(reply.name)}</strong>
+     <div>${esc(reply.content)}</div>
+   </div>`:'';
+
+ node.innerHTML=
+   avatar(p)+
+   '<div class="bubble">'+
+   (!mine?'<div class="sender">'+esc(who)+'</div>':'')+
+   quote+
+   '<div class="body">'+esc(m.content)+'</div>'+
+   '<div class="meta"><span>'+time(m.created_at)+'</span>'+
+   (mine?'<button class="delete" data-delete="'+esc(m.id)+'">Delete</button>':'')+
+   '</div></div>';
+
+ $('messages').appendChild(node);
+ $('messages').scrollTop=$('messages').scrollHeight;
+                                                                                                                                        }
 async function getProfiles(ids){
  const unique=[...new Set(ids)];if(!unique.length)return {};
  const r=await db.from('uhq_profiles').select('id,full_name,username,avatar_url').in('id',unique);
  const map={};(r.data||[]).forEach(p=>map[p.id]=p);return map;
 }
+ // Swipe-right reply system
+const composer=$('composer');
+
+const replyBar=document.createElement('div');
+replyBar.id='replyBar';
+replyBar.innerHTML=`
+ <div>
+   <strong id="replyName">Replying</strong>
+   <div id="replyText"></div>
+ </div>
+ <button type="button" id="cancelReply">×</button>
+`;
+
+composer.before(replyBar);
+
+function cancelReply(){
+ selectedReply=null;
+ replyBar.style.display='none';
+}
+
+$('cancelReply').onclick=cancelReply;
+
+function chooseReply(node){
+ const body=node.querySelector('.body');
+ const sender=node.querySelector('.sender');
+
+ selectedReply={
+   id:node.dataset.id,
+   content:body?.textContent||'',
+   name:sender?.textContent||'You'
+ };
+
+ $('replyName').textContent=selectedReply.name;
+ $('replyText').textContent=selectedReply.content;
+ replyBar.style.display='flex';
+ $('messageInput').focus();
+}
+
+let swipe=null;
+
+$('messages').addEventListener('pointerdown',e=>{
+ const node=e.target.closest('.msg');
+ if(!node)return;
+
+ swipe={
+   node,
+   x:e.clientX,
+   y:e.clientY,
+   active:false
+ };
+});
+
+$('messages').addEventListener('pointermove',e=>{
+ if(!swipe)return;
+
+ const dx=e.clientX-swipe.x;
+ const dy=e.clientY-swipe.y;
+
+ if(dx>12&&Math.abs(dx)>Math.abs(dy)){
+   swipe.active=true;
+   swipe.node.style.transform=
+     `translateX(${Math.min(dx,75)}px)`;
+   swipe.node.style.transition='none';
+ }
+});
+
+$('messages').addEventListener('pointerup',e=>{
+ if(!swipe)return;
+
+ const dx=e.clientX-swipe.x;
+ const dy=e.clientY-swipe.y;
+ const node=swipe.node;
+
+ node.style.transition='transform .2s ease';
+ node.style.transform='translateX(0)';
+
+ if(swipe.active&&dx>55&&Math.abs(dy)<45){
+   chooseReply(node);
+ }
+
+ swipe=null;
+});
+
+$('messages').addEventListener('pointercancel',()=>{
+ if(!swipe)return;
+ swipe.node.style.transform='translateX(0)';
+ swipe=null;
+});
 async function start(){
  if(!db){notice('UNITED HQ account connection is unavailable.');return}
  const s=await db.auth.getSession();user=s.data?.session?.user;
  if(s.error||!user){location.replace('account.html?next=fan-chat.html');return}
  const p=await db.from('uhq_profiles').select('full_name,username,avatar_url').eq('id',user.id).maybeSingle();profile=p.data||{};
- const r=await db.from('uhq_fan_messages').select('id,user_id,content,created_at').order('created_at',{ascending:false}).limit(100);
+const r=await db.from('uhq_fan_messages')
+ .select('id,user_id,content,created_at,reply_to_id')
+ .order('created_at',{ascending:false}).limit(100);
  if(r.error){$('messages').innerHTML='<div class="empty">Chat database is not ready yet. Please run the Fan Chat setup SQL in Supabase.</div>';notice(r.error.message);return}
  const rows=(r.data||[]).reverse(),people=await getProfiles(rows.map(x=>x.user_id));
  $('messages').innerHTML='';known.clear();
