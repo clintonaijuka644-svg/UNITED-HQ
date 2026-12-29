@@ -822,15 +822,25 @@ attachmentMenu.onclick = e => {
   const type = button.dataset.filetype;
   const fileInput = $('fileInput');
 
-  if (type === 'photo') {
+  fileInput.removeAttribute('capture');
+
+  if (type === 'gallery') {
+    fileInput.accept = 'image/*,video/*';
+  } 
+  else if (type === 'camera') {
     fileInput.accept = 'image/*';
-  } else if (type === 'video') {
-    fileInput.accept = 'video/*';
-  } else {
-    fileInput.accept = '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip';
+    fileInput.setAttribute('capture', 'environment');
+  } 
+  else if (type === 'document') {
+    fileInput.accept =
+      '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip';
+  } 
+  else {
+    return;
   }
 
   attachmentMenu.hidden = true;
+  fileInput.value = '';
   fileInput.click();
 };
  document.addEventListener('click', e => {
