@@ -638,57 +638,58 @@ async function loadVoicePlayers() {
 
     item.replaceWith(audio);
   }
-}
-
-async function loadAttachmentPlayers() {
+  }async function loadAttachmentPlayers() {
   const items = document.querySelectorAll('[data-attachment]');
 
   for (const item of items) {
     if (item.dataset.loaded) continue;
     item.dataset.loaded = 'yes';
 
-    const path = item.dataset.attachment;
-    const name = item.dataset.name || 'Attachment';
-    const mime = item.dataset.mime || '';
+    try {
+      const path = item.dataset.attachment;
+      const name = item.dataset.name || 'Attachment';
+      const mime = item.dataset.mime || '';
 
-    const result = await db.storage
-      .from('uhq-chat-attachments')
-      .createSignedUrl(path, 3600);
+      const result = await db.storage
+        .from('uhq-chat-attachments')
+        .createSignedUrl(path, 3600);
 
-    if (result.error) {
-      item.textContent = 'Attachment unavailable';
-      continue;
-    }
+      if (result.error) {
+        item.textContent =
+          'Attachment error: ' + result.error.message;
+        continue;
+      }
 
-    const url = result.data.signedUrl;
+      const url = result.data.signedUrl;
 
-    if (mime.startsWith('image/')) {
-      const img = document.createElement('img');
-      img.src = url;
-      img.alt = name;
-      img.loading = 'lazy';
-      item.appendChild(img);
+      if (mime.startsWith('image/')) {
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = name;
+        img.loading = 'lazy';
+        item.replaceChildren(img);
 
-    } else if (mime.startsWith('video/')) {
-      const video = document.createElement('video');
-      video.src = url;
-      video.controls = true;
-      video.playsInline = true;
-      video.preload = 'metadata';
-      item.appendChild(video);
+      } else if (mime.startsWith('video/')) {
+        const video = document.createElement('video');
+        video.src = url;
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = 'metadata';
+        item.replaceChildren(video);
 
-    } else {
-      const link = document.createElement('a');
-      link.className = 'attachment-download';
-      link.href = url;
-      link.target = '_blank';
-      link.rel = 'noopener';
+      } else {
+        const link = document.createElement('a');
+        link.className = 'attachment-download';
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = '📄 ' + name + ' — Open or download';
+        item.replaceChildren(link);
+      }
 
-      link.innerHTML =
-        '<span>📄</span><span>' + esc(name) +
-        '<br>Open or download</span>';
-
-      item.appendChild(link);
+    } catch (error) {
+      item.textContent =
+        'Attachment error: ' + (error.message || 'Unknown error');
     }
   }
 }
