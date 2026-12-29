@@ -258,6 +258,97 @@ body.chat-light .input-wrap {
 body.chat-light .inside-btn {
   color:#182333;
 }
+ .recording-ui[hidden] {
+  display: none !important;
+}
+
+.recording-ui {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  background: #0d141e;
+  border-radius: 24px;
+  color: white;
+}
+
+#cancelRecording {
+  border: 0;
+  background: transparent;
+  color: #ff6478;
+  font-size: 21px;
+}
+
+#recordingTimer {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.waveform {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 36px;
+  overflow: hidden;
+}
+
+.waveform span {
+  width: 3px;
+  height: 8px;
+  border-radius: 5px;
+  background: #ed304c;
+  animation: soundWave .55s ease-in-out infinite alternate;
+}
+
+.waveform span:nth-child(3n) {
+  animation-delay: -.3s;
+}
+
+.waveform span:nth-child(3n+1) {
+  animation-delay: -.15s;
+}
+
+@keyframes soundWave {
+  from { height: 5px; }
+  to { height: 30px; }
+ }
+ .input-wrap.is-recording > #emojiBtn,
+.input-wrap.is-recording > #messageInput,
+.input-wrap.is-recording > #attachBtn {
+  display: none !important;
+}
+
+.input-wrap.is-recording {
+  min-height: 48px;
+}
+
+#finishRecording {
+  border: 0;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  background: #d71935;
+  color: white;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.recording-ui {
+  flex: 1;
+}
+
+#cancelRecording {
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.waveform span {
+  animation-duration: .4s;
+}
 </style>
 </head>
 <body>
@@ -283,6 +374,13 @@ body.chat-light .inside-btn {
 
     <button type="button" id="attachBtn" class="inside-btn">📎</button>
     <input type="file" id="fileInput" hidden>
+
+<div id="recordingUI" class="recording-ui" hidden>
+  <button type="button" id="cancelRecording">✕</button>
+  <span id="recordingTimer">0:00</span>
+  <div id="waveform" class="waveform"></div>
+  <button type="button" id="finishRecording">➤</button>
+</div>
   </div>
 
   <button type="button" id="voiceBtn" aria-label="Voice message">🎤</button>
@@ -614,19 +712,43 @@ $('emojiPanel').onclick = e => {
   msgInput.focus();
   msgInput.setSelectionRange(start + emoji.length, start + emoji.length);
   updateComposer();
-};
-let mediaRecorder = null;
+};let mediaRecorder = null;
 let audioChunks = [];
 let recordingStarted = 0;
 let recordingLimit = null;
+let recordingClock = null;
+let recordingCancelled = false;
+
+const inputWrap = msgInput.closest('.input-wrap');
+const recordingUI = $('recordingUI');
+const waveform = $('waveform');
+
+// Create animated waveform bars
+waveform.innerHTML = '';
+for (let i = 0; i < 32; i++) {
+  const bar = document.createElement('span');
+  bar.style.animationDelay = (Math.random() * -0.6) + 's';
+  waveform.appendChild(bar);
+}
+
+function showRecordingTime() {
+  const seconds = Math.floor((Date.now() - recordingStarted) / 1000);
+  $('recordingTimer').textContent =
+    Math.floor(seconds / 60) + ':' +
+    String(seconds % 60).padStart(2, '0');
+}
+
+function restoreComposer() {
+  clearTimeout(recordingLimit);
+  clearInterval(recordingClock);
+  inputWrap.classList.remove('is-recording');
+  recordingUI.hidden = true;
+  $('voiceBtn').hidden = msgInput.value.trim().length > 0;
+  $('send').hidden = !msgInput.value.trim();
+}
 
 $('voiceBtn').onclick = async () => {
-
-  // Stop and send when already recording
-  if (mediaRecorder && mediaRecorder.state === 'recording') {
-    mediaRecorder.stop();
-    return;
-  }
+  if (mediaRecorder) return;
 
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
     notice('Voice recording is not supported by this browser.');
@@ -634,9 +756,7 @@ $('voiceBtn').onclick = async () => {
   }
 
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: true
-    });
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
 
     const formats = [
       'audio/webm;codecs=opus',
@@ -650,74 +770,68 @@ $('voiceBtn').onclick = async () => {
 
     mediaRecorder = new MediaRecorder(
       stream,
-      mimeType ? { mimeType } : {}
+      mimeType ? {mimeType} : {}
     );
 
     audioChunks = [];
+    recordingCancelled = false;
     recordingStarted = Date.now();
 
-    mediaRecorder.ondataavailable = event => {
-      if (event.data.size > 0) audioChunks.push(event.data);
+    mediaRecorder.ondataavailable = e => {
+      if (e.data.size) audioChunks.push(e.data);
     };
 
     mediaRecorder.onstop = async () => {
-
-      clearTimeout(recordingLimit);
-      stream.getTracks().forEach(track => track.stop());
-
-      $('voiceBtn').textContent = '🎤';
-
+      const recorder = mediaRecorder;
+      const mime = recorder.mimeType || 'audio/webm';
       const duration = Math.max(
-        1,
-        Math.round((Date.now() - recordingStarted) / 1000)
+        1, Math.round((Date.now() - recordingStarted) / 1000)
       );
 
-      const mime = mediaRecorder.mimeType || 'audio/webm';
-      const blob = new Blob(audioChunks, { type: mime });
+      const blob = new Blob(audioChunks, {type:mime});
 
       mediaRecorder = null;
+      stream.getTracks().forEach(track => track.stop());
+      restoreComposer();
 
-      if (blob.size > 10 * 1024 * 1024) {
-        notice('Voice note exceeds the 10 MB limit.');
+      if (recordingCancelled) {
+        audioChunks = [];
+        notice('Recording cancelled.');
         return;
       }
 
-      if (!blob.size) {
-        notice('No audio was recorded.');
+      if (!blob.size || blob.size > 10 * 1024 * 1024) {
+        notice('Recording is empty or exceeds 10 MB.');
         return;
       }
 
       notice('Uploading voice message…');
 
-      const extension = mime.includes('ogg') ? 'ogg' :
-                        mime.includes('mp4') ? 'mp4' : 'webm';
+      const ext = mime.includes('ogg') ? 'ogg' :
+                  mime.includes('mp4') ? 'mp4' : 'webm';
 
-      const filePath = user.id + '/' +
-        Date.now() + '.' + extension;
+      const path = user.id + '/' + Date.now() + '.' + ext;
 
       const upload = await db.storage
         .from('uhq-chat-voice')
-        .upload(filePath, blob, {
-          contentType: mime,
-          upsert: false
-        });
+        .upload(path, blob, {contentType:mime});
 
       if (upload.error) {
-        notice('Voice upload failed: ' + upload.error.message);
+        notice('Upload failed: ' + upload.error.message);
         return;
       }
 
       const saved = await db.from('uhq_fan_messages').insert({
-        user_id: user.id,
-        content: '🎤 Voice message',
-        voice_path: filePath,
-        voice_mime: mime,
-        voice_duration: duration
+        user_id:user.id,
+        content:'🎤 Voice message',
+        voice_path:path,
+        voice_mime:mime,
+        voice_duration:duration
       });
 
       if (saved.error) {
-        await db.storage.from('uhq-chat-voice').remove([filePath]);
-        notice('Message could not be saved: ' + saved.error.message);
+        await db.storage.from('uhq-chat-voice').remove([path]);
+        notice('Message failed: ' + saved.error.message);
         return;
       }
 
@@ -727,8 +841,14 @@ $('voiceBtn').onclick = async () => {
 
     mediaRecorder.start();
 
-    $('voiceBtn').textContent = '⏹';
-    notice('Recording… Tap ⏹ to send.');
+    inputWrap.classList.add('is-recording');
+    recordingUI.hidden = false;
+    $('voiceBtn').hidden = true;
+    $('send').hidden = true;
+    emojiPanel.style.display = 'none';
+
+    showRecordingTime();
+    recordingClock = setInterval(showRecordingTime, 500);
 
     recordingLimit = setTimeout(() => {
       if (mediaRecorder?.state === 'recording') {
@@ -736,8 +856,24 @@ $('voiceBtn').onclick = async () => {
       }
     }, 120000);
 
+    notice('Recording voice message…');
+
   } catch (error) {
-    notice('Microphone unavailable. Please allow microphone access.');
+    restoreComposer();
+    notice('Microphone unavailable. Allow microphone access and try again.');
+  }
+};
+
+$('finishRecording').onclick = () => {
+  if (mediaRecorder?.state === 'recording') {
+    mediaRecorder.stop();
+  }
+};
+
+$('cancelRecording').onclick = () => {
+  if (mediaRecorder?.state === 'recording') {
+    recordingCancelled = true;
+    mediaRecorder.stop();
   }
 };
 
