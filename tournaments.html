@@ -389,6 +389,33 @@ h1{font-size:22px}
     return;
   }
 
+    async function checkAdminAccess(){
+    const workspace = document.getElementById("adminWorkspace");
+    const message = document.getElementById("adminAccessMessage");
+    const controls = document.getElementById("adminControls");
+
+    const {data:sessionData} = await db.auth.getSession();
+
+    if(!sessionData.session){
+      workspace.style.display = "none";
+      return;
+    }
+
+    const {data,error} = await db.rpc(
+      "uhq_is_current_head_administrator"
+    );
+
+    if(error || data !== true){
+      workspace.style.display = "none";
+      return;
+    }
+
+    workspace.style.display = "block";
+    message.textContent = "Administrator verified. Welcome to the control centre.";
+    controls.style.display = "block";
+  }
+
+  checkAdminAccess();
   load();
 })();
    </script>
