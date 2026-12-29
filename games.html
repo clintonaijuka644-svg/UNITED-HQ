@@ -1,0 +1,574 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101113">
+<title>Games Arcade | UNITED HQ</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+<style>
+:root {
+  --bg: #090b10;
+  --panel: #141821;
+  --panel2: #1c222e;
+  --line: #292f3b;
+  --red: #d71935;
+  --white: #f6f7fa;
+  --muted: #9ba4b3;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--white);
+  font-family: Inter, Arial, sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.shell {
+  max-width: 1250px;
+  margin: auto;
+  padding: 22px;
+  display: grid;
+  grid-template-columns: 205px minmax(0, 1fr);
+  gap: 25px;
+}
+
+.sidebar {
+  position: sticky;
+  top: 20px;
+  height: calc(100vh - 40px);
+  border-right: 1px solid var(--line);
+  padding-right: 16px;
+}
+
+.brand {
+  font-size: 22px;
+  font-weight: 900;
+  margin: 12px 0 35px;
+}
+
+.brand span {
+  color: #ff4058;
+}
+
+.nav {
+  display: block;
+  padding: 13px;
+  margin: 5px 0;
+  border-radius: 9px;
+  color: #c5cad3;
+  font-size: 13px;
+}
+
+.nav i {
+  width: 22px;
+}
+
+.nav:hover,
+.nav.active {
+  background: #35121b;
+  color: white;
+}
+
+.nav.active {
+  border-left: 3px solid var(--red);
+}
+
+.sidebar-note {
+  position: absolute;
+  bottom: 10px;
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.main {
+  min-width: 0;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 8px 0 22px;
+}
+
+.topbar h1 {
+  font-size: 23px;
+  margin: 0;
+}
+
+.topbar h1 span {
+  color: #ff4058;
+}
+
+.back-link {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.hero {
+  padding: 30px;
+  border: 1px solid #51202b;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 85% 20%, #b51a3540, transparent 35%),
+    linear-gradient(115deg, #260c14, #571020 60%, #170d13);
+  margin-bottom: 28px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #ff8796;
+  font-weight: 800;
+}
+
+.hero h2 {
+  font-size: clamp(28px, 5vw, 42px);
+  margin: 13px 0 9px;
+}
+
+.hero p {
+  color: #e1cbd0;
+  font-size: 13px;
+  line-height: 1.7;
+  max-width: 470px;
+  margin: 0;
+}
+
+.hero-icon {
+  position: absolute;
+  right: 35px;
+  top: 25px;
+  font-size: 100px;
+  color: #ffffff12;
+  transform: rotate(-12deg);
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 28px 0 15px;
+}
+
+.section-heading h3 {
+  font-size: 17px;
+  margin: 5px 0;
+}
+
+.section-heading span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.eyebrow {
+  color: #ff687d;
+  font-size: 10px;
+  letter-spacing: 1.8px;
+  font-weight: 800;
+}
+
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.game-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  overflow: hidden;
+  transition: .2s ease;
+}
+
+.game-card:hover {
+  transform: translateY(-4px);
+  border-color: #a52b40;
+  box-shadow: 0 12px 30px #0005;
+}
+
+.game-art {
+  height: 155px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.game-art i {
+  font-size: 65px;
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 8px 25px #0008;
+}
+
+.art-red {
+  background: linear-gradient(135deg, #761126, #270c16);
+}
+
+.art-blue {
+  background: linear-gradient(135deg, #123a65, #101b31);
+}
+
+.art-green {
+  background: linear-gradient(135deg, #14533b, #10251e);
+}
+
+.art-purple {
+  background: linear-gradient(135deg, #50266e, #21122e);
+}
+
+.art-orange {
+  background: linear-gradient(135deg, #85421c, #351b13);
+}
+
+.art-dark {
+  background: linear-gradient(135deg, #343b49, #11151d);
+}
+
+.game-art::after {
+  content: "";
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  border: 1px solid #ffffff20;
+  border-radius: 50%;
+  transform: scale(1.4);
+}
+
+.game-info {
+  padding: 15px;
+}
+
+.game-info h3 {
+  font-size: 15px;
+  margin: 0 0 7px;
+}
+
+.game-info p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+  min-height: 35px;
+  margin: 0 0 14px;
+}
+
+.game-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.game-tag {
+  font-size: 9px;
+  color: #b9c2cf;
+  background: #252c38;
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+
+.play-btn {
+  background: var(--red);
+  color: white;
+  border: 0;
+  border-radius: 7px;
+  padding: 9px 13px;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.play-btn:hover {
+  background: #f02b49;
+}
+
+.coming {
+  background: #303744;
+  color: #b7c0ce;
+  cursor: default;
+}
+
+.coming:hover {
+  background: #303744;
+}
+
+.footer {
+  text-align: center;
+  padding: 35px 10px 20px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.mobile-nav {
+  display: none;
+}
+
+@media(max-width:750px) {
+  .shell {
+    display: block;
+    padding: 14px 12px 85px;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .topbar h1 {
+    font-size: 19px;
+  }
+
+  .hero {
+    padding: 23px 19px;
+  }
+
+  .hero-icon {
+    font-size: 65px;
+    right: 12px;
+    top: 15px;
+  }
+
+  .games-grid {
+    gap: 11px;
+  }
+
+  .game-art {
+    height: 120px;
+  }
+
+  .game-art i {
+    font-size: 48px;
+  }
+
+  .game-info {
+    padding: 12px;
+  }
+
+  .game-info h3 {
+    font-size: 13px;
+  }
+
+  .game-info p {
+    font-size: 10px;
+  }
+
+  .game-tag {
+    font-size: 8px;
+  }
+
+  .play-btn {
+    padding: 8px 10px;
+    font-size: 9px;
+  }
+
+  .mobile-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    background: #11151d;
+    border-top: 1px solid var(--line);
+    justify-content: space-around;
+    padding: 13px 5px calc(13px + env(safe-area-inset-bottom));
+  }
+
+  .mobile-nav a {
+    color: #b5bdc9;
+    font-size: 10px;
+  }
+
+  .mobile-nav a.active {
+    color: #ff5269;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="shell">
+
+<aside class="sidebar">
+  <div class="brand">UNITED <span>HQ</span></div>
+
+  <a class="nav" href="index.html">
+    <i class="fa-solid fa-house"></i> Overview
+  </a>
+
+  <a class="nav" href="fixtures.html">
+    <i class="fa-regular fa-calendar"></i> Fixtures
+  </a>
+
+  <a class="nav" href="live.html">
+    <i class="fa-solid fa-bolt"></i> Live Centre
+  </a>
+
+  <a class="nav" href="fan-zone.html">
+    <i class="fa-solid fa-users"></i> Fan Zone
+  </a>
+
+  <a class="nav active" href="games.html">
+    <i class="fa-solid fa-gamepad"></i> Games Arcade
+  </a>
+
+  <div class="sidebar-note">
+    ONE CLUB. MILLIONS OF VOICES.<br>
+    UNITED FOREVER.
+  </div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+  <h1>UNITED <span>GAMES ARCADE</span></h1>
+  <a class="back-link" href="fan-zone.html">
+    <i class="fa-solid fa-arrow-left"></i> Fan Zone
+  </a>
+</header>
+
+<section class="hero">
+  <div class="hero-label">THE REDS GAMING CORNER</div>
+  <h2>PLAY. THINK. WIN.</h2>
+  <p>
+    Take a break from football discussions and enjoy
+    quick games built for the UNITED HQ community.
+    Choose a game and start playing.
+  </p>
+  <i class="fa-solid fa-gamepad hero-icon"></i>
+</section>
+
+<div class="section-heading">
+  <div>
+    <div class="eyebrow">CHOOSE YOUR GAME</div>
+    <h3>Arcade Collection</h3>
+  </div>
+  <span>6 GAMES</span>
+</div>
+
+<section class="games-grid">
+
+  <article class="game-card">
+    <div class="game-art art-red">
+      <i class="fa-solid fa-border-all"></i>
+    </div>
+    <div class="game-info">
+      <h3>Football Tic-Tac-Toe</h3>
+      <p>Challenge the computer in a quick three-in-a-row battle.</p>
+      <div class="game-bottom">
+        <span class="game-tag">PUZZLE</span>
+        <a href="tic-tac-toe.html">
+          <button class="play-btn">PLAY <i class="fa-solid fa-play"></i></button>
+        </a>
+      </div>
+    </div>
+  </article>
+
+  <article class="game-card">
+    <div class="game-art art-blue">
+      <i class="fa-solid fa-brain"></i>
+    </div>
+    <div class="game-info">
+      <h3>United Trivia</h3>
+      <p>Test your knowledge of Manchester United history and players.</p>
+      <div class="game-bottom">
+        <span class="game-tag">QUIZ</span>
+        <button class="play-btn coming" disabled>COMING SOON</button>
+      </div>
+    </div>
+  </article>
+
+  <article class="game-card">
+    <div class="game-art art-green">
+      <i class="fa-solid fa-futbol"></i>
+    </div>
+    <div class="game-info">
+      <h3>Penalty Shootout</h3>
+      <p>Take your shots and see how many you can score.</p>
+      <div class="game-bottom">
+        <span class="game-tag">SPORTS</span>
+        <button class="play-btn coming" disabled>COMING SOON</button>
+      </div>
+    </div>
+  </article>
+
+  <article class="game-card">
+    <div class="game-art art-purple">
+      <i class="fa-solid fa-clone"></i>
+    </div>
+    <div class="game-info">
+      <h3>Memory Match</h3>
+      <p>Find matching pairs and challenge your memory.</p>
+      <div class="game-bottom">
+        <span class="game-tag">MEMORY</span>
+        <button class="play-btn coming" disabled>COMING SOON</button>
+      </div>
+    </div>
+  </article>
+
+  <article class="game-card">
+    <div class="game-art art-orange">
+      <i class="fa-solid fa-user-secret"></i>
+    </div>
+    <div class="game-info">
+      <h3>Guess the Player</h3>
+      <p>Use clues to discover the mystery Manchester United player.</p>
+      <div class="game-bottom">
+        <span class="game-tag">GUESSING</span>
+        <button class="play-btn coming" disabled>COMING SOON</button>
+      </div>
+    </div>
+  </article>
+
+  <article class="game-card">
+    <div class="game-art art-dark">
+      <i class="fa-solid fa-puzzle-piece"></i>
+    </div>
+    <div class="game-info">
+      <h3>Football Puzzle</h3>
+      <p>Take on quick football-themed brain challenges.</p>
+      <div class="game-bottom">
+        <span class="game-tag">PUZZLE</span>
+        <button class="play-btn coming" disabled>COMING SOON</button>
+      </div>
+    </div>
+  </article>
+
+</section>
+
+<footer class="footer">
+  UNITED HQ · GAMES ARCADE · BUILT FOR THE REDS
+</footer>
+
+</main>
+</div>
+
+<nav class="mobile-nav">
+  <a href="index.html"><i class="fa-solid fa-house"></i> Home</a>
+  <a href="fan-zone.html"><i class="fa-solid fa-users"></i> Fan Zone</a>
+  <a href="games.html" class="active"><i class="fa-solid fa-gamepad"></i> Games</a>
+  <a href="fan-chat.html"><i class="fa-solid fa-comments"></i> Chat</a>
+</nav>
+
+</body>
+</html>
