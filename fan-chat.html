@@ -229,14 +229,76 @@ const r=await db.from('uhq_fan_messages')
  .select('id,user_id,content,created_at,reply_to_id')
  .order('created_at',{ascending:false}).limit(100);
  if(r.error){$('messages').innerHTML='<div class="empty">Chat database is not ready yet. Please run the Fan Chat setup SQL in Supabase.</div>';notice(r.error.message);return}
- const rows=(r.data||[]).reverse(),people=await getProfiles(rows.map(x=>x.user_id));
- $('messages').innerHTML='';known.clear();
- if(!rows.length)$('messages').innerHTML='<div class="empty" id="empty">No messages yet.<br>Start the conversation with the first message. 🔴</div>';
- rows.forEach(m=>addMessage(m,people[m.user_id]||{}));
+const rows=(r.data||[]).reverse();
+const people=await getProfiles(rows.map(x=>x.user_id));
+
+const replyIds=[...new Set(
+ rows.map(m=>m.reply_to_id).filter(Boolean)
+)];
+
+let replyMap={};
+
+if(replyIds.length){
+ const quoted=await db.from('uhq_fan_messages')
+  .select('id,user_id,content')
+  .in('id',replyIds);
+
+ const quotedRows=quoted.data||[];
+ const quotedPeople=await getProfiles(
+  quotedRows.map(m=>m.user_id)
+ );
+
+ quotedRows.forEach(m=>{
+  replyMap[m.id]={
+   content:m.content,
+   name:quotedPeople[m.user_id]?.full_name||
+        quotedPeople[m.user_id]?.username||
+        'UNITED Supporter'
+  };
+ });
+}
+
+$('messages').innerHTML='';
+known.clear();
+
+if(!rows.length){
+ $('messages').innerHTML=
+ '<div class="empty" id="empty">No messages yet.<br>Start the conversation with the first message. 🔴</div>';
+}
+
+rows.forEach(m=>{
+ addMessage(m,people[m.user_id]||{},replyMap[m.reply_to_id]);
+});
  $('connection').textContent='Connecting live';$('connection').classList.remove('ready');
- channel=db.channel('uhq-fan-chat-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'uhq_fan_messages'},async payload=>{
-   const m=payload.new,people=await getProfiles([m.user_id]);$('empty')?.remove();addMessage(m,people[m.user_id]||{});
- }).on('postgres_changes',{event:'DELETE',schema:'public',table:'uhq_fan_messages'},payload=>{
+ channel=db.channel('uhq-fan-chat-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'uhq_fan_messages'},
+ async payload=>{
+ const m=payload.new;
+ const people=await getProfiles([m.user_id]);
+
+ let quoted=null;
+
+ if(m.reply_to_id){
+  const result=await db.from('uhq_fan_messages')
+   .select('id,user_id,content')
+   .eq('id',m.reply_to_id)
+   .maybeSingle();
+
+  if(result.data){
+   const qp=await getProfiles([result.data.user_id]);
+   quoted={
+    content:result.data.content,
+    name:qp[result.data.user_id]?.full_name||
+         qp[result.data.user_id]?.username||
+         'UNITED Supporter'
+   };
+  }
+ }
+
+ $('empty')?.remove();
+ addMessage(m,people[m.user_id]||{},quoted);
+ }
+ }
+                                           ).on('postgres_changes',{event:'DELETE',schema:'public',table:'uhq_fan_messages'},payload=>{
    const id=payload.old.id;$('messages').querySelector('[data-id="'+id+'"]')?.remove();known.delete(id);
  }).subscribe(state=>{
    if(state==='SUBSCRIBED'){$('connection').textContent='Live';$('connection').classList.add('ready')}
@@ -246,10 +308,17 @@ const r=await db.from('uhq_fan_messages')
 $('composer').addEventListener('submit',async e=>{
  e.preventDefault();const input=$('messageInput'),content=input.value.trim();if(!content||!user)return;
  const b=$('send');b.disabled=true;
- const r=await db.from('uhq_fan_messages').insert({user_id:user.id,content});
+ const r=await db.from('uhq_fan_messages').insert({
+ user_id:user.id,
+ content,
+ reply_to_id:selectedReply?.id||null
+});
  b.disabled=false;
  if(r.error){notice('Message not sent: '+r.error.message);return}
- input.value='';input.style.height='43px';$('empty')?.remove();
+ input.value='';
+input.style.height='43px';
+cancelReply();
+$('empty')?.remove();
 });
 $('messageInput').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px'});
 $('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('composer').requestSubmit()}});
