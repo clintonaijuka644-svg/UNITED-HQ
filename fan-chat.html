@@ -359,6 +359,44 @@ body.chat-light .inside-btn {
 #voicePreview[hidden] {
   display:none!important;
 }
+ .attachment-menu {
+  position:absolute;
+  bottom:85px;
+  left:12px;
+  z-index:100;
+  width:190px;
+  padding:8px;
+  background:#1b2634;
+  border:1px solid #344153;
+  border-radius:14px;
+  box-shadow:0 8px 25px #0008;
+}
+
+.attachment-menu[hidden] {
+  display:none !important;
+}
+
+.attachment-menu button {
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px;
+  border:0;
+  border-radius:9px;
+  background:transparent;
+  color:white;
+  text-align:left;
+  font-size:14px;
+}
+
+.attachment-menu button:active {
+  background:#344153;
+}
+
+.attachment-menu button span {
+  font-size:20px;
+}
 </style>
 </head>
 <body>
@@ -397,7 +435,17 @@ body.chat-light .inside-btn {
   <button type="button" id="voiceBtn" aria-label="Voice message">🎤</button>
   <button id="send" type="submit" aria-label="Send message" hidden>➤</button>
 </form>
-
+<div id="attachmentMenu" class="attachment-menu" hidden>
+  <button type="button" data-filetype="photo">
+    <span>🖼️</span> Photo
+  </button>
+  <button type="button" data-filetype="video">
+    <span>🎬</span> Video
+  </button>
+  <button type="button" data-filetype="document">
+    <span>📄</span> Document
+  </button>
+</div>
 <div id="emojiPanel" class="emoji-panel" hidden>
   <button type="button">😀</button>
   <button type="button">😂</button>
@@ -701,7 +749,31 @@ function updateComposer() {
 msgInput.addEventListener('input', updateComposer);
 updateComposer();
 
-$('attachBtn').onclick = () => $('fileInput').click();
+const attachmentMenu = $('attachmentMenu');
+
+$('attachBtn').onclick = () => {
+  emojiPanel.style.display = 'none';
+  attachmentMenu.hidden = !attachmentMenu.hidden;
+};
+
+attachmentMenu.onclick = e => {
+  const button = e.target.closest('[data-filetype]');
+  if (!button) return;
+
+  const type = button.dataset.filetype;
+  const fileInput = $('fileInput');
+
+  if (type === 'photo') {
+    fileInput.accept = 'image/*';
+  } else if (type === 'video') {
+    fileInput.accept = 'video/*';
+  } else {
+    fileInput.accept = '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip';
+  }
+
+  attachmentMenu.hidden = true;
+  fileInput.click();
+};
 const emojiPanel = $('emojiPanel');
 
 emojiPanel.style.display = 'none';
