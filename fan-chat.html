@@ -536,6 +536,7 @@ $('composer').addEventListener('submit',async e=>{
  if(r.error){notice('Message not sent: '+r.error.message);return}
  input.value='';
 input.style.height='43px';
+updateComposer();
 cancelReply();
 $('empty')?.remove();
 });
