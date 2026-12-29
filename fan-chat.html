@@ -1349,10 +1349,22 @@ $('fileInput').onchange = async () => {
     input.value = '';
     return;
   }
+const messageResult = await db.from('uhq_fan_messages')
+  .select('*')
+  .eq('attachment_path', path)
+  .single();
 
-  input.value = '';
-  cancelReply();
-  $('empty')?.remove();
+if (messageResult.error) {
+  notice('Uploaded, but could not display the message. Refresh the chat.');
+} else {
+  const people = await getProfiles([user.id]);
+  addMessage(messageResult.data, people[user.id] || {});
+}
+
+input.value = '';
+cancelReply();
+$('empty')?.remove();
+  
 };
 
 start();
