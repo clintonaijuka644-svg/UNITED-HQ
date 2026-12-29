@@ -398,41 +398,77 @@ body.chat-light .inside-btn {
   font-size:20px;
 }
  .attachment-menu {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
   width: 100%;
-  padding: 12px;
-  background: #1b2634;
-  border-top: 1px solid #344153;
   box-sizing: border-box;
+  padding: 12px 16px calc(24px + env(safe-area-inset-bottom));
+  background: #111820;
+  border-top: 1px solid #303a46;
+  border-radius: 22px 22px 0 0;
 }
 
 .attachment-menu[hidden] {
   display: none !important;
 }
 
-.attachment-menu button {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
+.composer {
+  position: relative;
+  z-index: 1002;
+}
+
+.sheet-handle {
+  width: 38px;
+  height: 4px;
+  background: #89939e;
+  border-radius: 5px;
+  margin: 0 auto 22px;
+}
+
+.attachment-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px 8px;
+}
+
+.attachment-grid button,
+.camera-option {
   border: 0;
-  border-radius: 9px;
   background: transparent;
-  color: white;
-  text-align: left;
-  font-size: 14px;
+  color: #dce2e9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
 }
 
-.attachment-menu button:active {
-  background: #344153;
+.file-icon {
+  width: 58px;
+  height: 58px;
+  border: 1px solid #303a46;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  background: #18212b;
 }
 
-.attachment-menu button span {
-  font-size: 20px;
-}
+.purple { color: #a77aff; }
+.blue { color: #168cff; }
+.grey { color: #66838b; }
+.yellow { color: #ffc044; }
+.green { color: #00c99a; }
+.cyan { color: #00aeea; }
+.orange { color: #ffae35; }
+.pink { color: #f23891; }
+
+.camera-option {
+  margin: 24px auto 0;
+ }
 </style>
 </head>
 <body>
@@ -470,16 +506,37 @@ body.chat-light .inside-btn {
 
   <button type="button" id="voiceBtn" aria-label="Voice message">🎤</button>
   <button id="send" type="submit" aria-label="Send message" hidden>➤</button>
-</form>
-<div id="attachmentMenu" class="attachment-menu" hidden>
-  <button type="button" data-filetype="photo">
-    <span>🖼️</span> Photo
-  </button>
-  <button type="button" data-filetype="video">
-    <span>🎬</span> Video
-  </button>
-  <button type="button" data-filetype="document">
-    <span>📄</span> Document
+</form><div id="attachmentMenu" class="attachment-menu" hidden>
+  <div class="sheet-handle"></div>
+  <div class="attachment-grid">
+    <button type="button" data-filetype="document">
+      <span class="file-icon purple">▤</span>Document
+    </button>
+    <button type="button" data-filetype="gallery">
+      <span class="file-icon blue">▧</span>Gallery
+    </button>
+    <button type="button" data-filetype="catalog">
+      <span class="file-icon grey">▣</span>Catalog
+    </button>
+    <button type="button" data-filetype="quick">
+      <span class="file-icon yellow">ϟ</span>Quick Reply
+    </button>
+    <button type="button" data-filetype="location">
+      <span class="file-icon green">●</span>Location
+    </button>
+    <button type="button" data-filetype="contact">
+      <span class="file-icon cyan">♟</span>Contact
+    </button>
+    <button type="button" data-filetype="poll">
+      <span class="file-icon orange">☷</span>Poll
+    </button>
+    <button type="button" data-filetype="event">
+      <span class="file-icon pink">▦</span>Event
+    </button>
+  </div>
+  <button type="button" class="camera-option" data-filetype="camera">
+    <span>📷</span>
+    Camera
   </button>
 </div>
 <div id="emojiPanel" class="emoji-panel" hidden>
