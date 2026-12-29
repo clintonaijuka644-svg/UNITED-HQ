@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Penalty Shootout | UNITED HQ</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d17;color:#fff;font-family:Arial,sans-serif}
+header{padding:18px 16px;background:#151b29;border-bottom:2px solid #d71920}
+header a{color:#ff646b;text-decoration:none;font-weight:bold}
+main{max-width:650px;margin:25px auto;padding:16px}
+.card{background:#151b29;border:1px solid #30394c;border-radius:17px;padding:22px;margin-bottom:17px}
+h1{margin:8px 0;color:#fff}
+.muted{color:#aab5c8;line-height:1.6}
+select,button{width:100%;padding:14px;border-radius:10px;border:0;font-size:16px}
+select{background:#252f42;color:white;margin:12px 0}
+button{background:#d71920;color:white;font-weight:bold;cursor:pointer;margin-top:10px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.score{display:flex;justify-content:space-between;gap:10px;text-align:center}
+.score div{flex:1;background:#222c3e;padding:15px;border-radius:12px}
+.score strong{display:block;font-size:28px;margin-top:7px}
+.goal{height:180px;border:7px solid white;border-bottom:0;border-radius:90px 90px 0 0;margin:20px auto 0;max-width:330px;position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#176b3c,#104b2d)}
+.keeper{font-size:55px}
+.ball{font-size:30px;position:absolute;bottom:15px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.choices button{background:#29364d}
+.choices button.selected{background:#d71920}
+.status{text-align:center;font-size:18px;font-weight:bold;margin:18px 0;min-height:28px}
+.hidden{display:none}
+.small{font-size:13px;color:#aab5c8}
+</style>
+</head>
+<body>
+<header>
+<a href="games.html">← Gaming Arena</a>
+<div class="small">UNITED HQ • OFFICIAL GAME</div>
+</header>
+
+<main>
+<section class="card" id="setup">
+<h1>⚽ Penalty Shootout</h1>
+<p class="muted">Take five penalties against the computer goalkeeper. Choose where to shoot and try to score as many goals as possible.</p>
+<label for="difficulty">Difficulty</label>
+<select id="difficulty">
+<option value="easy">Easy</option>
+<option value="medium" selected>Medium</option>
+<option value="hard">Hard</option>
+</select>
+<p class="small">Five shots • One attempt • No retries</p>
+<button id="start">Start Shootout</button>
+</section>
+
+<section class="card hidden" id="game">
+<div class="score">
+<div>YOUR GOALS<strong id="goals">0</strong></div>
+<div>SHOT<strong id="shot">1 / 5</strong></div>
+<div>GOALKEEPER<strong id="saved">0</strong></div>
+</div>
+
+<div class="goal"><div class="keeper" id="keeper">🧤</div><div class="ball" id="ball">⚽</div></div>
+
+<h2>Choose your shooting direction</h2>
+<div class="choices">
+<button data-side="left">← Left</button>
+<button data-side="center">↑ Centre</button>
+<button data-side="right">Right →</button>
+</div>
+<div class="status" id="status">Choose your shot.</div>
+<p class="small" id="progress">Five penalties remaining.</p>
+</section>
+
+<section class="card hidden" id="result">
+<h1>Shootout Complete</h1>
+<div class="score">
+<div>GOALS<strong id="finalGoals">0</strong></div>
+<div>SAVES<strong id="finalSaves">0</strong></div>
+</div>
+<h2 id="summary"></h2>
+<p class="muted" id="details"></p>
+<p class="small">This is a practice result. Official competition submission and server verification will be connected later.</p>
+<button onclick="location.href='games.html'">Return to Gaming Arena</button>
+</section>
+</main>
+
+<script>
+const setup=document.getElementById("setup");
+const game=document.getElementById("game");
+const result=document.getElementById("result");
+const difficulty=document.getElementById("difficulty");
+const goalsEl=document.getElementById("goals");
+const savedEl=document.getElementById("saved");
+const shotEl=document.getElementById("shot");
+const statusEl=document.getElementById("status");
+const keeper=document.getElementById("keeper");
+const ball=document.getElementById("ball");
+
+let goals=0,saves=0,shot=0,level="medium",finished=false;
+
+document.getElementById("start").onclick=()=>{
+ goals=0;saves=0;shot=0;finished=false;
+ level=difficulty.value;
+ setup.classList.add("hidden");
+ result.classList.add("hidden");
+ game.classList.remove("hidden");
+ update();
+ statusEl.textContent="Choose your first shot.";
+};
+
+function update(){
+ goalsEl.textContent=goals;
+ savedEl.textContent=saves;
+ shotEl.textContent=(shot+1)+" / 5";
+ document.getElementById("progress").textContent=(5-shot)+" penalties remaining.";
+}
+
+function finish(){
+ finished=true;
+ game.classList.add("hidden");
+ result.classList.remove("hidden");
+ document.getElementById("finalGoals").textContent=goals;
+ document.getElementById("finalSaves").textContent=saves;
+ document.getElementById("summary").textContent=
+ goals>=4?"Outstanding shooting!":goals>=3?"Good performance!":"Shootout completed.";
+ document.getElementById("details").textContent=
+ "You scored "+goals+" out of 5 penalties. The goalkeeper saved "+saves+".";
+}
+
+document.querySelectorAll("[data-side]").forEach(button=>{
+ button.onclick=()=>{
+  if(finished||shot>=5)return;
+  const chosen=button.dataset.side;
+  const random=Math.random();
+  let keeperChoice;
+
+  if(level==="easy"){
+   keeperChoice=["left","center","right"][Math.floor(Math.random()*3)];
+  }else if(level==="medium"){
+   keeperChoice=random<.4?chosen:["left","center","right"][Math.floor(Math.random()*3)];
+  }else{
+   keeperChoice=random<.65?chosen:["left","center","right"][Math.floor(Math.random()*3)];
+  }
+
+  shot++;
+  keeper.textContent="🧤";
+  if(chosen===keeperChoice){
+   saves++;
+   statusEl.textContent="SAVED! The goalkeeper guessed correctly.";
+   ball.textContent="🧤";
+  }else{
+   goals++;
+   statusEl.textContent="GOAL! Excellent shot!";
+   ball.textContent="⚽";
+  }
+
+  document.querySelectorAll("[data-side]").forEach(b=>b.disabled=true);
+  update();
+
+  setTimeout(()=>{
+   document.querySelectorAll("[data-side]").forEach(b=>b.disabled=false);
+   if(shot>=5)finish();
+   else{
+    ball.textContent="⚽";
+    statusEl.textContent="Choose your next shot.";
+   }
+  },850);
+ };
+});
+</script>
+</body>
+</html>
