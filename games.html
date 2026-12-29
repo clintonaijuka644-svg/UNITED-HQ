@@ -4,571 +4,307 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101113">
-<title>Games Arcade | UNITED HQ</title>
-
+<meta name="theme-color" content="#090b10">
+<title>Gaming Arena | UNITED HQ</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
 <style>
-:root {
-  --bg: #090b10;
-  --panel: #141821;
-  --panel2: #1c222e;
-  --line: #292f3b;
-  --red: #d71935;
-  --white: #f6f7fa;
-  --muted: #9ba4b3;
+:root{
+ --bg:#090b10;--panel:#141821;--panel2:#1c222e;
+ --line:#292f3b;--red:#e32636;--white:#f6f7fa;
+ --muted:#9ba4b3;--gold:#f5c451;
 }
-
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+.shell{max-width:1300px;margin:auto;padding:22px;display:grid;grid-template-columns:205px minmax(0,1fr);gap:25px}
+.sidebar{position:sticky;top:20px;height:calc(100vh - 40px);border-right:1px solid var(--line);padding-right:16px}
+.brand{font-size:22px;font-weight:900;margin:12px 0 35px}
+.brand span,.topbar span{color:#ff4058}
+.nav{display:block;padding:13px;margin:5px 0;border-radius:9px;color:#c5cad3;font-size:13px}
+.nav i{width:22px}
+.nav:hover,.nav.active{background:#35121b;color:white}
+.nav.active{border-left:3px solid var(--red)}
+.sidebar-note{position:absolute;bottom:10px;font-size:10px;color:var(--muted);line-height:1.7}
+.main{min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin:8px 0 22px}
+.topbar h1{font-size:22px;margin:0}
+.back-link{color:var(--muted);font-size:12px}
+.hero{
+ padding:32px;border:1px solid #51202b;border-radius:17px;
+ background:radial-gradient(circle at 85% 20%,#b51a3540,transparent 35%),
+ linear-gradient(115deg,#260c14,#571020 60%,#170d13);
+ margin-bottom:24px;position:relative;overflow:hidden
 }
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--white);
-  font-family: Inter, Arial, sans-serif;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.shell {
-  max-width: 1250px;
-  margin: auto;
-  padding: 22px;
-  display: grid;
-  grid-template-columns: 205px minmax(0, 1fr);
-  gap: 25px;
-}
-
-.sidebar {
-  position: sticky;
-  top: 20px;
-  height: calc(100vh - 40px);
-  border-right: 1px solid var(--line);
-  padding-right: 16px;
-}
-
-.brand {
-  font-size: 22px;
-  font-weight: 900;
-  margin: 12px 0 35px;
-}
-
-.brand span {
-  color: #ff4058;
-}
-
-.nav {
-  display: block;
-  padding: 13px;
-  margin: 5px 0;
-  border-radius: 9px;
-  color: #c5cad3;
-  font-size: 13px;
-}
-
-.nav i {
-  width: 22px;
-}
-
-.nav:hover,
-.nav.active {
-  background: #35121b;
-  color: white;
-}
-
-.nav.active {
-  border-left: 3px solid var(--red);
-}
-
-.sidebar-note {
-  position: absolute;
-  bottom: 10px;
-  font-size: 10px;
-  color: var(--muted);
-  line-height: 1.7;
-}
-
-.main {
-  min-width: 0;
-}
-
-.topbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 8px 0 22px;
-}
-
-.topbar h1 {
-  font-size: 23px;
-  margin: 0;
-}
-
-.topbar h1 span {
-  color: #ff4058;
-}
-
-.back-link {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.hero {
-  padding: 30px;
-  border: 1px solid #51202b;
-  border-radius: 16px;
-  background:
-    radial-gradient(circle at 85% 20%, #b51a3540, transparent 35%),
-    linear-gradient(115deg, #260c14, #571020 60%, #170d13);
-  margin-bottom: 28px;
-  position: relative;
-  overflow: hidden;
-}
-
-.hero-label {
-  font-size: 10px;
-  letter-spacing: 2px;
-  color: #ff8796;
-  font-weight: 800;
-}
-
-.hero h2 {
-  font-size: clamp(28px, 5vw, 42px);
-  margin: 13px 0 9px;
-}
-
-.hero p {
-  color: #e1cbd0;
-  font-size: 13px;
-  line-height: 1.7;
-  max-width: 470px;
-  margin: 0;
-}
-
-.hero-icon {
-  position: absolute;
-  right: 35px;
-  top: 25px;
-  font-size: 100px;
-  color: #ffffff12;
-  transform: rotate(-12deg);
-}
-
-.section-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 28px 0 15px;
-}
-
-.section-heading h3 {
-  font-size: 17px;
-  margin: 5px 0;
-}
-
-.section-heading span {
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.eyebrow {
-  color: #ff687d;
-  font-size: 10px;
-  letter-spacing: 1.8px;
-  font-weight: 800;
-}
-
-.games-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 17px;
-}
-
-.game-card {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 15px;
-  overflow: hidden;
-  transition: .2s ease;
-}
-
-.game-card:hover {
-  transform: translateY(-4px);
-  border-color: #a52b40;
-  box-shadow: 0 12px 30px #0005;
-}
-
-.game-art {
-  height: 155px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
-}
-
-.game-art i {
-  font-size: 65px;
-  position: relative;
-  z-index: 1;
-  text-shadow: 0 8px 25px #0008;
-}
-
-.art-red {
-  background: linear-gradient(135deg, #761126, #270c16);
-}
-
-.art-blue {
-  background: linear-gradient(135deg, #123a65, #101b31);
-}
-
-.art-green {
-  background: linear-gradient(135deg, #14533b, #10251e);
-}
-
-.art-purple {
-  background: linear-gradient(135deg, #50266e, #21122e);
-}
-
-.art-orange {
-  background: linear-gradient(135deg, #85421c, #351b13);
-}
-
-.art-dark {
-  background: linear-gradient(135deg, #343b49, #11151d);
-}
-
-.game-art::after {
-  content: "";
-  position: absolute;
-  width: 170px;
-  height: 170px;
-  border: 1px solid #ffffff20;
-  border-radius: 50%;
-  transform: scale(1.4);
-}
-
-.game-info {
-  padding: 15px;
-}
-
-.game-info h3 {
-  font-size: 15px;
-  margin: 0 0 7px;
-}
-
-.game-info p {
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.6;
-  min-height: 35px;
-  margin: 0 0 14px;
-}
-
-.game-bottom {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-
-.game-tag {
-  font-size: 9px;
-  color: #b9c2cf;
-  background: #252c38;
-  padding: 6px 8px;
-  border-radius: 6px;
-}
-
-.play-btn {
-  background: var(--red);
-  color: white;
-  border: 0;
-  border-radius: 7px;
-  padding: 9px 13px;
-  font-size: 10px;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.play-btn:hover {
-  background: #f02b49;
-}
-
-.coming {
-  background: #303744;
-  color: #b7c0ce;
-  cursor: default;
-}
-
-.coming:hover {
-  background: #303744;
-}
-
-.footer {
-  text-align: center;
-  padding: 35px 10px 20px;
-  color: var(--muted);
-  font-size: 10px;
-  letter-spacing: 1px;
-}
-
-.mobile-nav {
-  display: none;
-}
-
-@media(max-width:750px) {
-  .shell {
-    display: block;
-    padding: 14px 12px 85px;
-  }
-
-  .sidebar {
-    display: none;
-  }
-
-  .topbar h1 {
-    font-size: 19px;
-  }
-
-  .hero {
-    padding: 23px 19px;
-  }
-
-  .hero-icon {
-    font-size: 65px;
-    right: 12px;
-    top: 15px;
-  }
-
-  .games-grid {
-    gap: 11px;
-  }
-
-  .game-art {
-    height: 120px;
-  }
-
-  .game-art i {
-    font-size: 48px;
-  }
-
-  .game-info {
-    padding: 12px;
-  }
-
-  .game-info h3 {
-    font-size: 13px;
-  }
-
-  .game-info p {
-    font-size: 10px;
-  }
-
-  .game-tag {
-    font-size: 8px;
-  }
-
-  .play-btn {
-    padding: 8px 10px;
-    font-size: 9px;
-  }
-
-  .mobile-nav {
-    display: flex;
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 10;
-    background: #11151d;
-    border-top: 1px solid var(--line);
-    justify-content: space-around;
-    padding: 13px 5px calc(13px + env(safe-area-inset-bottom));
-  }
-
-  .mobile-nav a {
-    color: #b5bdc9;
-    font-size: 10px;
-  }
-
-  .mobile-nav a.active {
-    color: #ff5269;
-  }
+.hero-label{font-size:10px;letter-spacing:2px;color:#ff8796;font-weight:800}
+.hero h2{font-size:clamp(28px,5vw,43px);margin:13px 0 9px}
+.hero p{color:#e1cbd0;font-size:13px;line-height:1.7;max-width:470px}
+.hero-icon{position:absolute;right:35px;top:25px;font-size:105px;color:#ffffff12;transform:rotate(-12deg)}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.btn{display:inline-block;padding:12px 17px;border-radius:8px;font-size:11px;font-weight:800}
+.btn-red{background:var(--red);color:white}
+.btn-dark{background:#ffffff16;border:1px solid #ffffff25;color:white}
+.section{margin:30px 0}
+.section-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.section-heading h3{font-size:17px;margin:5px 0}
+.eyebrow{color:#ff687d;font-size:10px;letter-spacing:1.8px;font-weight:800}
+.muted{color:var(--muted);font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:var(--panel);border:1px solid var(--line);padding:17px;border-radius:13px}
+.stat i{color:#ff5269;font-size:19px}
+.stat strong{display:block;font-size:23px;margin:12px 0 5px}
+.stat small{color:var(--muted);font-size:10px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.panel h4{margin:0 0 8px;font-size:14px}
+.panel p{font-size:11px;color:var(--muted);line-height:1.7;margin:0 0 14px}
+.panel-icon{width:43px;height:43px;border-radius:12px;background:#35121b;color:#ff5269;display:grid;place-items:center;font-size:19px;margin-bottom:14px}
+.panel-action{display:inline-block;background:#252c38;padding:10px 13px;border-radius:8px;font-size:10px;font-weight:bold}
+.status-tag{font-size:9px;background:#252c38;color:#c5cad3;padding:6px 9px;border-radius:20px}
+.empty{border:1px dashed #3b4351;background:#11151d;border-radius:13px;padding:22px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
+.empty i{font-size:23px;color:#687386;margin-bottom:10px}
+.game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.game-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:.2s}
+.game-card:hover{transform:translateY(-3px);border-color:#a52b40}
+.game-art{height:135px;display:grid;place-items:center;font-size:54px}
+.red{background:linear-gradient(135deg,#761126,#270c16)}
+.blue{background:linear-gradient(135deg,#123a65,#101b31)}
+.green{background:linear-gradient(135deg,#14533b,#10251e)}
+.purple{background:linear-gradient(135deg,#50266e,#21122e)}
+.orange{background:linear-gradient(135deg,#85421c,#351b13)}
+.dark{background:linear-gradient(135deg,#343b49,#11151d)}
+.game-info{padding:14px}
+.game-info h4{font-size:14px;margin:0 0 7px}
+.game-info p{font-size:11px;color:var(--muted);line-height:1.6;min-height:32px}
+.game-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.game-tag{font-size:9px;color:#b9c2cf;background:#252c38;padding:6px 8px;border-radius:6px}
+.play{background:var(--red);padding:9px 12px;border-radius:7px;font-size:10px;font-weight:800}
+.soon{background:#303744;color:#aeb8c6;padding:9px 10px;border-radius:7px;font-size:9px}
+.achievement-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.achievement{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px;text-align:center}
+.achievement i{font-size:25px;color:var(--gold);margin-bottom:10px}
+.achievement strong{display:block;font-size:11px}
+.achievement small{display:block;color:var(--muted);font-size:9px;margin-top:6px}
+.footer{text-align:center;padding:35px 10px 20px;color:var(--muted);font-size:10px;letter-spacing:1px}
+.mobile-nav{display:none}
+@media(max-width:750px){
+ .shell{display:block;padding:14px 12px 85px}
+ .sidebar{display:none}
+ .topbar h1{font-size:18px}
+ .hero{padding:24px 19px}
+ .hero-icon{font-size:65px;right:12px;top:15px}
+ .stats{gap:7px}
+ .stat{padding:12px 8px}
+ .stat strong{font-size:19px}
+ .stat small{font-size:9px}
+ .two-col{gap:10px}
+ .panel{padding:13px}
+ .game-grid{gap:10px}
+ .game-art{height:105px;font-size:43px}
+ .game-info{padding:11px}
+ .game-info h4{font-size:12px}
+ .game-info p{font-size:10px}
+ .achievement-grid{gap:8px}
+ .achievement{padding:12px 5px}
+ .achievement strong{font-size:10px}
+ .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:10;background:#11151d;border-top:1px solid var(--line);justify-content:space-around;padding:13px 5px calc(13px + env(safe-area-inset-bottom))}
+ .mobile-nav a{color:#b5bdc9;font-size:10px}
+ .mobile-nav a.active{color:#ff5269}
 }
 </style>
 </head>
 
 <body>
-
 <div class="shell">
 
 <aside class="sidebar">
-  <div class="brand">UNITED <span>HQ</span></div>
-
-  <a class="nav" href="index.html">
-    <i class="fa-solid fa-house"></i> Overview
-  </a>
-
-  <a class="nav" href="fixtures.html">
-    <i class="fa-regular fa-calendar"></i> Fixtures
-  </a>
-
-  <a class="nav" href="live.html">
-    <i class="fa-solid fa-bolt"></i> Live Centre
-  </a>
-
-  <a class="nav" href="fan-zone.html">
-    <i class="fa-solid fa-users"></i> Fan Zone
-  </a>
-
-  <a class="nav active" href="games.html">
-    <i class="fa-solid fa-gamepad"></i> Games Arcade
-  </a>
-
-  <div class="sidebar-note">
-    ONE CLUB. MILLIONS OF VOICES.<br>
-    UNITED FOREVER.
-  </div>
+ <div class="brand">UNITED <span>HQ</span></div>
+ <a class="nav" href="index.html"><i class="fa-solid fa-house"></i> Overview</a>
+ <a class="nav" href="fixtures.html"><i class="fa-regular fa-calendar"></i> Fixtures</a>
+ <a class="nav" href="live.html"><i class="fa-solid fa-bolt"></i> Live Centre</a>
+ <a class="nav" href="fan-zone.html"><i class="fa-solid fa-users"></i> Fan Zone</a>
+ <a class="nav active" href="games.html"><i class="fa-solid fa-gamepad"></i> Gaming Arena</a>
+ <div class="sidebar-note">ONE CLUB. MILLIONS OF VOICES.<br>UNITED FOREVER.</div>
 </aside>
 
 <main class="main">
 
 <header class="topbar">
-  <h1>UNITED <span>GAMES ARCADE</span></h1>
-  <a class="back-link" href="fan-zone.html">
-    <i class="fa-solid fa-arrow-left"></i> Fan Zone
-  </a>
+ <h1>UNITED <span>GAMING ARENA</span></h1>
+ <a class="back-link" href="fan-zone.html"><i class="fa-solid fa-arrow-left"></i> Fan Zone</a>
 </header>
 
 <section class="hero">
-  <div class="hero-label">THE REDS GAMING CORNER</div>
-  <h2>PLAY. THINK. WIN.</h2>
-  <p>
-    Take a break from football discussions and enjoy
-    quick games built for the UNITED HQ community.
-    Choose a game and start playing.
-  </p>
-  <i class="fa-solid fa-gamepad hero-icon"></i>
+ <div class="hero-label">THE REDS COMPETITION CENTRE</div>
+ <h2>PLAY. COMPETE. BECOME A CHAMPION.</h2>
+ <p>Challenge yourself, collect competition points, climb the rankings and compete for UNITED HQ championship titles.</p>
+ <div class="hero-actions">
+  <a class="btn btn-red" href="#arcade">EXPLORE GAMES <i class="fa-solid fa-arrow-right"></i></a>
+  <a class="btn btn-dark" href="#tournaments">TOURNAMENTS <i class="fa-solid fa-trophy"></i></a>
+ </div>
+ <i class="fa-solid fa-gamepad hero-icon"></i>
 </section>
 
-<div class="section-heading">
-  <div>
-    <div class="eyebrow">CHOOSE YOUR GAME</div>
-    <h3>Arcade Collection</h3>
-  </div>
-  <span>6 GAMES</span>
-</div>
-
-<section class="games-grid">
-
-  <article class="game-card">
-    <div class="game-art art-red">
-      <i class="fa-solid fa-border-all"></i>
-    </div>
-    <div class="game-info">
-      <h3>Football Tic-Tac-Toe</h3>
-      <p>Challenge the computer in a quick three-in-a-row battle.</p>
-      <div class="game-bottom">
-        <span class="game-tag">PUZZLE</span>
-        <a href="tic-tac-toe.html">
-          <button class="play-btn">PLAY <i class="fa-solid fa-play"></i></button>
-        </a>
-      </div>
-    </div>
-  </article>
-
-  <article class="game-card">
-    <div class="game-art art-blue">
-      <i class="fa-solid fa-brain"></i>
-    </div>
-    <div class="game-info">
-      <h3>United Trivia</h3>
-      <p>Test your knowledge of Manchester United history and players.</p>
-      <div class="game-bottom">
-        <span class="game-tag">QUIZ</span>
-        <button class="play-btn coming" disabled>COMING SOON</button>
-      </div>
-    </div>
-  </article>
-
-  <article class="game-card">
-    <div class="game-art art-green">
-      <i class="fa-solid fa-futbol"></i>
-    </div>
-    <div class="game-info">
-      <h3>Penalty Shootout</h3>
-      <p>Take your shots and see how many you can score.</p>
-      <div class="game-bottom">
-        <span class="game-tag">SPORTS</span>
-        <button class="play-btn coming" disabled>COMING SOON</button>
-      </div>
-    </div>
-  </article>
-
-  <article class="game-card">
-    <div class="game-art art-purple">
-      <i class="fa-solid fa-clone"></i>
-    </div>
-    <div class="game-info">
-      <h3>Memory Match</h3>
-      <p>Find matching pairs and challenge your memory.</p>
-      <div class="game-bottom">
-        <span class="game-tag">MEMORY</span>
-        <button class="play-btn coming" disabled>COMING SOON</button>
-      </div>
-    </div>
-  </article>
-
-  <article class="game-card">
-    <div class="game-art art-orange">
-      <i class="fa-solid fa-user-secret"></i>
-    </div>
-    <div class="game-info">
-      <h3>Guess the Player</h3>
-      <p>Use clues to discover the mystery Manchester United player.</p>
-      <div class="game-bottom">
-        <span class="game-tag">GUESSING</span>
-        <button class="play-btn coming" disabled>COMING SOON</button>
-      </div>
-    </div>
-  </article>
-
-  <article class="game-card">
-    <div class="game-art art-dark">
-      <i class="fa-solid fa-puzzle-piece"></i>
-    </div>
-    <div class="game-info">
-      <h3>Football Puzzle</h3>
-      <p>Take on quick football-themed brain challenges.</p>
-      <div class="game-bottom">
-        <span class="game-tag">PUZZLE</span>
-        <button class="play-btn coming" disabled>COMING SOON</button>
-      </div>
-    </div>
-  </article>
-
+<section class="section">
+ <div class="section-heading">
+  <div><div class="eyebrow">YOUR GAMING OVERVIEW</div><h3>Championship Centre</h3></div>
+  <span class="status-tag">SYSTEM PREVIEW</span>
+ </div>
+ <div class="stats">
+  <div class="stat"><i class="fa-solid fa-ranking-star"></i><strong>—</strong><small>YOUR LEAGUE RANK</small></div>
+  <div class="stat"><i class="fa-solid fa-star"></i><strong>0</strong><small>COMPETITION POINTS</small></div>
+  <div class="stat"><i class="fa-solid fa-trophy"></i><strong>0</strong><small>CHAMPIONSHIPS</small></div>
+ </div>
 </section>
 
-<footer class="footer">
-  UNITED HQ · GAMES ARCADE · BUILT FOR THE REDS
-</footer>
+<section class="section" id="league">
+ <div class="section-heading">
+  <div><div class="eyebrow">PLAY REGULARLY</div><h3>Global Gaming League</h3></div>
+  <span class="status-tag">COMING ONLINE</span>
+ </div>
+ <div class="two-col">
+  <article class="panel">
+   <div class="panel-icon"><i class="fa-solid fa-globe"></i></div>
+   <h4>Global Rankings</h4>
+   <p>See how you compare with supporters around the world through daily, weekly, monthly and all-time rankings.</p>
+   <span class="panel-action">LEADERBOARD COMING SOON</span>
+  </article>
+  <article class="panel">
+   <div class="panel-icon"><i class="fa-solid fa-medal"></i></div>
+   <h4>Earn League Points</h4>
+   <p>Play eligible games, complete challenges and build your record. Higher-level challenges can carry different point values.</p>
+   <a class="panel-action" href="#arcade">PLAY GAMES</a>
+  </article>
+ </div>
+</section>
 
+<section class="section" id="tournaments">
+ <div class="section-heading">
+  <div><div class="eyebrow">COMPETE FOR GLORY</div><h3>Upcoming Tournaments</h3></div>
+  <span class="status-tag">PLANNED</span>
+ </div>
+ <div class="two-col">
+  <article class="panel">
+   <div class="panel-icon"><i class="fa-solid fa-door-open"></i></div>
+   <h4>Open Championships</h4>
+   <p>Any signed-in supporter can register. Each tournament has a player limit, such as 10, 16 or 32 participants.</p>
+   <span class="panel-action">REGISTRATION NOT OPEN</span>
+  </article>
+  <article class="panel">
+   <div class="panel-icon"><i class="fa-solid fa-ranking-star"></i></div>
+   <h4>Qualified Championships</h4>
+   <p>Earn your place through league rankings and receive an opportunity to compete in special tournaments.</p>
+   <span class="panel-action">QUALIFICATION COMING SOON</span>
+  </article>
+ </div>
+</section>
+
+<section class="section" id="live">
+ <div class="section-heading">
+  <div><div class="eyebrow">HAPPENING NOW</div><h3>Live Competitions</h3></div>
+ </div>
+ <div class="empty">
+  <i class="fa-solid fa-trophy"></i><br>
+  <strong>No active competitions yet</strong><br>
+  Tournament fixtures and match progress will appear here when competitions begin.
+ </div>
+</section>
+
+<section class="section" id="leaderboard">
+ <div class="section-heading">
+  <div><div class="eyebrow">THE TOP SUPPORTERS</div><h3>Global Leaderboards</h3></div>
+ </div>
+ <div class="empty">
+  <i class="fa-solid fa-ranking-star"></i><br>
+  <strong>Rankings will appear here</strong><br>
+  Verified competition results will determine the standings.
+ </div>
+</section>
+
+<section class="section" id="achievements">
+ <div class="section-heading">
+  <div><div class="eyebrow">YOUR JOURNEY</div><h3>My Achievements</h3></div>
+ </div>
+ <div class="achievement-grid">
+  <div class="achievement"><i class="fa-solid fa-medal"></i><strong>First Victory</strong><small>Win your first game</small></div>
+  <div class="achievement"><i class="fa-solid fa-fire"></i><strong>Winning Streak</strong><small>Win consecutive games</small></div>
+  <div class="achievement"><i class="fa-solid fa-crown"></i><strong>Champion</strong><small>Win a tournament</small></div>
+ </div>
+</section>
+
+<section class="section" id="arcade">
+ <div class="section-heading">
+  <div><div class="eyebrow">PLAY OUR GAMES</div><h3>Arcade Collection</h3></div>
+  <span class="muted">6 GAMES PLANNED</span>
+ </div>
+ <div class="game-grid">
+
+  <article class="game-card">
+   <div class="game-art red"><i class="fa-solid fa-border-all"></i></div>
+   <div class="game-info">
+    <h4>Football Tic-Tac-Toe</h4>
+    <p>Challenge the computer in a three-in-a-row battle.</p>
+    <div class="game-bottom"><span class="game-tag">PUZZLE</span><a class="play" href="tic-tac-toe.html">PLAY <i class="fa-solid fa-play"></i></a></div>
+   </div>
+  </article>
+
+  <article class="game-card">
+   <div class="game-art blue"><i class="fa-solid fa-brain"></i></div>
+   <div class="game-info">
+    <h4>United Trivia</h4>
+    <p>Test your Manchester United knowledge.</p>
+    <div class="game-bottom"><span class="game-tag">QUIZ</span><span class="soon">COMING SOON</span></div>
+   </div>
+  </article>
+
+  <article class="game-card">
+   <div class="game-art green"><i class="fa-solid fa-futbol"></i></div>
+   <div class="game-info">
+    <h4>Penalty Shootout</h4>
+    <p>Take your shots and beat the goalkeeper.</p>
+    <div class="game-bottom"><span class="game-tag">SPORTS</span><span class="soon">COMING SOON</span></div>
+   </div>
+  </article>
+
+  <article class="game-card">
+   <div class="game-art purple"><i class="fa-solid fa-clone"></i></div>
+   <div class="game-info">
+    <h4>Memory Match</h4>
+    <p>Find matching pairs and test your memory.</p>
+    <div class="game-bottom"><span class="game-tag">MEMORY</span><span class="soon">COMING SOON</span></div>
+   </div>
+  </article>
+
+  <article class="game-card">
+   <div class="game-art orange"><i class="fa-solid fa-user-secret"></i></div>
+   <div class="game-info">
+    <h4>Guess the Player</h4>
+    <p>Use clues to discover the mystery player.</p>
+    <div class="game-bottom"><span class="game-tag">GUESSING</span><span class="soon">COMING SOON</span></div>
+   </div>
+  </article>
+
+  <article class="game-card">
+   <div class="game-art dark"><i class="fa-solid fa-puzzle-piece"></i></div>
+   <div class="game-info">
+    <h4>Football Puzzle</h4>
+    <p>Take on football-themed brain challenges.</p>
+    <div class="game-bottom"><span class="game-tag">PUZZLE</span><span class="soon">COMING SOON</span></div>
+   </div>
+  </article>
+
+ </div>
+</section>
+
+<footer class="footer">UNITED HQ · GAMING ARENA · BUILT FOR THE REDS</footer>
 </main>
 </div>
 
 <nav class="mobile-nav">
-  <a href="index.html"><i class="fa-solid fa-house"></i> Home</a>
-  <a href="fan-zone.html"><i class="fa-solid fa-users"></i> Fan Zone</a>
-  <a href="games.html" class="active"><i class="fa-solid fa-gamepad"></i> Games</a>
-  <a href="fan-chat.html"><i class="fa-solid fa-comments"></i> Chat</a>
+ <a href="index.html"><i class="fa-solid fa-house"></i> Home</a>
+ <a href="fan-zone.html"><i class="fa-solid fa-users"></i> Fan Zone</a>
+ <a href="games.html" class="active"><i class="fa-solid fa-gamepad"></i> Games</a>
+ <a href="fan-chat.html"><i class="fa-solid fa-comments"></i> Chat</a>
 </nav>
-
 </body>
 </html>
