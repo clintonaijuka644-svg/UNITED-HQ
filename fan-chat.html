@@ -192,6 +192,70 @@ header{display:flex;align-items:center;gap:12px;padding:13px 16px;background:#15
   overflow-wrap: break-word;
   word-break: normal;
 }
+ .input-wrap {
+  flex:1;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  background:#0d141e;
+  border:1px solid #344153;
+  border-radius:25px;
+  padding:4px 8px;
+  min-width:0;
+}
+
+#messageInput {
+  flex:1;
+  min-width:0;
+  border:0;
+  background:transparent;
+  padding:10px 5px;
+  outline:none;
+}
+
+.inside-btn {
+  border:0;
+  background:transparent;
+  color:white;
+  font-size:20px;
+  padding:5px;
+  cursor:pointer;
+}
+
+#voiceBtn, #send {
+  width:44px;
+  height:44px;
+  flex-shrink:0;
+  border:0;
+  border-radius:50%;
+  background:var(--red);
+  color:white;
+  font-size:20px;
+}
+
+.emoji-panel {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  padding:12px;
+  background:#1b2634;
+}
+
+.emoji-panel button {
+  border:0;
+  background:transparent;
+  font-size:25px;
+  padding:5px;
+}
+
+body.chat-light .input-wrap {
+  background:white;
+  border-color:#c5cfdb;
+}
+
+body.chat-light .inside-btn {
+  color:#182333;
+}
 </style>
 </head>
 <body>
@@ -206,9 +270,37 @@ header{display:flex;align-items:center;gap:12px;padding:13px 16px;background:#15
 <div class="notice" id="notice"></div>
 <main id="messages"><div class="empty">Loading the conversation…</div></main>
 <form class="composer" id="composer">
-<textarea id="messageInput" rows="1" maxlength="2000" placeholder="Message the group…" required></textarea>
-<button id="send" type="submit" aria-label="Send message">➤</button>
+  <div class="input-wrap">
+    <button type="button" id="emojiBtn" class="inside-btn">😊</button>
+
+    <textarea id="messageInput"
+      rows="1"
+      maxlength="2000"
+      placeholder="Message the group…"
+      required></textarea>
+
+    <button type="button" id="attachBtn" class="inside-btn">📎</button>
+    <input type="file" id="fileInput" hidden>
+  </div>
+
+  <button type="button" id="voiceBtn" aria-label="Voice message">🎤</button>
+  <button id="send" type="submit" aria-label="Send message" hidden>➤</button>
 </form>
+
+<div id="emojiPanel" class="emoji-panel" hidden>
+  <button type="button">😀</button>
+  <button type="button">😂</button>
+  <button type="button">😍</button>
+  <button type="button">🥰</button>
+  <button type="button">❤️</button>
+  <button type="button">🔥</button>
+  <button type="button">👏</button>
+  <button type="button">⚽</button>
+  <button type="button">🙌</button>
+  <button type="button">😭</button>
+  <button type="button">👍</button>
+  <button type="button">💯</button>
+</div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-client.js?v=3"></script>
@@ -457,6 +549,48 @@ $('messages').addEventListener('click',async e=>{
 });
 start();
 })();
+ const msgInput = $('messageInput');
+
+function updateComposer() {
+  const hasText = msgInput.value.trim().length > 0;
+  $('send').hidden = !hasText;
+  $('voiceBtn').hidden = hasText;
+}
+
+msgInput.addEventListener('input', updateComposer);
+updateComposer();
+
+$('attachBtn').onclick = () => $('fileInput').click();
+
+$('emojiBtn').onclick = () => {
+  $('emojiPanel').hidden = !$('emojiPanel').hidden;
+};
+
+$('emojiPanel').onclick = e => {
+  if (e.target.tagName !== 'BUTTON') return;
+
+  const emoji = e.target.textContent;
+  const start = msgInput.selectionStart;
+  const end = msgInput.selectionEnd;
+
+  msgInput.value =
+    msgInput.value.slice(0, start) +
+    emoji +
+    msgInput.value.slice(end);
+
+  msgInput.focus();
+  msgInput.setSelectionRange(start + emoji.length, start + emoji.length);
+  updateComposer();
+};
+
+$('voiceBtn').onclick = () => {
+  notice('Voice recording will be added in the next step.');
+};
+
+$('fileInput').onchange = () => {
+  const file = $('fileInput').files[0];
+  if (file) notice('Selected file: ' + file.name + '. File uploading will be added next.');
+};
 </script>
  
 <style>
