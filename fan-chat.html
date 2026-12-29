@@ -171,6 +171,27 @@ header{display:flex;align-items:center;gap:12px;padding:13px 16px;background:#15
 #messages .msg .avatar {
   margin-top: 2px;
 }
+ /* WhatsApp-style message bubble sizing */
+#messages .msg {
+  width: auto !important;
+  max-width: 88% !important;
+  display: flex;
+  align-items: flex-start !important;
+}
+
+#messages .msg .bubble {
+  flex: 0 1 auto !important;
+  width: fit-content !important;
+  min-width: 90px;
+  max-width: min(72vw, 520px) !important;
+  white-space: normal;
+}
+
+#messages .msg .body {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
 </style>
 </head>
 <body>
