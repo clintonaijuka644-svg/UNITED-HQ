@@ -1176,9 +1176,13 @@ rows.forEach(m=>{
 
  $('empty')?.remove();
  addMessage(m,people[m.user_id]||{},quoted);
+  refreshReactions(m.id);
  }
  
-                                           ).on('postgres_changes',{event:'DELETE',schema:'public',table:'uhq_fan_messages'},payload=>{
+   }).on('postgres_changes',{event:'*',schema:'public',table:'uhq_fan_reactions'},payload=>{
+  const messageId = payload.new?.message_id || payload.old?.message_id;
+  if (messageId) refreshReactions(messageId);
+}).on('postgres_changes',{event:'DELETE',schema:'public',table:'uhq_fan_messages'},payload=>{
    const id=payload.old.id;$('messages').querySelector('[data-id="'+id+'"]')?.remove();known.delete(id);
  }).subscribe(state=>{
    if(state==='SUBSCRIBED'){$('connection').textContent='Live';$('connection').classList.add('ready')}
