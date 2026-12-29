@@ -724,11 +724,60 @@ const recordingUI = $('recordingUI');
 const waveform = $('waveform');
 
 // Create animated waveform bars
+let audioContext = null;
+let analyser = null;
+let waveformFrame = null;
+let waveformBars = [];
+
 waveform.innerHTML = '';
+
 for (let i = 0; i < 32; i++) {
   const bar = document.createElement('span');
-  bar.style.animationDelay = (Math.random() * -0.6) + 's';
+  bar.style.animation = 'none';
+  bar.style.height = '4px';
   waveform.appendChild(bar);
+  waveformBars.push(bar);
+}
+
+function startLiveWaveform(stream) {
+  const AudioContextClass =
+    window.AudioContext || window.webkitAudioContext;
+
+  if (!AudioContextClass) return;
+
+  audioContext = new AudioContextClass();
+  analyser = audioContext.createAnalyser();
+  analyser.fftSize = 128;
+
+  const source = audioContext.createMediaStreamSource(stream);
+  source.connect(analyser);
+
+  const data = new Uint8Array(analyser.frequencyBinCount);
+
+  function draw() {
+    analyser.getByteFrequencyData(data);
+
+    waveformBars.forEach((bar, i) => {
+      const value = data[Math.floor(i * data.length / 32)] || 0;
+      bar.style.height = (4 + value / 255 * 30) + 'px';
+    });
+
+    waveformFrame = requestAnimationFrame(draw);
+  }
+
+  draw();
+}
+
+function stopLiveWaveform() {
+  if (waveformFrame) cancelAnimationFrame(waveformFrame);
+  waveformFrame = null;
+
+  if (audioContext) {
+    audioContext.close().catch(() => {});
+  }
+
+  audioContext = null;
+  analyser = null;
 }
 
 function showRecordingTime() {
@@ -757,7 +806,7 @@ $('voiceBtn').onclick = async () => {
 
   try {
     const stream = await navigator.mediaDevices.getUserMedia({audio:true});
-
+startLiveWaveform(stream);
     const formats = [
       'audio/webm;codecs=opus',
       'audio/ogg;codecs=opus',
@@ -791,7 +840,8 @@ $('voiceBtn').onclick = async () => {
       const blob = new Blob(audioChunks, {type:mime});
 
       mediaRecorder = null;
-      stream.getTracks().forEach(track => track.stop());
+stopLiveWaveform();
+stream.getTracks().forEach(track => track.stop());
       restoreComposer();
 
       if (recordingCancelled) {
