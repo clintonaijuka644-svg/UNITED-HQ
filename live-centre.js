@@ -87,15 +87,41 @@
       return true;
     }
 
-    const minute =
-      match.minute ??
-      match.elapsed ??
-      match.clock?.minute ??
-      match.fixture?.status?.elapsed;
+    let minute =
+  match.minute ??
+  match.elapsed ??
+  match.clock?.minute ??
+  match.fixture?.status?.elapsed ??
+  null;
 
-    if (minute !== null && minute !== undefined) {
-      return true;
-    }
+// Estimate the minute when the provider omits it.
+if (live && minute === null) {
+  const kickoff = new Date(match.date).getTime();
+  const elapsed = Math.floor((Date.now() - kickoff) / 60000);
+
+  if (Number.isFinite(kickoff) && elapsed >= 0 && elapsed <= 130) {
+    minute = elapsed;
+  }
+}
+
+const injury =
+  match.injuryTime ??
+  match.clock?.injuryTime ??
+  null;
+
+const clock = $("live-clock");
+
+if (clock) {
+  clock.classList.toggle("clock-live", live);
+
+  clock.textContent = live
+    ? minute !== null
+      ? `${minute}'${injury != null ? ` +${injury}` : ""}`
+      : "LIVE"
+    : finished
+      ? "FULL TIME"
+      : "KICK-OFF SCHEDULED";
+}
 
     // Backup for a provider that has not updated its status.
     const kickoff = new Date(match.date).getTime();
