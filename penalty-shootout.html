@@ -2,106 +2,134 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Flappy</title>
+<title>Coin Rush 3D</title>
 <style>
-  body{margin:0;background:#111;display:flex;justify-content:center;align-items:center;height:100vh;font-family:Arial}
-  canvas{background:linear-gradient(#0f2027,#203a43,#2c5364);border-radius:12px;box-shadow:0 0 30px #000}
+  body{margin:0;overflow:hidden;background:#000;font-family:Arial}
+  #ui{position:fixed;top:15px;left:15px;color:white;font-size:26px;font-weight:bold;text-shadow:2px 2px 4px #000}
+  #msg{position:fixed;top:40%;width:100%;text-align:center;color:white;font-size:38px;font-weight:bold;text-shadow:2px 2px 4px #000}
 </style>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}
+</script>
 </head>
 <body>
-<canvas id="c" width="400" height="600"></canvas>
+<div id="ui">🪙 Coins: 0 &nbsp; ⏰ 60</div>
+<div id="msg"></div>
 
-<script>
-const canvas = document.getElementById('c');
-const ctx = canvas.getContext('2d');
+<script type="module">
+import * as THREE from 'three';
 
-let bird = {x:80, y:300, vy:0, r:16};
-let pipes = [];
-let score = 0;
-let frame = 0;
-let gameOver = false;
-let started = false;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87CEEB);
 
-function flap(){
-  if(gameOver){ location.reload(); return; }
-  started = true;
-  bird.vy = -8;
+const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer();
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+const sun = new THREE.DirectionalLight(0xffffff, 1.5);
+sun.position.set(10,20,10);
+scene.add(sun);
+
+// Ground arena
+const ground = new THREE.Mesh(
+  new THREE.BoxGeometry(40,1,40),
+  new THREE.MeshStandardMaterial({color:0x2ecc71})
+);
+ground.position.y = -0.5;
+scene.add(ground);
+
+// Player - you
+const player = new THREE.Mesh(
+  new THREE.BoxGeometry(1.2,1.2,1.2),
+  new THREE.MeshStandardMaterial({color:0x0066ff})
+);
+player.position.y = 0.6;
+scene.add(player);
+
+// Trees for decoration
+for(let i=0;i<20;i++){
+  const tree = new THREE.Mesh(
+    new THREE.ConeGeometry(1,3,8),
+    new THREE.MeshStandardMaterial({color:0x0a7a2e})
+  );
+  tree.position.set((Math.random()-0.5)*36, 1.5, (Math.random()-0.5)*36);
+  if(Math.abs(tree.position.x)>3 || Math.abs(tree.position.z)>3) scene.add(tree);
 }
-addEventListener('keydown', e=>{ if(e.code==='Space') flap(); });
-canvas.addEventListener('click', flap);
-canvas.addEventListener('touchstart', flap);
 
-function draw(){
-  ctx.clearRect(0,0,400,600);
+let coins = [];
+function spawnCoin(){
+  const coin = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.6,0.6,0.15,20),
+    new THREE.MeshStandardMaterial({color:0xffd700, metalness:0.8, roughness:0.2})
+  );
+  coin.rotation.x = Math.PI/2;
+  coin.position.set((Math.random()-0.5)*36, 1, (Math.random()-0.5)*36);
+  scene.add(coin);
+  coins.push(coin);
+}
+for(let i=0;i<10;i++) spawnCoin();
 
-  if(started && !gameOver){
-    frame++;
-    bird.vy += 0.45; // gravity
-    bird.y += bird.vy;
+let keys = {};
+addEventListener('keydown', e=> keys[e.key.toLowerCase()] = true);
+addEventListener('keyup', e=> keys[e.key.toLowerCase()] = false);
 
-    // spawn pipe
-    if(frame % 95 === 0){
-      let gapY = 120 + Math.random()*300;
-      pipes.push({x:400, gapY:gapY, passed:false});
-    }
+let score = 0;
+let time = 60;
+let gameOver = false;
 
-    pipes.forEach(p=>{
-      p.x -= 3;
+setInterval(()=>{
+  if(gameOver) return;
+  time--;
+  if(time <= 0){
+    gameOver = true;
+    document.getElementById('msg').innerHTML = 
+      `🏆 TIME UP!<br>You got ${score} coins<br><span style="font-size:20px">Refresh to play again</span>`;
+  }
+},1000);
 
-      // score
-      if(!p.passed && p.x < bird.x){ p.passed=true; score++; }
+function animate(){
+  requestAnimationFrame(animate);
 
-      // collision
-      if(bird.x+bird.r > p.x && bird.x-bird.r < p.x+70){
-        if(bird.y-bird.r < p.gapY-75 || bird.y+bird.r > p.gapY+75){
-          gameOver = true;
-        }
+  if(!gameOver){
+    const speed = 0.25;
+    if(keys['w'] || keys['arrowup']) player.position.z -= speed;
+    if(keys['s'] || keys['arrowdown']) player.position.z += speed;
+    if(keys['a'] || keys['arrowleft']) player.position.x -= speed;
+    if(keys['d'] || keys['arrowright']) player.position.x += speed;
+
+    // stay inside arena
+    player.position.x = Math.max(-19, Math.min(19, player.position.x));
+    player.position.z = Math.max(-19, Math.min(19, player.position.z));
+
+    // jump bounce effect when moving
+    player.position.y = 0.6 + Math.abs(Math.sin(Date.now()*0.01))*0.2;
+    player.rotation.y += 0.02;
+
+    // collect coins
+    coins.forEach((coin,i)=>{
+      coin.rotation.z += 0.05;
+      coin.position.y = 1 + Math.sin(Date.now()*0.005 + i)*0.2;
+
+      if(player.position.distanceTo(coin.position) < 1.4){
+        scene.remove(coin);
+        coins.splice(i,1);
+        score++;
+        spawnCoin(); // new coin appears
       }
     });
-    pipes = pipes.filter(p=>p.x > -80);
 
-    if(bird.y > 600 || bird.y < 0) gameOver = true;
+    document.getElementById('ui').innerHTML = `🪙 Coins: ${score} &nbsp; ⏰ ${time}`;
   }
 
-  // pipes
-  ctx.fillStyle = '#00e676';
-  pipes.forEach(p=>{
-    ctx.fillRect(p.x, 0, 70, p.gapY-75);
-    ctx.fillRect(p.x, p.gapY+75, 70, 600);
-  });
+  // camera follows you
+  camera.position.set(player.position.x, 18, player.position.z + 18);
+  camera.lookAt(player.position.x, 0, player.position.z);
 
-  // bird
-  ctx.fillStyle = '#ffeb3b';
-  ctx.beginPath();
-  ctx.arc(bird.x, bird.y, bird.r, 0, Math.PI*2);
-  ctx.fill();
-
-  // eye
-  ctx.fillStyle = '#000';
-  ctx.beginPath();
-  ctx.arc(bird.x+6, bird.y-5, 3, 0, Math.PI*2);
-  ctx.fill();
-
-  // score
-  ctx.fillStyle = 'white';
-  ctx.font = 'bold 40px Arial';
-  ctx.textAlign = 'center';
-  ctx.fillText(score, 200, 60);
-
-  if(!started){
-    ctx.font = 'bold 24px Arial';
-    ctx.fillText('CLICK or SPACE to start', 200, 320);
-  }
-  if(gameOver){
-    ctx.font = 'bold 36px Arial';
-    ctx.fillText('GAME OVER', 200, 290);
-    ctx.font = '20px Arial';
-    ctx.fillText('Click to restart', 200, 330);
-  }
-
-  requestAnimationFrame(draw);
+  renderer.render(scene, camera);
 }
-draw();
+animate();
 </script>
 </body>
 </html>
