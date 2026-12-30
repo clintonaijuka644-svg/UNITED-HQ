@@ -69,40 +69,35 @@
       match.fixture?.status?.long ||
       ""
     ).trim().toUpperCase().replace(/[\s-]+/g, "_");
-  }
+  }function isLive(match) {
+  const status = rawStatus(match);
 
-  function isLive(match) {
-    const status = rawStatus(match);
+  if (LIVE_STATUSES.includes(status)) return true;
 
-    if (LIVE_STATUSES.includes(status)) {
-      return true;
-    }
+  if (
+    status.includes("IN_PLAY") ||
+    status.includes("INPLAY") ||
+    status.includes("EXTRA_TIME") ||
+    status.includes("PENALTY")
+  ) return true;
 
-    if (
-      status.includes("IN_PLAY") ||
-      status.includes("INPLAY") ||
-      status.includes("EXTRA_TIME") ||
-      status.includes("PENALTY")
-    ) {
-      return true;
-    }
+  const minute =
+    match.minute ??
+    match.elapsed ??
+    match.clock?.minute ??
+    match.fixture?.status?.elapsed;
 
-    let minute =
-  match.minute ??
-  match.elapsed ??
-  match.clock?.minute ??
-  match.fixture?.status?.elapsed ??
-  null;
+  if (minute !== null && minute !== undefined) return true;
 
-// Estimate the minute when the provider omits it.
-if (live && minute === null) {
   const kickoff = new Date(match.date).getTime();
-  const elapsed = Math.floor((Date.now() - kickoff) / 60000);
 
-  if (Number.isFinite(kickoff) && elapsed >= 0 && elapsed <= 130) {
-    minute = elapsed;
+  return (
+    Number.isFinite(kickoff) &&
+    kickoff <= Date.now() &&
+    Date.now() - kickoff <= 3 * 60 * 60 * 1000 &&
+    !FINISHED_STATUSES.includes(status)
+  );
   }
-}
 
 const injury =
   match.injuryTime ??
@@ -499,28 +494,34 @@ if (clock) {
     );
 
     set("live-score", getScore(match));
+const suppliedMinute =
+  match.minute ??
+  match.elapsed ??
+  match.clock?.minute ??
+  match.fixture?.status?.elapsed ??
+  null;
 
-    const minute =
-      match.minute ??
-      match.elapsed ??
-      match.clock?.minute ??
-      null;
+let minute = suppliedMinute;
 
-    const injury =
-      match.injuryTime ??
-      match.clock?.injuryTime ??
-      null;
+if (live && minute === null) {
+  const elapsed = Math.floor(
+    (Date.now() - new Date(match.date).getTime()) / 60000
+  );
 
-    set(
-      "live-clock",
-      live
-        ? minute !== null
-          ? `LIVE · ${minute}'${injury != null ? ` +${injury}` : ""}`
-          : "LIVE · MINUTE UNAVAILABLE"
-        : finished
-          ? "FULL TIME"
-          : "KICK-OFF SCHEDULED"
-    );
+  if (elapsed >= 0 && elapsed <= 130) {
+    minute = elapsed;
+  }
+}
+
+const clock = $("live-clock");
+
+if (clock) {
+  clock.classList.toggle("clock-live", live);
+
+  clock.textContent = live
+    ? minute !== null ? `${minute}'` : "LIVE"
+    : finished ? "FULL TIME" : "KICK-OFF";
+}
 
     set(
       "live-competition",
