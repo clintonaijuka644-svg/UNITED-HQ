@@ -68,15 +68,31 @@
   .live-match-timer {
   display: block;
   width: fit-content;
-  margin: 0 auto 12px;
-  padding: 8px 12px;
-  border-radius: 20px;
-  background: #c8102e;
-  color: white !important;
-  font-size: 12px !important;
-  font-weight: 900;
-  letter-spacing: 1px;
-  }
+  margin: 0 auto 8px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: transparent;
+  color: #ff6473 !important;
+  font-size: 11px !important;
+  font-weight: 700;
+  letter-spacing: .5px;
+  line-height: 1.2;
+}
+
+.live-match-timer.clock-live::before {
+  content: "LIVE";
+  display: inline-block;
+  margin-right: 5px;
+  color: #ff6473;
+  font-size: 9px;
+  font-weight: 800;
+  animation: liveFade 1.8s ease-in-out infinite;
+}
+
+@keyframes liveFade {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .3; }
+}
 .live-score strong {
   display:block;
   font-size:40px;
