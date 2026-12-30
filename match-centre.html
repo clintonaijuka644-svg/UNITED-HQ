@@ -9,6 +9,33 @@
 
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  .mc-live-clock {
+  display: inline-flex;
+  margin-top: 12px;
+  padding: 10px 18px;
+  border-radius: 30px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.mc-live-clock.is-live {
+  background: #c90016;
+  color: white;
+}
+
+.mc-live-clock.is-paused {
+  background: #e8a600;
+  color: #171717;
+}
+
+.mc-live-clock.is-finished {
+  background: #34383f;
+  color: white;
+}
+</style >
+
 </head>
 
 <body>
@@ -56,6 +83,7 @@
       <div class="match-centre-top">
         <span class="eyebrow">PREMIER LEAGUE</span>
         <span class="status" id="mc-status">UPCOMING</span>
+<div id="mc-live-clock" class="mc-live-clock" hidden></div>
       </div>
 
       <div class="mc-competition" id="mc-competition">
