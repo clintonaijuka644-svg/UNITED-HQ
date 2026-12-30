@@ -195,7 +195,7 @@ container.innerHTML = matches.map(match => {
   });
 
   const finished = match.status === "FINISHED";
-  const live = ["IN_PLAY", "PAUSED", "LIVE"].includes(match.status);
+  const live = ["IN_PLAY", "EXTRA_TIME", "PENALTY_SHOOTOUT", "PAUSED", "LIVE"].includes(match.status);
 
   return `
     <a href="match-centre.html?match=${encodeURIComponent(match.id)}"
@@ -224,10 +224,14 @@ container.innerHTML = matches.map(match => {
           <span>${match.awayTeam.name}</span>
         </div>
       </div>
-
-      <div class="fixture-status">
-        ${live ? "LIVE" : finished ? "FULL TIME" : "UPCOMING"}
-      </div>
+<div class="fixture-status">
+  ${["IN_PLAY", "EXTRA_TIME", "PENALTY_SHOOTOUT", "LIVE"].includes(match.status)
+    ? (match.minute != null ? `LIVE · ${match.minute}'` : "LIVE")
+    : match.status === "PAUSED" ? "HALF TIME"
+    : finished ? "FULL TIME" : "UPCOMING"}
+  ${match.injuryTime != null && ["IN_PLAY", "EXTRA_TIME"].includes(match.status)
+    ? ` +${match.injuryTime}` : ""}
+</div>
 
     </a>
   `;
