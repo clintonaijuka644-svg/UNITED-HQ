@@ -11,12 +11,13 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <style>
   .mc-live-clock {
-  display: inline-flex;
-  margin-top: 12px;
-  padding: 10px 18px;
+  display: block;
+  width: fit-content;
+  margin: 0 auto 14px;
+  padding: 9px 17px;
   border-radius: 30px;
-  font-size: 15px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 900;
   letter-spacing: 1px;
 }
 
@@ -83,7 +84,7 @@
       <div class="match-centre-top">
         <span class="eyebrow">PREMIER LEAGUE</span>
         <span class="status" id="mc-status">UPCOMING</span>
-<div id="mc-live-clock" class="mc-live-clock" hidden></div>
+
       </div>
 
       <div class="mc-competition" id="mc-competition">
@@ -99,11 +100,15 @@
           <h2 id="mc-home-name">Manchester United</h2>
           <span id="mc-home-label">HOME</span>
         </div>
+<div class="mc-score">
 
-        <div class="mc-score">
-          <div id="mc-score">VS</div>
-          <small id="mc-kickoff">Loading fixture...</small>
-        </div>
+  <div id="mc-live-clock" class="mc-live-clock" hidden></div>
+
+  <div id="mc-score">VS</div>
+
+  <small id="mc-kickoff">Loading fixture...</small>
+
+</div>
 
         <div class="mc-club">
           <img id="mc-away-crest" src="" alt="Away team">
