@@ -65,6 +65,18 @@
 }
 .live-team strong {font-size:13px}
 .live-score {text-align:center}
+  .live-match-timer {
+  display: block;
+  width: fit-content;
+  margin: 0 auto 12px;
+  padding: 8px 12px;
+  border-radius: 20px;
+  background: #c8102e;
+  color: white !important;
+  font-size: 12px !important;
+  font-weight: 900;
+  letter-spacing: 1px;
+  }
 .live-score strong {
   display:block;
   font-size:40px;
@@ -337,11 +349,15 @@
       <strong id="live-home-name">Manchester United</strong>
       <span class="live-label" id="live-home-label">HOME</span>
     </div>
+<div class="live-score">
 
-    <div class="live-score">
-      <strong id="live-score">— : —</strong>
-      <small id="live-clock">LOADING</small>
-    </div>
+  <small id="live-clock" class="live-match-timer">
+    MATCH NOT STARTED
+  </small>
+
+  <strong id="live-score">— : —</strong>
+
+</div>
 
     <div class="live-team">
       <img id="live-away-crest" alt="">
