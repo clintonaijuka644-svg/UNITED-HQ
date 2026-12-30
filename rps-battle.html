@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UNITED RPS BATTLE</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d19;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+ min-height:100vh;
+}
+header{
+ padding:20px 12px;
+ background:linear-gradient(120deg,#171e35,#32101c);
+ border-bottom:2px solid #e5bd24;
+}
+header h1{margin:0;color:#ffda36;font-size:25px}
+header p{color:#b9c2d5;margin:8px 0 0}
+.container{max-width:650px;margin:auto;padding:16px}
+.panel{
+ background:#151d2e;border:1px solid #293650;
+ border-radius:20px;padding:17px;margin-bottom:15px;
+}
+.settings{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.settings button,.choice,.start,.again{
+ border:0;border-radius:12px;font-weight:bold;cursor:pointer;
+}
+.settings button{
+ padding:11px 16px;background:#27344c;color:white;
+}
+.settings button.active{background:#e7bd24;color:#111}
+.stats{
+ display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+}
+.stat{background:#202b40;border-radius:12px;padding:12px 4px}
+.stat strong{display:block;font-size:25px;color:#ffda36}
+.stat small{color:#b8c4d6}
+.timer{
+ font-size:43px;font-weight:bold;color:#ffda36;margin:8px;
+}
+.track{height:9px;background:#303b50;border-radius:10px;overflow:hidden}
+.fill{height:100%;width:100%;background:#16d9a0;transition:width .3s}
+.battle{
+ display:grid;grid-template-columns:1fr 1fr;gap:10px;
+ align-items:center;
+}
+.side{
+ background:#202a3e;border-radius:16px;padding:18px 5px;
+}
+.side h3{font-size:13px;color:#aebbd0}
+.hand{font-size:65px;min-height:85px;display:grid;place-items:center}
+.vs{font-size:18px;color:#ffda36;font-weight:bold}
+#result{font-size:21px;font-weight:bold;min-height:35px;margin:15px 0}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.choice{
+ background:linear-gradient(145deg,#263b59,#18243a);
+ color:white;padding:16px 3px;font-size:34px;
+ border:1px solid #405475;
+}
+.choice span{display:block;font-size:12px;margin-top:8px}
+.choice:active{transform:scale(.95)}
+.choice:disabled{opacity:.4;cursor:not-allowed}
+.start,.again{
+ padding:15px 30px;background:#e9c52b;color:#111;
+ font-size:17px;margin:10px;
+}
+#message{color:#aab8cf;min-height:22px;font-size:14px}
+.hidden{display:none}
+@media(max-width:380px){
+ .hand{font-size:48px}
+ .choice{font-size:27px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>⚽ UNITED RPS BATTLE</h1>
+<p>Rock • Paper • Scissors — Challenge the Computer</p>
+</header>
+
+<div class="container">
+
+<div class="panel">
+<h3>SELECT DIFFICULTY</h3>
+<div class="settings">
+<button class="active" data-level="easy">EASY · 45s</button>
+<button data-level="medium">MEDIUM · 35s</button>
+<button data-level="hard">HARD · 25s</button>
+</div>
+</div>
+
+<div class="panel">
+<div class="stats">
+<div class="stat"><strong id="wins">0</strong><small>WINS</small></div>
+<div class="stat"><strong id="draws">0</strong><small>DRAWS</small></div>
+<div class="stat"><strong id="losses">0</strong><small>LOSSES</small></div>
+</div>
+<div class="timer" id="timer">45</div>
+<div class="track"><div class="fill" id="fill"></div></div>
+<p id="message">Choose your difficulty and start the battle.</p>
+<button class="start" id="start">START BATTLE</button>
+</div>
+
+<div class="panel">
+<h3>THE BATTLE ARENA</h3>
+<div class="battle">
+<div class="side">
+<h3>YOU</h3>
+<div class="hand" id="playerHand">❔</div>
+</div>
+<div class="side">
+<h3>COMPUTER</h3>
+<div class="hand" id="computerHand">❔</div>
+</div>
+</div>
+<div class="vs">VS</div>
+<div id="result">READY FOR BATTLE?</div>
+</div>
+
+<div class="panel">
+<h3>MAKE YOUR MOVE</h3>
+<div class="choices">
+<button class="choice" data-choice="rock" disabled>✊<span>ROCK</span></button>
+<button class="choice" data-choice="paper" disabled>✋<span>PAPER</span></button>
+<button class="choice" data-choice="scissors" disabled>✌️<span>SCISSORS</span></button>
+</div>
+</div>
+
+<div class="panel">
+<p>Win as many rounds as possible before time runs out!</p>
+<p style="color:#91a0b8;font-size:12px">
+No retries. Every completed round counts.
+</p>
+<button class="again hidden" id="again">PLAY AGAIN</button>
+</div>
+
+</div>
+
+<script>
+const options={
+ rock:{emoji:"✊",beats:"scissors"},
+ paper:{emoji:"✋",beats:"rock"},
+ scissors:{emoji:"✌️",beats:"paper"}
+};
+
+let difficulty="easy";
+let duration=45;
+let remaining=45;
+let wins=0,draws=0,losses=0;
+let running=false;
+let deadline=0;
+let timer=null;
+
+const $=id=>document.getElementById(id);
+
+document.querySelectorAll("[data-level]").forEach(button=>{
+ button.onclick=()=>{
+  if(running)return;
+  difficulty=button.dataset.level;
+  duration={easy:45,medium:35,hard:25}[difficulty];
+  remaining=duration;
+  $("timer").textContent=duration;
+  $("fill").style.width="100%";
+  document.querySelectorAll("[data-level]").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+ };
+});
+
+function updateStats(){
+ $("wins").textContent=wins;
+ $("draws").textContent=draws;
+ $("losses").textContent=losses;
+}
+
+function setButtons(enabled){
+ document.querySelectorAll("[data-choice]").forEach(b=>b.disabled=!enabled);
+}
+
+function startBattle(){
+ wins=0;draws=0;losses=0;
+ remaining=duration;
+ running=true;
+ updateStats();
+ setButtons(true);
+ $("start").classList.add("hidden");
+ $("again").classList.add("hidden");
+ $("playerHand").textContent="❔";
+ $("computerHand").textContent="❔";
+ $("result").textContent="MAKE YOUR MOVE!";
+ $("message").textContent="The battle is underway!";
+ deadline=Date.now()+duration*1000;
+ updateTimer();
+ clearInterval(timer);
+ timer=setInterval(updateTimer,100);
+}
+
+function updateTimer(){
+ remaining=Math.max(0,(deadline-Date.now())/1000);
+ $("timer").textContent=Math.ceil(remaining);
+ $("fill").style.width=(remaining/duration*100)+"%";
+ $("fill").style.background=remaining<8?"#ff4141":"#16d9a0";
+ if(remaining<=0)endBattle();
+}
+
+function play(player){
+ if(!running)return;
+
+ const choices=Object.keys(options);
+ const computer=choices[Math.floor(Math.random()*choices.length)];
+
+ $("playerHand").textContent=options[player].emoji;
+ $("computerHand").textContent=options[computer].emoji;
+
+ if(player===computer){
+  draws++;
+  $("result").textContent="🤝 IT'S A DRAW!";
+  $("result").style.color="#ffda36";
+ }else if(options[player].beats===computer){
+  wins++;
+  $("result").textContent="🏆 YOU WIN!";
+  $("result").style.color="#36e6a2";
+ }else{
+  losses++;
+  $("result").textContent="💻 COMPUTER WINS!";
+  $("result").style.color="#ff6969";
+ }
+
+ updateStats();
+}
+
+function endBattle(){
+ if(!running)return;
+ running=false;
+ clearInterval(timer);
+ setButtons(false);
+ $("timer").textContent="0";
+ $("fill").style.width="0%";
+ $("result").textContent=
+ wins>losses?"🏆 BATTLE WON!":
+ wins<losses?"COMPUTER WINS!":"🤝 BATTLE DRAW!";
+ $("message").textContent=
+ "Final record: "+wins+" wins, "+draws+" draws, "+losses+" losses.";
+ $("again").classList.remove("hidden");
+}
+
+document.querySelectorAll("[data-choice]").forEach(button=>{
+ button.onclick=()=>play(button.dataset.choice);
+});
+
+$("start").onclick=startBattle;
+$("again").onclick=()=>{
+ $("again").classList.add("hidden");
+ $("start").classList.remove("hidden");
+ $("result").textContent="READY FOR BATTLE?";
+ $("message").textContent="Ready for another challenge?";
+ remaining=duration;
+ $("timer").textContent=duration;
+ $("fill").style.width="100%";
+};
+</script>
+</body>
+</html>
