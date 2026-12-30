@@ -1,7 +1,7 @@
 
 // =============================================
 // UNITED HQ — MATCH CENTRE + TEAM STATISTICS
-// Optimised loading + 15-minute statistics cache
+// Live match priority + 30-second refresh
 // =============================================
 
 const UHQ_FIXTURES_URL =
@@ -10,7 +10,7 @@ const UHQ_FIXTURES_URL =
 const UHQ_STATS_URL =
   "https://qmhhiggazbfekxspcogt.supabase.co/functions/v1/united-match-statistics";
 
-// Cache statistics for 15 minutes during the current page session
+// Cache statistics for 15 minutes
 const mcStatsCache = new Map();
 
 function mcText(id, value) {
@@ -101,6 +101,55 @@ function mcNormalizeTeamName(name) {
   }
 
   return String(name || "").trim();
+}
+
+// =============================================
+// LIVE MATCH CLOCK
+// =============================================
+
+function mcRenderLiveClock(match) {
+  const clock = document.getElementById("mc-live-clock");
+  if (!clock) return;
+
+  const status = match.status || "";
+
+  const minute =
+    match.minute ??
+    match.clock?.minute ??
+    null;
+
+  const injury =
+    match.injuryTime ??
+    match.clock?.injuryTime ??
+    null;
+
+  if (
+    ["IN_PLAY", "EXTRA_TIME", "PENALTY_SHOOTOUT", "LIVE"].includes(status)
+  ) {
+    clock.hidden = false;
+    clock.className = "mc-live-clock is-live";
+
+    if (minute !== null && minute !== undefined) {
+      clock.textContent =
+        `LIVE · ${minute}'${injury != null ? ` +${injury}` : ""}`;
+    } else {
+      clock.textContent = "LIVE · MATCH MINUTE UNAVAILABLE";
+    }
+
+  } else if (status === "PAUSED") {
+    clock.hidden = false;
+    clock.className = "mc-live-clock is-paused";
+    clock.textContent = "HALF TIME";
+
+  } else if (status === "FINISHED") {
+    clock.hidden = false;
+    clock.className = "mc-live-clock is-finished";
+    clock.textContent = "FULL TIME";
+
+  } else {
+    clock.hidden = true;
+    clock.textContent = "";
+  }
 }
 
 // =============================================
@@ -251,7 +300,6 @@ async function mcLoadStatistics(
   const cacheKey =
     `${normalHome}|${normalAway}|${competition}|${matchDate}`;
 
-  // Check cache before making another request
   const cached = mcStatsCache.get(cacheKey);
 
   if (
@@ -287,7 +335,6 @@ async function mcLoadStatistics(
       );
     }
 
-    // Save successful response in cache
     mcStatsCache.set(cacheKey, {
       data: data,
       savedAt: Date.now()
@@ -345,23 +392,41 @@ async function loadMatchCentre() {
       new URLSearchParams(window.location.search)
         .get("match");
 
+    // Prioritize matches currently being played
+    const liveStatuses = [
+      "IN_PLAY",
+      "PAUSED",
+      "EXTRA_TIME",
+      "PENALTY_SHOOTOUT",
+      "LIVE"
+    ];
+
+    const liveMatch = matches.find(item =>
+      liveStatuses.includes(item.status)
+    );
+
+    // Find the next upcoming match
+    const upcomingMatch = matches
+      .filter(item =>
+        ![
+          "FINISHED",
+          "CANCELLED",
+          "POSTPONED",
+          ...liveStatuses
+        ].includes(item.status) &&
+        new Date(item.date) >= now
+      )
+      .sort((a, b) =>
+        new Date(a.date) - new Date(b.date)
+      )[0];
+
+    // A direct fixture link takes priority.
+    // Otherwise show live match, then next upcoming match.
     const match = requestedMatchId
       ? matches.find(
           item => String(item.id) === requestedMatchId
         )
-      : matches
-          .filter(item =>
-            ![
-              "FINISHED",
-              "CANCELLED",
-              "POSTPONED"
-            ].includes(item.status) &&
-            new Date(item.date) >= now
-          )
-          .sort(
-            (a, b) =>
-              new Date(a.date) - new Date(b.date)
-          )[0];
+      : liveMatch || upcomingMatch;
 
     if (!match) {
       mcText("mc-status", "NO FIXTURE");
@@ -372,6 +437,9 @@ async function loadMatchCentre() {
       mcText("mc-date", "Not available");
       mcText("mc-time", "Not available");
       mcText("mc-venue", "Not available");
+
+      const clock = document.getElementById("mc-live-clock");
+      if (clock) clock.hidden = true;
 
       const stats = document.getElementById("mc-statistics");
 
@@ -389,7 +457,7 @@ async function loadMatchCentre() {
     const isUnitedHome = Number(home.id) === 66;
     const date = new Date(match.date);
 
-    // Display team names
+    // Team names
     mcText("mc-home-name", home.name || "Home team");
     mcText("mc-away-name", away.name || "Away team");
 
@@ -422,7 +490,7 @@ async function loadMatchCentre() {
     mcText("mc-detail-competition", competition);
     mcText("mc-matchday", match.matchday ?? "--");
 
-    // Date and time
+    // Date and time in Uganda
     const dateText = date.toLocaleDateString("en-UG", {
       weekday: "long",
       day: "numeric",
@@ -453,11 +521,14 @@ async function loadMatchCentre() {
 
     mcText("mc-venue", venue);
 
-    // Match status
+    // Match status labels
     const statusLabels = {
       SCHEDULED: "UPCOMING",
       TIMED: "UPCOMING",
       IN_PLAY: "LIVE",
+      LIVE: "LIVE",
+      EXTRA_TIME: "LIVE",
+      PENALTY_SHOOTOUT: "LIVE",
       PAUSED: "HALF-TIME",
       FINISHED: "FULL-TIME",
       POSTPONED: "POSTPONED",
@@ -469,35 +540,10 @@ async function loadMatchCentre() {
       match.status ||
       "UPCOMING";
 
-    
-    function mcRenderLiveClock(match) {
-  const clock = document.getElementById("mc-live-clock");
-  if (!clock) return;
-
-  const status = match.status || "";
-  const minute = match.minute ?? match.clock?.minute ?? null;
-  const injury = match.injuryTime ?? match.clock?.injuryTime ?? null;
-
-  if (["IN_PLAY", "EXTRA_TIME", "PENALTY_SHOOTOUT", "LIVE"].includes(status)) {
-    clock.hidden = false;
-    clock.className = "mc-live-clock is-live";
-    clock.textContent = minute !== null
-      ? `LIVE · ${minute}'${injury !== null ? ` +${injury}` : ""}`
-      : "LIVE · MATCH MINUTE UNAVAILABLE";
-  } else if (status === "PAUSED") {
-    clock.hidden = false;
-    clock.className = "mc-live-clock is-paused";
-    clock.textContent = "HALF TIME";
-  } else if (status === "FINISHED") {
-    clock.hidden = false;
-    clock.className = "mc-live-clock is-finished";
-    clock.textContent = "FULL TIME";
-  } else {
-    clock.hidden = true;
-  }
-    }
     mcText("mc-status", status);
     mcText("mc-detail-status", status);
+
+    // Live minute display
     mcRenderLiveClock(match);
 
     // Score
@@ -512,9 +558,7 @@ async function loadMatchCentre() {
       mcText("mc-score", "VS");
     }
 
-    // IMPORTANT:
-    // Do not await statistics.
-    // Fixtures are already displayed while statistics load.
+    // Load statistics without delaying fixture display
     mcLoadStatistics(
       home.name,
       away.name,
