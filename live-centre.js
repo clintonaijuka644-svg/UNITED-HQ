@@ -1,5 +1,8 @@
 
-/* UNITED HQ — LIVE CENTRE */
+/* ==========================================
+   UNITED HQ — LIVE CENTRE
+   Complete replacement
+========================================== */
 
 (() => {
   "use strict";
@@ -21,6 +24,7 @@
     "PAUSED",
     "HALF_TIME",
     "HALFTIME",
+    "HT",
     "1H",
     "2H",
     "FIRST_HALF",
@@ -43,11 +47,11 @@
     "ABANDONED"
   ];
 
+  let loading = false;
   let eventsRequestInFlight = false;
   let lastEventsFetch = 0;
   let finishedEventsFetched = false;
   let activeEventMatchKey = "";
-  let loading = false;
 
   const timeOptions = {
     hour: "2-digit",
@@ -56,86 +60,70 @@
     timeZone: "Africa/Kampala"
   };
 
+  /* ==========================================
+     BASIC HELPERS
+  ========================================== */
+
   function set(id, value) {
-    const el = $(id);
-    if (el) el.textContent = value ?? "—";
+    const element = $(id);
+    if (element) element.textContent = value ?? "—";
   }
 
   function rawStatus(match) {
     return String(
-      match.status ||
-      match.statusShort ||
-      match.fixture?.status?.short ||
-      match.fixture?.status?.long ||
+      match?.status ||
+      match?.statusShort ||
+      match?.fixture?.status?.short ||
+      match?.fixture?.status?.long ||
       ""
-    ).trim().toUpperCase().replace(/[\s-]+/g, "_");
-  }function isLive(match) {
-  const status = rawStatus(match);
-
-  if (LIVE_STATUSES.includes(status)) return true;
-
-  if (
-    status.includes("IN_PLAY") ||
-    status.includes("INPLAY") ||
-    status.includes("EXTRA_TIME") ||
-    status.includes("PENALTY")
-  ) return true;
-
-  const minute =
-    match.minute ??
-    match.elapsed ??
-    match.clock?.minute ??
-    match.fixture?.status?.elapsed;
-
-  if (minute !== null && minute !== undefined) return true;
-
-  const kickoff = new Date(match.date).getTime();
-
-  return (
-    Number.isFinite(kickoff) &&
-    kickoff <= Date.now() &&
-    Date.now() - kickoff <= 3 * 60 * 60 * 1000 &&
-    !FINISHED_STATUSES.includes(status)
-  );
-  }
-
-const injury =
-  match.injuryTime ??
-  match.clock?.injuryTime ??
-  null;
-
-const clock = $("live-clock");
-
-if (clock) {
-  clock.classList.toggle("clock-live", live);
-
-  clock.textContent = live
-    ? minute !== null
-      ? `${minute}'${injury != null ? ` +${injury}` : ""}`
-      : "LIVE"
-    : finished
-      ? "FULL TIME"
-      : "KICK-OFF SCHEDULED";
-}
-
-    // Backup for a provider that has not updated its status.
-    const kickoff = new Date(match.date).getTime();
-    const now = Date.now();
-
-    if (
-      Number.isFinite(kickoff) &&
-      kickoff <= now &&
-      now - kickoff <= 3 * 60 * 60 * 1000 &&
-      !FINISHED_STATUSES.includes(status)
-    ) {
-      return true;
-    }
-
-    return false;
+    )
+      .trim()
+      .toUpperCase()
+      .replace(/[\s-]+/g, "_");
   }
 
   function isFinished(match) {
     return FINISHED_STATUSES.includes(rawStatus(match));
+  }
+
+  function isLive(match) {
+    const status = rawStatus(match);
+
+    if (LIVE_STATUSES.includes(status)) return true;
+
+    if (
+      status.includes("IN_PLAY") ||
+      status.includes("INPLAY") ||
+      status.includes("EXTRA_TIME") ||
+      status.includes("PENALTY")
+    ) {
+      return true;
+    }
+
+    const suppliedMinute =
+      match?.minute ??
+      match?.elapsed ??
+      match?.clock?.minute ??
+      match?.fixture?.status?.elapsed;
+
+    if (
+      suppliedMinute !== null &&
+      suppliedMinute !== undefined &&
+      !isFinished(match)
+    ) {
+      return true;
+    }
+
+    // Fallback for a delayed provider status update.
+    const kickoff = new Date(match.date).getTime();
+    const now = Date.now();
+
+    return (
+      Number.isFinite(kickoff) &&
+      kickoff <= now &&
+      now - kickoff <= 3 * 60 * 60 * 1000 &&
+      !FINISHED_STATUSES.includes(status)
+    );
   }
 
   function statusName(status) {
@@ -144,17 +132,30 @@ if (clock) {
     if (LIVE_STATUSES.includes(value)) {
       if (value.includes("PENALTY")) return "PENALTIES";
       if (value.includes("EXTRA")) return "EXTRA TIME";
-      if (value.includes("PAUSED") || value.includes("HALF_TIME")) {
+
+      if (
+        value === "PAUSED" ||
+        value === "HALF_TIME" ||
+        value === "HALFTIME" ||
+        value === "HT"
+      ) {
         return "HALF-TIME";
       }
+
       return "LIVE";
     }
 
-    if (value === "FINISHED" || value === "FT") {
+    if (
+      value === "FINISHED" ||
+      value === "FT"
+    ) {
       return "FULL-TIME";
     }
 
-    if (value === "SCHEDULED" || value === "TIMED") {
+    if (
+      value === "SCHEDULED" ||
+      value === "TIMED"
+    ) {
       return "UPCOMING";
     }
 
@@ -205,12 +206,94 @@ if (clock) {
   function getScore(match) {
     const score = match.score || {};
 
-    if (score.home == null || score.away == null) {
+    if (
+      score.home == null ||
+      score.away == null
+    ) {
       return "— : —";
     }
 
-    return score.home + " : " + score.away;
+    return `${score.home} : ${score.away}`;
   }
+
+  /* ==========================================
+     LIVE MATCH CLOCK
+  ========================================== */
+
+  function getMatchMinute(match) {
+    const candidates = [
+      match.minute,
+      match.elapsed,
+      match.clock?.minute,
+      match.fixture?.status?.elapsed,
+      match.status?.elapsed
+    ];
+
+    for (const value of candidates) {
+      if (
+        value !== null &&
+        value !== undefined &&
+        value !== ""
+      ) {
+        const number = Number(value);
+
+        if (Number.isFinite(number)) {
+          return number;
+        }
+      }
+    }
+
+    // Estimated minute if the provider omits it.
+    const kickoff = new Date(match.date).getTime();
+
+    if (!Number.isFinite(kickoff)) return null;
+
+    const elapsed = Math.floor(
+      (Date.now() - kickoff) / 60000
+    );
+
+    if (elapsed >= 0 && elapsed <= 130) {
+      return elapsed;
+    }
+
+    return null;
+  }
+
+  function renderClock(match, live, finished) {
+    const clock = $("live-clock");
+    if (!clock) return;
+
+    clock.classList.remove("clock-live");
+
+    if (live) {
+      const minute = getMatchMinute(match);
+
+      const injury =
+        match.injuryTime ??
+        match.clock?.injuryTime ??
+        null;
+
+      clock.classList.add("clock-live");
+
+      clock.textContent =
+        minute !== null
+          ? `${minute}'${injury != null ? ` +${injury}` : ""}`
+          : "LIVE";
+
+      return;
+    }
+
+    if (finished) {
+      clock.textContent = "FULL TIME";
+      return;
+    }
+
+    clock.textContent = "KICK-OFF SCHEDULED";
+  }
+
+  /* ==========================================
+     MATCH EVENTS
+  ========================================== */
 
   function isUnitedForestMatch(match) {
     const home = (
@@ -392,10 +475,14 @@ if (clock) {
     );
 
     try {
+      if (!window.uhqSupabase?.auth) {
+        throw new Error("Supabase session unavailable.");
+      }
+
       const sessionResult =
         await window.uhqSupabase.auth.getSession();
 
-      const session = sessionResult.data.session;
+      const session = sessionResult.data?.session;
 
       if (!session) {
         throw new Error("Please sign in to load match events.");
@@ -452,13 +539,18 @@ if (clock) {
     }
   }
 
+  /* ==========================================
+     MAIN SCOREBOARD
+  ========================================== */
+
   function renderMain(match) {
     const home = match.homeTeam || {};
     const away = match.awayTeam || {};
 
     const homeIsUnited =
       Number(home.id) === 66 ||
-      String(home.name || "").toLowerCase()
+      String(home.name || "")
+        .toLowerCase()
         .includes("manchester united");
 
     const live = isLive(match);
@@ -494,34 +586,9 @@ if (clock) {
     );
 
     set("live-score", getScore(match));
-const suppliedMinute =
-  match.minute ??
-  match.elapsed ??
-  match.clock?.minute ??
-  match.fixture?.status?.elapsed ??
-  null;
 
-let minute = suppliedMinute;
-
-if (live && minute === null) {
-  const elapsed = Math.floor(
-    (Date.now() - new Date(match.date).getTime()) / 60000
-  );
-
-  if (elapsed >= 0 && elapsed <= 130) {
-    minute = elapsed;
-  }
-}
-
-const clock = $("live-clock");
-
-if (clock) {
-  clock.classList.toggle("clock-live", live);
-
-  clock.textContent = live
-    ? minute !== null ? `${minute}'` : "LIVE"
-    : finished ? "FULL TIME" : "KICK-OFF";
-}
+    // Correct location for the live clock.
+    renderClock(match, live, finished);
 
     set(
       "live-competition",
@@ -571,6 +638,10 @@ if (clock) {
 
     loadMatchEvents(match);
   }
+
+  /* ==========================================
+     FIXTURE LIST ROWS
+  ========================================== */
 
   function matchRow(match) {
     const home = match.homeTeam || {};
@@ -685,6 +756,10 @@ if (clock) {
     });
   }
 
+  /* ==========================================
+     EMPTY STATE
+  ========================================== */
+
   function renderEmpty(message) {
     set("live-home-name", "Manchester United");
     set("live-away-name", "No opponent");
@@ -695,6 +770,8 @@ if (clock) {
     set("live-date", "—");
     set("live-time", "—");
     set("live-venue", "—");
+
+    $("live-clock")?.classList.remove("clock-live");
 
     setCrest(
       "live-home-crest",
@@ -709,8 +786,13 @@ if (clock) {
     );
   }
 
+  /* ==========================================
+     LOAD LIVE CENTRE
+  ========================================== */
+
   async function loadLiveCentre() {
     if (loading) return;
+
     loading = true;
 
     const button = $("live-refresh");
@@ -751,7 +833,7 @@ if (clock) {
             new Date(b.date) - new Date(a.date)
         );
 
-      // Always put a recognised live match first.
+      // Live match first, then next fixture, then latest result.
       const mainMatch =
         liveMatches[0] ||
         upcoming[0] ||
@@ -782,17 +864,20 @@ if (clock) {
       set("live-detail-season", "2026/27");
 
       console.log("UNITED HQ match selection:", {
-        live: liveMatches.map(m => ({
-          home: m.homeTeam?.name,
-          away: m.awayTeam?.name,
-          status: rawStatus(m),
-          date: m.date
+        live: liveMatches.map(match => ({
+          home: match.homeTeam?.name,
+          away: match.awayTeam?.name,
+          status: rawStatus(match),
+          date: match.date,
+          minute: getMatchMinute(match)
         })),
+
         selected: mainMatch
           ? {
               home: mainMatch.homeTeam?.name,
               away: mainMatch.awayTeam?.name,
-              status: rawStatus(mainMatch)
+              status: rawStatus(mainMatch),
+              date: mainMatch.date
             }
           : null
       });
@@ -804,27 +889,4 @@ if (clock) {
       );
 
       renderEmpty(
-        "Match information could not be loaded. Check your connection and refresh."
-      );
-
-      set("live-state", "DATA UNAVAILABLE");
-
-    } finally {
-      loading = false;
-      if (button) button.disabled = false;
-    }
-  }
-
-  document.addEventListener("DOMContentLoaded", () => {
-    $("live-refresh")?.addEventListener(
-      "click",
-      loadLiveCentre
-    );
-
-    loadLiveCentre();
-
-    // Keep the scoreboard updated.
-    setInterval(loadLiveCentre, 30000);
-  });
-
-})();
+        "Match inf
