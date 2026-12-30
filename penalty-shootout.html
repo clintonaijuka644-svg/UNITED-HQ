@@ -1,102 +1,297 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<title>Color Confusion</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brain Challenge | UNITED HQ</title>
 <style>
- body{margin:0;background:#111;color:white;font-family:Arial;text-align:center;padding-top:30px}
- #word{font-size:80px;font-weight:bold;margin:40px 0;letter-spacing:3px}
- #ui{font-size:24px}
- .btn{width:140px;height:70px;margin:10px;border:none;border-radius:15px;font-size:22px;font-weight:bold;color:white;cursor:pointer}
- .btn:active{transform:scale(0.95)}
- #msg{font-size:28px;height:40px;font-weight:bold}
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d18;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+}
+header{
+ padding:18px;background:#111a2b;
+ border-bottom:2px solid #e11d35;
+ display:flex;justify-content:space-between;
+ align-items:center;
+}
+header a{color:white;text-decoration:none}
+.brand{font-weight:900;color:#ff4058;letter-spacing:2px}
+main{max-width:700px;margin:25px auto;padding:14px}
+.panel{
+ background:#121d30;border:1px solid #263b59;
+ border-radius:18px;padding:22px;margin-bottom:16px;
+}
+.hidden{display:none!important}
+h1{font-size:30px;margin:12px 0}
+.muted{color:#aab8ca;line-height:1.6}
+.stats{
+ display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+}
+.stat{
+ background:#202e45;padding:12px;border-radius:10px;
+}
+.stat span{display:block;font-size:11px;color:#aab8ca}
+.stat strong{font-size:23px;display:block;margin-top:5px}
+.timer{font-size:24px;color:#ffd36b;margin:18px}
+.task{
+ color:#ffd36b;font-size:13px;
+ letter-spacing:2px;font-weight:bold;
+}
+#word{
+ font-size:clamp(55px,15vw,95px);
+ font-weight:900;margin:35px 0;
+ min-height:110px;display:grid;place-items:center;
+ text-shadow:0 5px 25px #0008;
+}
+.answers{
+ display:grid;grid-template-columns:repeat(2,1fr);gap:12px;
+}
+.answer{
+ border:0;border-radius:12px;padding:18px 8px;
+ color:white;font-size:17px;font-weight:900;
+ cursor:pointer;min-height:65px;
+}
+.answer:active{transform:scale(.96)}
+button:disabled{opacity:.5}
+.red{background:#e52b42}
+.blue{background:#2477ed}
+.green{background:#159b60}
+.yellow{background:#c79500}
+.purple{background:#873ed1}
+.orange{background:#d86b17}
+.primary{
+ background:#e11d35;color:white;border:0;
+ padding:16px;border-radius:12px;width:100%;
+ font-size:17px;font-weight:bold;cursor:pointer;
+}
+select{
+ width:100%;padding:14px;margin:12px 0;
+ background:#202e45;color:white;border:0;
+ border-radius:10px;font-size:16px;
+}
+#feedback{min-height:30px;font-weight:bold;margin:15px}
+.result-number{font-size:65px;font-weight:900;color:#ffd36b}
+.small{font-size:12px;color:#9eafc4}
+@media(max-width:450px){
+ main{padding:9px}
+ .panel{padding:15px}
+ .answer{font-size:15px}
+}
 </style>
 </head>
 <body>
+<header>
+<a href="games.html">← Gaming Arena</a>
+<span class="brand">UNITED HQ</span>
+</header>
 
-<div id="ui">✅ Score: 0 &nbsp; ❌ Wrong: 0 &nbsp; ⏰ 30</div>
-<div id="word">READY?</div>
-<div id="msg">Click the COLOR, not the word!</div>
-<div id="buttons"></div>
+<main>
+<section class="panel" id="intro">
+<div class="brand">MENTAL ARENA</div>
+<h1>🧠 Brain Challenge</h1>
+<p class="muted">
+Test your attention, speed and concentration.
+Read the instructions carefully because the challenge
+can change without warning!
+</p>
+
+<label for="difficulty">Choose difficulty</label>
+<select id="difficulty">
+<option value="easy">Easy</option>
+<option value="medium" selected>Medium</option>
+<option value="hard">Hard</option>
+</select>
+
+<p class="muted">
+60 seconds • Two challenge types • Random switches
+</p>
+<button class="primary" id="start">START CHALLENGE</button>
+</section>
+
+<section class="panel hidden" id="game">
+<div class="stats">
+<div class="stat"><span>SCORE</span><strong id="score">0</strong></div>
+<div class="stat"><span>MISTAKES</span><strong id="wrong">0</strong></div>
+<div class="stat"><span>COMBO</span><strong id="combo">0</strong></div>
+</div>
+
+<div class="timer">TIME: <span id="time">60</span>s</div>
+
+<div class="task" id="task">IDENTIFY THE INK COLOUR</div>
+<div id="word">READY</div>
+
+<div class="answers" id="answers"></div>
+<div id="feedback">Choose your answer!</div>
+<p class="small">Watch the instruction. It can change every round.</p>
+</section>
+
+<section class="panel hidden" id="result">
+<div class="brand">CHALLENGE COMPLETE</div>
+<h1>TIME UP!</h1>
+<div class="result-number" id="finalScore">0</div>
+<p class="muted">FINAL SCORE</p>
+<div class="stats">
+<div class="stat"><span>CORRECT</span><strong id="finalCorrect">0</strong></div>
+<div class="stat"><span>MISTAKES</span><strong id="finalWrong">0</strong></div>
+<div class="stat"><span>ACCURACY</span><strong id="accuracy">0%</strong></div>
+</div>
+<h2 id="rating"></h2>
+<button class="primary" onclick="location.reload()">PLAY AGAIN</button>
+<p class="small">Practice game • UNITED HQ</p>
+</section>
+</main>
 
 <script>
-const colors = [
-  {name:'RED', code:'#ff2222'},
-  {name:'BLUE', code:'#2288ff'},
-  {name:'GREEN', code:'#22cc55'},
-  {name:'YELLOW', code:'#ffcc00'},
-  {name:'PURPLE', code:'#aa33ff'},
-  {name:'ORANGE', code:'#ff7700'}
+const colors=[
+ {name:"RED",code:"#ed344d",class:"red"},
+ {name:"BLUE",code:"#2684ff",class:"blue"},
+ {name:"GREEN",code:"#18b879",class:"green"},
+ {name:"YELLOW",code:"#f2c230",class:"yellow"},
+ {name:"PURPLE",code:"#a45be8",class:"purple"},
+ {name:"ORANGE",code:"#f58a30",class:"orange"}
 ];
 
-let correctColor = null;
-let score = 0, wrong = 0, time = 30;
-let started = false, gameOver = false;
+const $=id=>document.getElementById(id);
+let score=0,wrong=0,correct=0,combo=0;
+let time=60,timer=null,active=false;
+let currentWord,currentInk,currentMode;
+let level="medium",roundDelay=0;
+let lastMode=null;
 
-// make buttons
-const btnDiv = document.getElementById('buttons');
-colors.forEach(c=>{
-  const b = document.createElement('button');
-  b.className = 'btn';
-  b.innerText = c.name;
-  b.style.background = c.code;
-  b.onclick = ()=> answer(c.name);
-  btnDiv.appendChild(b);
-});
+function randomColor(){
+ return colors[Math.floor(Math.random()*colors.length)];
+}
+
+function randomMode(){
+ let mode=Math.random()<.5?"word":"ink";
+ if(mode===lastMode && Math.random()<.7){
+  mode=mode==="word"?"ink":"word";
+ }
+ lastMode=mode;
+ return mode;
+}
+
+function setupButtons(){
+ $("answers").innerHTML="";
+ colors.forEach(c=>{
+  const b=document.createElement("button");
+  b.className="answer "+c.class;
+  b.textContent=c.name;
+  b.onclick=()=>answer(c.name);
+  $("answers").appendChild(b);
+ });
+}
 
 function nextRound(){
-  // pick word and DIFFERENT color - this is the confusion
-  let word = colors[Math.floor(Math.random()*colors.length)];
-  let color;
-  do{
-    color = colors[Math.floor(Math.random()*colors.length)];
-  } while(color.name === word.name);
+ if(!active)return;
 
-  correctColor = color.name;
+ currentWord=randomColor();
+ currentInk=randomColor();
+ currentMode=randomMode();
 
-  const w = document.getElementById('word');
-  w.innerText = word.name;
-  w.style.color = color.code;
+ // Keep the word and ink different to create conflict.
+ while(currentInk.name===currentWord.name){
+  currentInk=randomColor();
+ }
+
+ $("word").textContent=currentWord.name;
+ $("word").style.color=currentInk.code;
+
+ if(currentMode==="word"){
+  $("task").textContent="READ THE WORD";
+ }else{
+  $("task").textContent="IDENTIFY THE INK COLOUR";
+ }
+
+ $("feedback").textContent="Choose the correct answer!";
+ $("feedback").style.color="white";
+
+ roundDelay=level==="easy"?0:level==="medium"?1:2;
 }
 
-function answer(clicked){
-  if(gameOver){ location.reload(); return; }
-  if(!started){ started = true; startTimer(); }
+function answer(choice){
+ if(!active)return;
 
-  if(clicked === correctColor){
-    score++;
-    document.getElementById('msg').innerText = '✅ Correct!';
-    document.getElementById('msg').style.color = '#22cc55';
-  } else {
-    wrong++;
-    document.getElementById('msg').innerText = '❌ Wrong! It was ' + correctColor;
-    document.getElementById('msg').style.color = '#ff2222';
-  }
-  updateUI();
-  nextRound();
+ const target=currentMode==="word"?
+  currentWord.name:currentInk.name;
+
+ if(choice===target){
+  correct++;
+  combo++;
+  score+=10+(combo>=3?5:0);
+  $("feedback").textContent=combo>=3?
+   "🔥 COMBO! +15 POINTS":"✅ CORRECT! +10 POINTS";
+  $("feedback").style.color="#22d68a";
+ }else{
+  wrong++;
+  combo=0;
+  $("feedback").textContent="❌ Incorrect! Keep focused.";
+  $("feedback").style.color="#ff5367";
+ }
+
+ $("score").textContent=score;
+ $("wrong").textContent=wrong;
+ $("combo").textContent=combo;
+
+ const delay=level==="easy"?900:level==="medium"?650:400;
+ setTimeout(()=>{
+  if(active)nextRound();
+ },delay);
 }
 
-function updateUI(){
-  document.getElementById('ui').innerHTML =
-    `✅ Score: ${score} &nbsp; ❌ Wrong: ${wrong} &nbsp; ⏰ ${time}`;
+function start(){
+ level=$("difficulty").value;
+ score=0;wrong=0;correct=0;combo=0;
+ time=60;active=true;lastMode=null;
+
+ $("intro").classList.add("hidden");
+ $("result").classList.add("hidden");
+ $("game").classList.remove("hidden");
+
+ $("score").textContent="0";
+ $("wrong").textContent="0";
+ $("combo").textContent="0";
+ $("time").textContent="60";
+
+ setupButtons();
+ nextRound();
+
+ clearInterval(timer);
+ timer=setInterval(()=>{
+  if(!active)return;
+  time--;
+  $("time").textContent=time;
+  if(time<=0)finish();
+ },1000);
 }
 
-function startTimer(){
-  const timer = setInterval(()=>{
-    time--;
-    updateUI();
-    if(time <= 0){
-      clearInterval(timer);
-      gameOver = true;
-      document.getElementById('word').innerText = '🏆 ' + score;
-      document.getElementById('word').style.color = 'white';
-      document.getElementById('msg').innerText = 'TIME UP! Click any button to restart';
-      document.getElementById('msg').style.color = 'white';
-    }
-  },1000);
+function finish(){
+ if(!active)return;
+ active=false;
+ clearInterval(timer);
+
+ $("game").classList.add("hidden");
+ $("result").classList.remove("hidden");
+
+ $("finalScore").textContent=score;
+ $("finalCorrect").textContent=correct;
+ $("finalWrong").textContent=wrong;
+
+ const total=correct+wrong;
+ const accuracy=total?Math.round(correct/total*100):0;
+ $("accuracy").textContent=accuracy+"%";
+
+ $("rating").textContent=
+  score>=500?"🏆 Brain Champion!":
+  score>=300?"🔥 Excellent concentration!":
+  score>=150?"👏 Good effort!":
+  "Keep practising!";
 }
 
-nextRound();
+$("start").addEventListener("click",start);
 </script>
 </body>
 </html>
