@@ -383,14 +383,26 @@ const response = await fetch(
 
     set("live-score", getScore(match));
 
-    set(
-      "live-clock",
-      live
-        ? statusName(match.status)
-        : finished
-          ? "FULL TIME"
-          : "KICK-OFF SCHEDULED"
-    );
+const minute =
+  match.minute ??
+  match.clock?.minute ??
+  null;
+
+const injury =
+  match.injuryTime ??
+  match.clock?.injuryTime ??
+  null;
+
+set(
+  "live-clock",
+  live
+    ? minute !== null
+      ? `LIVE · ${minute}'${injury != null ? ` +${injury}` : ""}`
+      : "LIVE · MINUTE UNAVAILABLE"
+    : finished
+      ? "FULL TIME"
+      : "KICK-OFF SCHEDULED"
+);
 
     set(
       "live-competition",
