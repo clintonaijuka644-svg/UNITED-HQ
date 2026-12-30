@@ -469,8 +469,36 @@ async function loadMatchCentre() {
       match.status ||
       "UPCOMING";
 
+    
+    function mcRenderLiveClock(match) {
+  const clock = document.getElementById("mc-live-clock");
+  if (!clock) return;
+
+  const status = match.status || "";
+  const minute = match.minute ?? match.clock?.minute ?? null;
+  const injury = match.injuryTime ?? match.clock?.injuryTime ?? null;
+
+  if (["IN_PLAY", "EXTRA_TIME", "PENALTY_SHOOTOUT", "LIVE"].includes(status)) {
+    clock.hidden = false;
+    clock.className = "mc-live-clock is-live";
+    clock.textContent = minute !== null
+      ? `LIVE · ${minute}'${injury !== null ? ` +${injury}` : ""}`
+      : "LIVE · MATCH MINUTE UNAVAILABLE";
+  } else if (status === "PAUSED") {
+    clock.hidden = false;
+    clock.className = "mc-live-clock is-paused";
+    clock.textContent = "HALF TIME";
+  } else if (status === "FINISHED") {
+    clock.hidden = false;
+    clock.className = "mc-live-clock is-finished";
+    clock.textContent = "FULL TIME";
+  } else {
+    clock.hidden = true;
+  }
+    }
     mcText("mc-status", status);
     mcText("mc-detail-status", status);
+    mcRenderLiveClock(match);
 
     // Score
     const score = match.score || {};
@@ -510,7 +538,10 @@ async function loadMatchCentre() {
 // START MATCH CENTRE
 // =============================================
 
-document.addEventListener(
-  "DOMContentLoaded",
-  loadMatchCentre
-);
+document.addEventListener("DOMContentLoaded", () => {
+  loadMatchCentre();
+
+  setInterval(() => {
+    loadMatchCentre();
+  }, 30000);
+});
