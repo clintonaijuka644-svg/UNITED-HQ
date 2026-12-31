@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Spin The Wheel | UNITED HQ</title>
+<style>
+:root{--bg:#101113;--panel:#191a1e;--line:#34353c;--red:#c8102e;--muted:#a7a8ad;--green:#39c98a;--gold:#ffcc00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+.topbar{height:58px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;background:#151619;border-bottom:1px solid var(--line)}
+.brand{font-weight:900}.brand span{color:var(--red)}.back{color:#ddd;text-decoration:none;font-weight:700;font-size:11px}
+main{max-width:520px;margin:auto;padding:16px 12px 30px;text-align:center}
+h1{font-size:26px;margin:0}.sub{font-size:12px;color:var(--muted)}
+input{width:100%;padding:12px;border:1px solid var(--line);background:#222;color:#fff;border-radius:8px;margin:12px 0;font-size:15px}
+.btn{border:1px solid var(--line);background:#222;color:#fff;border-radius:8px;padding:12px 18px;font-weight:800;cursor:pointer}
+.btn.primary{background:var(--red);border-color:var(--red)}
+.btn:disabled{opacity:.5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px}
+.stat small{display:block;color:var(--muted);font-size:9px}.stat strong{font-size:18px}
+
+/* WHEEL */
+.wheel-wrap{position:relative;width:300px;height:300px;margin:16px auto 8px}
+.pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:5;font-size:36px;filter:drop-shadow(0 2px 2px #000)}
+.wheel{width:100%;height:100%;border-radius:50%;border:6px solid #fff;box-shadow:0 0 0 4px #222, 0 10px 30px #000a;position:relative;overflow:hidden;transition:transform 4s cubic-bezier(.15,.9,.25,1)}
+.seg{position:absolute;width:50%;height:50%;top:0;left:50%;transform-origin:0 100%;display:flex;align-items:flex-start;justify-content:center;padding-top:18px;font-weight:900;font-size:13px;color:#fff;text-shadow:0 1px 3px #000;clip-path:polygon(0 0,100% 0,0 100%)}
+.center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:72px;height:72px;background:#fff;color:#000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;z-index:4;box-shadow:0 0 0 4px var(--red);cursor:pointer}
+#msg{font-size:18px;font-weight:900;min-height:28px;margin:10px 0}
+#msg.ok{color:var(--green)}#msg.bad{color:var(--red)}#msg.gold{color:var(--gold)}
+.history{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px;text-align:left;font-size:13px;min-height:44px}
+.history b{color:var(--gold)}
+.leader{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:16px;text-align:left}
+.leader h3{margin:0 0 8px;font-size:14px}.leader ol{margin:0;padding-left:20px}.leader li{padding:6px 0;border-bottom:1px solid #2a2a2a;font-size:13px;display:flex;justify-content:space-between}
+@media(max-width:380px){.wheel-wrap{width:270px;height:270px}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="brand">UNITED <span>HQ</span></div><a class="back" href="games.html">← BACK TO GAMES</a></header>
+<main>
+<h1>Spin The Wheel</h1><p class="sub">3 spins. Win points. Top score wins!</p>
+
+<div id="startBox">
+ <input id="playerName" placeholder="Enter your name to play">
+ <button class="btn primary" id="startBtn" style="width:100%">START GAME</button>
+</div>
+
+<div id="gameBox" style="display:none">
+ <div class="stats">
+  <div class="stat"><small>TOTAL POINTS</small><strong id="total">0</strong></div>
+  <div class="stat"><small>SPINS LEFT</small><strong id="spins">3</strong></div>
+  <div class="stat"><small>BEST SPIN</small><strong id="best">0</strong></div>
+ </div>
+
+ <div class="wheel-wrap">
+  <div class="pointer">▼</div>
+  <div class="wheel" id="wheel"></div>
+  <div class="center" id="centerBtn">SPIN</div>
+ </div>
+
+ <div id="msg">Tap SPIN to win!</div>
+ <button class="btn primary" id="spinBtn" style="width:100%">SPIN NOW 🎡</button>
+ <button class="btn" id="againBtn" style="display:none;width:100%;margin-top:8px">PLAY AGAIN</button>
+
+ <div class="history" id="history">No spins yet — spin to start winning!</div>
+</div>
+
+<div class="leader"><h3>🏆 LEADERBOARD - MOST POINTS</h3><ol id="boardList"><li>No scores yet</li></ol></div>
+</main>
+
+<script>
+// Change prizes here — label + points
+const PRIZES=[
+ {label:'10 PTS', points:10, color:'#c8102e'},
+ {label:'0 PTS', points:0, color:'#222222'},
+ {label:'50 PTS', points:50, color:'#1a7a4a'},
+ {label:'20 PTS', points:20, color:'#e6a800'},
+ {label:'JACKPOT 100', points:100, color:'#7b2ff7'},
+ {label:'5 PTS', points:5, color:'#1e6fd9'},
+ {label:'30 PTS', points:30, color:'#ff6b00'},
+ {label:'TRY AGAIN', points:0, color:'#444444'},
+];
+
+let total=0, spinsLeft=3, best=0, spinning=false, rotation=0, player="", results=[];
+
+function buildWheel(){
+ const w=document.getElementById('wheel');
+ w.innerHTML='';
+ PRIZES.forEach((p,i)=>{
+  const s=document.createElement('div');
+  s.className='seg';
+  s.style.background=p.color;
+  s.style.transform=`rotate(${i*45}deg)`;
+  s.innerHTML=`<span style="transform:rotate(22deg);display:block;text-align:center">${p.label}</span>`;
+  w.appendChild(s);
+ });
+}
+buildWheel();
+
+function showBoard(){
+ let list=JSON.parse(localStorage.getItem('wheelBoard')||'[]');
+ list.sort((a,b)=>b.total-a.total);
+ const ul=document.getElementById('boardList');
+ ul.innerHTML=list.length?'':'<li>No scores yet</li>';
+ list.slice(0,5).forEach((p,i)=>{
+  const li=document.createElement('li');
+  li.innerHTML=`<span>${i+1}. ${p.name}</span><b>${p.total} pts</b>`;
+  ul.appendChild(li);
+ });
+}
+showBoard();
+
+document.getElementById('startBtn').onclick=()=>{
+ player=document.getElementById('playerName').value.trim()||'Player';
+ document.getElementById('startBox').style.display='none';
+ document.getElementById('gameBox').style.display='block';
+ startGame();
+};
+
+function startGame(){
+ total=0; spinsLeft=3; best=0; results=[]; spinning=false; rotation=0;
+ document.getElementById('total').textContent='0';
+ document.getElementById('spins').textContent='3';
+ document.getElementById('best').textContent='0';
+ document.getElementById('msg').textContent='Tap SPIN to win!';
+ document.getElementById('msg').className='';
+ document.getElementById('history').innerHTML='No spins yet — spin to start winning!';
+ document.getElementById('spinBtn').style.display='block';
+ document.getElementById('spinBtn').disabled=false;
+ document.getElementById('againBtn').style.display='none';
+ document.getElementById('wheel').style.transform='rotate(0deg)';
+}
+
+function spin(){
+ if(spinning || spinsLeft<=0) return;
+ spinning=true;
+ document.getElementById('spinBtn').disabled=true;
+ document.getElementById('msg').textContent='Spinning... 🎡';
+ document.getElementById('msg').className='';
+
+ // Pick random prize
+ const prizeIndex=Math.floor(Math.random()*PRIZES.length);
+ const prize=PRIZES[prizeIndex];
+ // Calculate rotation so pointer lands on that prize
+ // Pointer is at top (0deg). Each segment is 45deg.
+ const segCenter = prizeIndex*45 + 22.5;
+ const extraSpins = 360*5;
+ const target = extraSpins + (360 - segCenter);
+ rotation += target + Math.floor(Math.random()*20) - 10;
+ document.getElementById('wheel').style.transform=`rotate(${rotation}deg)`;
+
+ setTimeout(()=>{
+  spinsLeft--;
+  total+=prize.points;
+  if(prize.points>best) best=prize.points;
+  results.push(prize.label);
+  document.getElementById('total').textContent=total;
+  document.getElementById('spins').textContent=spinsLeft;
+  document.getElementById('best').textContent=best;
+  document.getElementById('history').innerHTML=`<b>Spins:</b> ${results.join(' • ')}`;
+
+  const msg=document.getElementById('msg');
+  if(prize.points>=100){ msg.textContent=`🎉 JACKPOT! +${prize.points} PTS!`; msg.className='gold'; }
+  else if(prize.points>0){ msg.textContent=`You won +${prize.points} PTS! ${prize.label}`; msg.className='ok'; }
+  else{ msg.textContent=`Ouch! ${prize.label} — no points`; msg.className='bad'; }
+
+  spinning=false;
+  if(spinsLeft>0){
+   document.getElementById('spinBtn').disabled=false;
+  }else{
+   endGame();
+  }
+ },4100);
+}
+
+document.getElementById('spinBtn').onclick=spin;
+document.getElementById('centerBtn').onclick=spin;
+
+function endGame(){
+ document.getElementById('spinBtn').style.display='none';
+ document.getElementById('msg').textContent=`Game Over! ${player} got ${total} points!`;
+ document.getElementById('againBtn').style.display='block';
+ let list=JSON.parse(localStorage.getItem('wheelBoard')||'[]');
+ list.push({name:player, total:total});
+ localStorage.setItem('wheelBoard', JSON.stringify(list));
+ showBoard();
+}
+
+document.getElementById('againBtn').onclick=startGame;
+</script>
+</body>
+</html>
