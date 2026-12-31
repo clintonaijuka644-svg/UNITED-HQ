@@ -39,14 +39,14 @@ select,.btn{min-height:38px;border:1px solid var(--line);background:var(--panel2
 .tray-wrap{margin:13px 7px 2px;padding:10px;background:#121317;border:1px solid #303138;border-radius:9px}
 .tray-head{display:flex;align-items:center;justify-content:space-between;margin:0 1px 9px;font-size:10px;font-weight:800;letter-spacing:.7px;color:#d8d8dc}
 .tray-head span{color:var(--muted);font-weight:500;letter-spacing:0}
-.tray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;min-height:70px;align-items:center;justify-items:center}
+.tray{touch-action:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;min-height:70px;align-items:center;justify-items:center}
 .tray .piece{position:relative!important;left:auto!important;top:auto!important;width:100%!important;height:auto!important;aspect-ratio:1/1;max-width:100px;display:flex;align-items:center;justify-content:center}
 .tray .piece canvas{width:100%;height:100%;object-fit:contain}
 .hint{font-size:10px;color:var(--muted);text-align:center;line-height:1.5;margin:10px 5px 2px}
 .gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:13px 7px 0}
 .photo{position:relative;height:68px;border:2px solid transparent;border-radius:8px;overflow:hidden;padding:0;background:#25262b;cursor:pointer}
 .photo.active{border-color:var(--red)}
-.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo img{width:100%;height:100%;object-fit:cover;display:block;background:#25262b}
 .photo span{position:absolute;left:0;right:0;bottom:0;padding:12px 4px 4px;background:linear-gradient(transparent,#000d);font-size:9px;font-weight:800;text-align:left;color:white}
 .overlay{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:18px;z-index:1000}
 .modal{width:min(100%,350px);background:#1d1e23;border:1px solid #44454d;border-radius:14px;padding:22px;text-align:center}
@@ -94,10 +94,10 @@ select,.btn{min-height:38px;border:1px solid var(--line);background:var(--panel2
   <p class="hint">Touch and hold a piece below, move it into the picture area, then release. Correct pieces lock into place.</p>
  </section>
  <div class="gallery" id="gallery" aria-label="Choose a football picture">
-  <button class="photo active" data-index="0" aria-label="Football stadium"><img src="https://images.unsplash.com/photo-1508098682722-e99c643e7f0b?auto=format&fit=crop&w=360&q=75" alt=""><span>STADIUM</span></button>
-  <button class="photo" data-index="1" aria-label="Football match"><img src="https://images.unsplash.com/photo-1574629810360-7efbbb8f2a7e?auto=format&fit=crop&w=360&q=75" alt=""><span>THE GAME</span></button>
-  <button class="photo" data-index="2" aria-label="Football crowd"><img src="https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=360&q=75" alt=""><span>THE CROWD</span></button>
-  <button class="photo" data-index="3" aria-label="Football action"><img src="https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=360&q=75" alt=""><span>FOOTBALL</span></button>
+  <button class="photo active" data-index="0" aria-label="Football stadium"><img src="https://images.unsplash.com/photo-1556962021-9d0303621643?auto=format&fit=crop&w=360&q=75" alt=""><span>STADIUM</span></button>
+  <button class="photo" data-index="1" aria-label="Football match"><img src="https://sportline.az/photo/0x0_2/upload/2022/10/15/1665847535_3706490.jpg" alt=""><span>THE GAME</span></button>
+  <button class="photo" data-index="2" aria-label="Football crowd"><img src="https://cdn.magyarnemzet.hu/2025/07/sr9mYV5zGkL_-UGn1mSDLEKVfJtDNXLajUDUHLOe7ko/fit/1200/800/no/1/aHR0cHM6Ly9jbXNjZG4uYXBwLmNvbnRlbnQucHJpdmF0ZS9jb250ZW50LzZjZmQyZjczZjFjOTQ2Nzk5YjEzNTI3Y2FkNTlhNWJk.webp" alt=""><span>THE CROWD</span></button>
+  <button class="photo" data-index="3" aria-label="Football action"><img src="https://sport1.mk/files/article/2025/11/23/270275-arsimi-senzacionalno-ja-potopi-shkendija-tikvesh-mu-odrzha-lekcija-na-bashkimi.jpg" alt=""><span>FOOTBALL</span></button>
  </div>
 </main>
 <div class="overlay" id="win"><div class="modal"><h2>Picture completed!</h2><p id="result"></p><button class="btn primary" id="again">PLAY AGAIN</button></div></div>
@@ -106,15 +106,15 @@ select,.btn{min-height:38px;border:1px solid var(--line);background:var(--panel2
 (()=>{
 'use strict';
 const imageUrls=[
- 'https://images.unsplash.com/photo-1508098682722-e99c643e7f0b?auto=format&fit=crop&w=1200&q=85',
- 'https://images.unsplash.com/photo-1574629810360-7efbbb8f2a7e?auto=format&fit=crop&w=1200&q=85',
- 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1200&q=85',
- 'https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=1200&q=85'
+ 'https://images.unsplash.com/photo-1556962021-9d0303621643?auto=format&fit=crop&w=1200&q=85',
+ 'https://sportline.az/photo/0x0_2/upload/2022/10/15/1665847535_3706490.jpg',
+ 'https://cdn.magyarnemzet.hu/2025/07/sr9mYV5zGkL_-UGn1mSDLEKVfJtDNXLajUDUHLOe7ko/fit/1200/800/no/1/aHR0cHM6Ly9jbXNjZG4uYXBwLmNvbnRlbnQucHJpdmF0ZS9jb250ZW50LzZjZmQyZjczZjFjOTQ2Nzk5YjEzNTI3Y2FkNTlhNWJk.webp',
+ 'https://sport1.mk/files/article/2025/11/23/270275-arsimi-senzacionalno-ja-potopi-shkendija-tikvesh-mu-odrzha-lekcija-na-bashkimi.jpg'
 ];
 const $=id=>document.getElementById(id);
 const board=$('board'),tray=$('tray'),difficulty=$('difficulty');
 let photo=new Image(),pieces=[],n=4,cell=0,tab=0,moves=0,locked=0,seconds=0,timer=null,started=false,activeImage=0,drag=null,resizeTimer=null;
-photo.crossOrigin='anonymous';
+
 function clock(){seconds++;$('time').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function makeEdges(){
@@ -187,44 +187,71 @@ function pointInBoard(clientX,clientY){
  return {x:clientX-rect.left,y:clientY-rect.top,inside:clientX>=rect.left&&clientX<=rect.right&&clientY>=rect.top&&clientY<=rect.bottom};
 }
 function beginDrag(e){
- const el=e.target.closest('.piece');if(!el||el.classList.contains('locked')||drag)return;
- e.preventDefault();const rect=el.getBoundingClientRect();
- const floating=el.cloneNode(true);floating.classList.add('dragging');
- floating.style.position='fixed';floating.style.width=rect.width+'px';floating.style.height=rect.height+'px';
- floating.style.left=rect.left+'px';floating.style.top=rect.top+'px';floating.style.margin='0';floating.style.pointerEvents='none';
- floating.style.zIndex='999';document.body.appendChild(floating);
+ const el=e.target.closest('.piece');
+ if(!el||el.classList.contains('locked')||drag)return;
+ e.preventDefault();
+ const sourceRect=el.getBoundingClientRect();
+ const boardWidth=board.clientWidth;
+ const fullSide=boardWidth/n+2*(tab+3);
+ const scaleX=fullSide/sourceRect.width,scaleY=fullSide/sourceRect.height;
+ const offsetX=(e.clientX-sourceRect.left)*scaleX;
+ const offsetY=(e.clientY-sourceRect.top)*scaleY;
+ const floating=el.cloneNode(true);
+ floating.classList.add('dragging');
+ floating.style.position='fixed';
+ floating.style.width=fullSide+'px';
+ floating.style.height=fullSide+'px';
+ floating.style.left=(e.clientX-offsetX)+'px';
+ floating.style.top=(e.clientY-offsetY)+'px';
+ floating.style.margin='0';
+ floating.style.pointerEvents='none';
+ floating.style.zIndex='9999';
+ floating.style.transform='none';
+ document.body.appendChild(floating);
  el.style.visibility='hidden';
- drag={el,floating,id:e.pointerId,dx:e.clientX-rect.left,dy:e.clientY-rect.top,origin:el.parentElement};
+ drag={el,floating,id:e.pointerId,dx:offsetX,dy:offsetY};
  try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}
  startClock();
 }
 function moveDrag(e){
- if(!drag||e.pointerId!==drag.id)return;e.preventDefault();
- drag.floating.style.left=(e.clientX-drag.dx)+'px';drag.floating.style.top=(e.clientY-drag.dy)+'px';
+ if(!drag||e.pointerId!==drag.id)return;
+ e.preventDefault();
+ drag.floating.style.left=(e.clientX-drag.dx)+'px';
+ drag.floating.style.top=(e.clientY-drag.dy)+'px';
 }
 function endDrag(e){
  if(!drag||e.pointerId!==drag.id)return;
- const d=drag;drag=null;d.floating.remove();
- const p=pointInBoard(e.clientX,e.clientY),el=d.el;
- if(p.inside){
-  const tx=Number(el.dataset.tx),ty=Number(el.dataset.ty);
-  const expectedLeft=board.getBoundingClientRect().left+tx;
-  const expectedTop=board.getBoundingClientRect().top+ty;
-  const currentLeft=e.clientX-d.dx,currentTop=e.clientY-d.dy;
-  const scale=board.clientWidth/board.getBoundingClientRect().width;
-  const distX=Math.abs((currentLeft-board.getBoundingClientRect().left)*scale-tx);
-  const distY=Math.abs((currentTop-board.getBoundingClientRect().top)*scale-ty);
-  if(distX<cell*.27&&distY<cell*.27){
-   el.style.position='absolute';el.style.left=tx+'px';el.style.top=ty+'px';el.style.width=(cell+2*(tab+3))+'px';el.style.height=(cell+2*(tab+3))+'px';
-   el.style.visibility='visible';el.classList.add('locked');board.appendChild(el);
-   moves++;locked++;$('moves').textContent=moves;
-   const pct=Math.round(locked/(n*n)*100);$('done').textContent=pct+'%';$('bar').style.width=pct+'%';
-   $('pieceCount').textContent=(n*n-locked)+' pieces remaining';
-   if(locked===n*n){clearInterval(timer);$('result').textContent='You completed the '+(n*n)+'-piece puzzle in '+$('time').textContent+' with '+moves+' moves.';$('win').style.display='flex'}
-   return;
+ const d=drag;drag=null;
+ const floatingRect=d.floating.getBoundingClientRect();
+ d.floating.remove();
+ const boardRect=board.getBoundingClientRect();
+ const tx=Number(d.el.dataset.tx),ty=Number(d.el.dataset.ty);
+ const scale=board.clientWidth/boardRect.width;
+ const actualX=(floatingRect.left-boardRect.left)*scale;
+ const actualY=(floatingRect.top-boardRect.top)*scale;
+ const correct=Math.abs(actualX-tx)<cell*.30&&Math.abs(actualY-ty)<cell*.30;
+ moves++;$('moves').textContent=moves;
+ if(correct){
+  const el=d.el;
+  el.style.position='absolute';
+  el.style.left=tx+'px';el.style.top=ty+'px';
+  el.style.width=(cell+2*(tab+3))+'px';
+  el.style.height=(cell+2*(tab+3))+'px';
+  el.style.visibility='visible';
+  el.classList.add('locked');
+  board.appendChild(el);
+  locked++;
+  const pct=Math.round(locked/(n*n)*100);
+  $('done').textContent=pct+'%';$('bar').style.width=pct+'%';
+  $('pieceCount').textContent=(n*n-locked)+' pieces remaining';
+  if(locked===n*n){
+   clearInterval(timer);
+   $('result').textContent='You completed the '+(n*n)+'-piece puzzle in '+$('time').textContent+' with '+moves+' moves.';
+   $('win').style.display='flex';
   }
+ }else{
+  d.el.style.visibility='visible';
  }
- el.style.visibility='visible';moves++;$('moves').textContent=moves;
 }
 function loadPhoto(index){
  activeImage=index;photo.onload=()=>{build();$('previewImg').src=imageUrls[index]};
