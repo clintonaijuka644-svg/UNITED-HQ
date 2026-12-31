@@ -233,8 +233,10 @@ function endDrag(e){
  const centerY=(floatingRect.top+floatingRect.height/2-innerTop)*scaleY;
  const targetX=(Number(d.el.dataset.col)+.5)*cell;
  const targetY=(Number(d.el.dataset.row)+.5)*cell;
- // Accept a piece when its centre is released inside its own target square.
- const correct=centerX>=Number(d.el.dataset.col)*cell&&centerX<=(Number(d.el.dataset.col)+1)*cell&&centerY>=Number(d.el.dataset.row)*cell&&centerY<=(Number(d.el.dataset.row)+1)*cell;
+ // More forgiving mobile placement: snap when the piece centre is within
+ // 65% of one cell from the centre of its correct square.
+ const distance=Math.hypot(centerX-targetX,centerY-targetY);
+ const correct=distance<=cell*.65;
  moves++;$('moves').textContent=moves;
  if(correct){
   const el=d.el;
