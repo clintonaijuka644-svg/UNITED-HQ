@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Rock Paper Scissors | UNITED HQ</title>
+<style>
+:root{--bg:#101113;--panel:#191a1e;--line:#34353c;--red:#c8102e;--muted:#a7a8ad;--green:#39c98a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+.topbar{height:58px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;background:#151619;border-bottom:1px solid var(--line)}
+.brand{font-weight:900}.brand span{color:var(--red)}.back{color:#ddd;text-decoration:none;font-weight:700;font-size:11px}
+main{max-width:520px;margin:auto;padding:16px 12px 30px;text-align:center}
+h1{font-size:26px;margin:0}.sub{font-size:12px;color:var(--muted)}
+input{width:100%;padding:12px;border:1px solid var(--line);background:#222;color:#fff;border-radius:8px;margin:12px 0;font-size:15px}
+.btn{border:1px solid var(--line);background:#222;color:#fff;border-radius:8px;padding:12px 18px;font-weight:800;cursor:pointer}
+.btn.primary{background:var(--red);border-color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px}
+.stat small{display:block;color:var(--muted);font-size:9px}.stat strong{font-size:18px}
+.battle{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:16px 0}
+.pick{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:20px 10px}
+.pick small{display:block;color:var(--muted);font-size:10px;margin-bottom:8px}
+.pick span{font-size:58px;display:block;min-height:70px}
+.vs{font-size:22px;font-weight:900;color:var(--red)}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.choices button{background:#222;border:2px solid #444;border-radius:12px;padding:16px 6px;font-size:38px;cursor:pointer;color:#fff}
+.choices button:active{transform:scale(.95)}
+.choices small{display:block;font-size:11px;margin-top:4px;font-weight:800}
+.choices button:disabled{opacity:.5}
+.history{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0;min-height:28px}
+.history span{background:#222;border:1px solid #333;border-radius:20px;padding:4px 10px;font-size:13px}
+.history .w{border-color:var(--green);color:var(--green)}
+.history .l{border-color:var(--red);color:#ff7777}
+.history .d{border-color:#777;color:#aaa}
+#msg{font-size:18px;font-weight:800;min-height:26px;margin:10px 0}
+#msg.ok{color:var(--green)}#msg.bad{color:var(--red)}
+.leader{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:16px;text-align:left}
+.leader h3{margin:0 0 8px;font-size:14px}.leader ol{margin:0;padding-left:20px}.leader li{padding:6px 0;border-bottom:1px solid #2a2a2a;font-size:13px;display:flex;justify-content:space-between}
+@keyframes pop{0%{transform:scale(.5)}100%{transform:scale(1)}}
+.pop{animation:pop .3s ease}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="brand">UNITED <span>HQ</span></div><a class="back" href="games.html">← BACK TO GAMES</a></header>
+<main>
+<h1>Rock Paper Scissors</h1><p class="sub">Best of 5 — Beat the computer!</p>
+
+<div id="startBox">
+ <input id="playerName" placeholder="Enter your name to play">
+ <button class="btn primary" id="startBtn" style="width:100%">START GAME</button>
+</div>
+
+<div id="gameBox" style="display:none">
+ <div class="stats">
+  <div class="stat"><small>ROUND</small><strong id="round">1 / 5</strong></div>
+  <div class="stat"><small>YOU</small><strong id="youScore">0</strong></div>
+  <div class="stat"><small>COMPUTER</small><strong id="cpuScore">0</strong></div>
+ </div>
+
+ <div class="battle">
+  <div class="pick"><small>YOU</small><span id="youPick">❔</span></div>
+  <div class="vs">VS</div>
+  <div class="pick"><small>COMPUTER</small><span id="cpuPick">❔</span></div>
+ </div>
+
+ <div id="msg">Pick one!</div>
+ <div class="history" id="history"></div>
+
+ <div class="choices">
+  <button data-choice="rock">✊<small>ROCK</small></button>
+  <button data-choice="paper">✋<small>PAPER</small></button>
+  <button data-choice="scissors">✌️<small>SCISSORS</small></button>
+ </div>
+
+ <button class="btn" id="againBtn" style="display:none;width:100%">PLAY AGAIN</button>
+</div>
+
+<div class="leader"><h3>🏆 LEADERBOARD - MOST WINS</h3><ol id="boardList"><li>No scores yet</li></ol></div>
+</main>
+
+<script>
+const EMOJI={rock:'✊',paper:'✋',scissors:'✌️'};
+let player="", round=1, you=0, cpu=0, finished=false;
+
+function showBoard(){
+ let list=JSON.parse(localStorage.getItem('rpsBoard')||'[]');
+ list.sort((a,b)=>b.wins-a.wins || a.losses-b.losses);
+ const ul=document.getElementById('boardList');
+ ul.innerHTML=list.length?'':'<li>No scores yet</li>';
+ list.slice(0,5).forEach((p,i)=>{
+  const li=document.createElement('li');
+  li.innerHTML=`<span>${i+1}. ${p.name}</span><b>${p.wins}W - ${p.losses}L</b>`;
+  ul.appendChild(li);
+ });
+}
+showBoard();
+
+document.getElementById('startBtn').onclick=()=>{
+ player=document.getElementById('playerName').value.trim()||'Player';
+ document.getElementById('startBox').style.display='none';
+ document.getElementById('gameBox').style.display='block';
+ startGame();
+};
+
+function startGame(){
+ round=1; you=0; cpu=0; finished=false;
+ document.getElementById('round').textContent='1 / 5';
+ document.getElementById('youScore').textContent='0';
+ document.getElementById('cpuScore').textContent='0';
+ document.getElementById('youPick').textContent='❔';
+ document.getElementById('cpuPick').textContent='❔';
+ document.getElementById('history').innerHTML='';
+ document.getElementById('msg').textContent='Pick one!';
+ document.getElementById('msg').className='';
+ document.getElementById('againBtn').style.display='none';
+ document.querySelectorAll('.choices button').forEach(b=>b.disabled=false);
+}
+
+document.querySelectorAll('.choices button').forEach(btn=>{
+ btn.onclick=()=>play(btn.dataset.choice);
+});
+
+function play(userChoice){
+ if(finished) return;
+ const choices=['rock','paper','scissors'];
+ const cpuChoice=choices[Math.floor(Math.random()*3)];
+
+ // Show picks with pop animation
+ const yp=document.getElementById('youPick');
+ const cp=document.getElementById('cpuPick');
+ yp.textContent=EMOJI[userChoice]; cp.textContent=EMOJI[cpuChoice];
+ yp.classList.remove('pop'); cp.classList.remove('pop');
+ void yp.offsetWidth; yp.classList.add('pop'); cp.classList.add('pop');
+
+ const msg=document.getElementById('msg');
+ const hist=document.getElementById('history');
+ let result='';
+
+ if(userChoice===cpuChoice){
+  result='draw';
+  msg.textContent="Draw! 🤝 Same pick!"; msg.className='';
+ }else if(
+  (userChoice==='rock'&&cpuChoice==='scissors') ||
+  (userChoice==='paper'&&cpuChoice==='rock') ||
+  (userChoice==='scissors'&&cpuChoice==='paper')
+ ){
+  result='win'; you++;
+  msg.textContent='You win this round! ✅'; msg.className='ok';
+ }else{
+  result='lose'; cpu++;
+  msg.textContent='Computer wins this round ❌'; msg.className='bad';
+ }
+
+ // History dot
+ const h=document.createElement('span');
+ h.textContent = result==='win' ? 'W' : result==='lose' ? 'L' : 'D';
+ h.className = result==='win' ? 'w' : result==='lose' ? 'l' : 'd';
+ hist.appendChild(h);
+
+ document.getElementById('youScore').textContent=you;
+ document.getElementById('cpuScore').textContent=cpu;
+
+ // Early finish if someone reaches 3 wins
+ if(you===3 || cpu===3 || round===5){
+  endGame();
+ }else{
+  round++;
+  document.getElementById('round').textContent=round+' / 5';
+ }
+}
+
+function endGame(){
+ finished=true;
+ document.querySelectorAll('.choices button').forEach(b=>b.disabled=true);
+ const msg=document.getElementById('msg');
+ let outcome='';
+ if(you>cpu){ msg.textContent=`YOU WIN! 🏆 ${you}-${cpu} — Champion!`; msg.className='ok'; outcome='win'; }
+ else if(cpu>you){ msg.textContent=`YOU LOSE 😢 ${you}-${cpu} — Try again!`; msg.className='bad'; outcome='lose'; }
+ else{ msg.textContent=`DRAW 🤝 ${you}-${cpu}`; msg.className=''; outcome='draw'; }
+
+ let list=JSON.parse(localStorage.getItem('rpsBoard')||'[]');
+ // Save wins/losses per player name - add to existing total if name exists
+ let existing=list.find(p=>p.name===player);
+ if(existing){ if(outcome==='win') existing.wins++; else if(outcome==='lose') existing.losses++; }
+ else{ list.push({name:player, wins: outcome==='win'?1:0, losses: outcome==='lose'?1:0}); }
+ localStorage.setItem('rpsBoard', JSON.stringify(list));
+ showBoard();
+ document.getElementById('againBtn').style.display='block';
+}
+
+document.getElementById('againBtn').onclick=startGame;
+</script>
+</body>
+</html>
