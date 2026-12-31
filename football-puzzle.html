@@ -1,39 +1,553 @@
-<!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Football Puzzle | UNITED HQ</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Football Puzzle | UNITED HQ</title>
 <style>
-:root{--bg:#101113;--panel:#191a1e;--line:#34353c;--red:#c8102e;--muted:#a7a8ad}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}.topbar{height:58px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;background:#151619;border-bottom:1px solid var(--line)}.brand{font-weight:900;letter-spacing:1px}.brand span{color:var(--red)}.back{color:#ddd;text-decoration:none;font-size:11px;font-weight:700}main{max-width:600px;margin:auto;padding:16px 12px 30px}h1{font-size:26px;margin:0}.sub{font-size:12px;color:var(--muted);line-height:1.5}.controls{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}select,.btn{min-height:40px;border:1px solid var(--line);background:#222329;color:#fff;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:700}.btn{cursor:pointer}.primary{background:var(--red);border-color:var(--red)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.stat{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px}.stat small{display:block;color:var(--muted);font-size:9px}.stat strong{font-size:17px}.progress{height:5px;background:#333;border-radius:9px;overflow:hidden;margin:8px 0 14px}.progress span{display:block;height:100%;width:0;background:var(--red)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}.label{font-size:10px;font-weight:800;letter-spacing:.5px;color:#ccc;margin:2px 2px 8px}.board{display:grid;width:100%;aspect-ratio:1;background:#111;border:1px solid #3a3b42;overflow:hidden;touch-action:none}.slot{position:relative;min-width:0;min-height:0;border:1px solid #ffffff18;background:#1a1b20}.slot:nth-child(odd){background:#16171b}.piece{min-width:0;min-height:0;touch-action:none;cursor:grab}.piece canvas{display:block;width:100%;height:100%}.slot .piece{position:absolute;inset:-20%;width:140%;height:140%;z-index:2}.tray-wrap{margin-top:13px;padding:10px;background:#121317;border:1px solid #303138;border-radius:9px}.tray-head{display:flex;justify-content:space-between;font-size:10px;font-weight:800;margin-bottom:9px;color:#ddd}.tray-head span{color:var(--muted);font-weight:500}.tray{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;min-height:60px}.tray .piece{aspect-ratio:1;border:2px solid transparent;border-radius:8px;background:#222}.piece.dragging{position:fixed!important;z-index:9999!important;inset:auto!important;width:clamp(70px,23vw,112px)!important;height:clamp(70px,23vw,112px)!important;pointer-events:none;opacity:.97;filter:drop-shadow(0 8px 14px #000b)}.hint{font-size:11px;color:var(--muted);text-align:center;line-height:1.5;margin:12px 5px 2px}.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:13px}.photo{position:relative;height:62px;border:2px solid transparent;border-radius:8px;overflow:hidden;padding:0;background:#25262b;cursor:pointer}.photo.active{border-color:var(--red)}.photo img{width:100%;height:100%;object-fit:cover}.photo span{position:absolute;left:0;right:0;bottom:0;padding:12px 4px 4px;background:linear-gradient(transparent,#000d);font-size:9px;font-weight:800;text-align:left}.overlay{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:18px;z-index:10000}.modal{width:min(100%,350px);background:#1d1e23;border:1px solid #444;border-radius:14px;padding:22px;text-align:center}#previewImg{width:100%;max-height:230px;object-fit:cover;border-radius:8px;margin:8px 0}
-</style></head><body>
-<header class="topbar"><div class="brand">UNITED <span>HQ</span></div><a class="back" href="games.html">← BACK TO GAMES</a></header><main>
-<h1>Football Puzzle</h1><p class="sub">Drag any piece into the work area. It will stay on the board even when it is in the wrong position. Move pieces around until the picture is complete.</p>
-<div class="controls"><select id="difficulty"><option value="3">Easy · 9 pieces</option><option value="4" selected>Medium · 16 pieces</option><option value="5">Hard · 25 pieces</option><option value="6">Expert · 36 pieces</option></select><button class="btn primary" id="startBtn">NEW PUZZLE</button><button class="btn" id="previewBtn">VIEW PHOTO</button></div>
-<div class="stats"><div class="stat"><small>TIME</small><strong id="time">00:00</strong></div><div class="stat"><small>MOVES</small><strong id="moves">0</strong></div><div class="stat"><small>COMPLETED</small><strong id="done">0%</strong></div></div><div class="progress"><span id="bar"></span></div>
-<section class="panel"><div class="label">DRAG PIECES INTO THE WORK AREA · REARRANGE THEM WHENEVER YOU WANT</div><div class="board" id="board"></div><div class="tray-wrap"><div class="tray-head">PUZZLE PIECES <span id="pieceCount">16 pieces in tray</span></div><div class="tray" id="tray"></div></div><p class="hint">Wrong position? No problem. The piece stays on the board and can be moved again.</p></section>
-<div class="gallery"><button class="photo active" data-index="0"><img src="https://images.unsplash.com/photo-1556962021-9d0303621643?auto=format&fit=crop&w=360&q=75"><span>STADIUM</span></button><button class="photo" data-index="1"><img src="https://sportline.az/photo/0x0_2/upload/2022/10/15/1665847535_3706490.jpg"><span>THE GAME</span></button><button class="photo" data-index="2"><img src="https://cdn.magyarnemzet.hu/2025/07/sr9mYV5zGkL_-UGn1mSDLEKVfJtDNXLajUDUHLOe7ko/fit/1200/800/no/1/aHR0cHM6Ly9jbXNjZG4uYXBwLmNvbnRlbnQucHJpdmF0ZS9jb250ZW50LzZjZmQyZjczZjFjOTQ2Nzk5YjEzNTI3Y2FkNTlhNWJk.webp"><span>THE CROWD</span></button><button class="photo" data-index="3"><img src="https://sport1.mk/files/article/2025/11/23/270275-arsimi-senzacionalno-ja-potopi-shkendija-tikvesh-mu-odrzha-lekcija-na-bashkimi.jpg"><span>FOOTBALL</span></button></div>
-</main><div class="overlay" id="win"><div class="modal"><h2>Picture completed!</h2><p id="result"></p><button class="btn primary" id="again">PLAY AGAIN</button></div></div><div class="overlay" id="preview"><div class="modal"><h2>Photo preview</h2><img id="previewImg"><button class="btn primary" id="closePreview">CLOSE</button></div></div>
+:root{--bg:#101113;--panel:#191a1e;--panel2:#222329;--line:#34353c;--red:#c8102e;--muted:#a7a8ad}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+.topbar{height:58px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;background:#151619;border-bottom:1px solid var(--line)}
+.brand{font-weight:900;letter-spacing:1px}.brand span{color:var(--red)}
+.back{color:#ddd;text-decoration:none;font-weight:700;font-size:11px}
+main{max-width:600px;margin:auto;padding:16px 12px 30px}
+h1{font-size:26px;margin:0}.sub{font-size:12px;color:var(--muted)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+select,.btn{min-height:40px;border:1px solid var(--line);background:var(--panel2);color:#fff;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:700}
+.btn{cursor:pointer}.btn.primary{background:var(--red);border-color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px;min-width:0}
+.stat small{display:block;color:var(--muted);font-size:9px}.stat strong{font-size:17px}
+.progress{height:5px;background:#333;border-radius:9px;overflow:hidden;margin:8px 0 14px}.progress span{display:block;height:100%;width:0;background:var(--red);transition:width .18s}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;overflow:visible}
+.label{font-size:10px;font-weight:800;letter-spacing:.7px;color:#ccc;margin:2px 2px 10px;line-height:1.5}
+
+/* WORK AREA */
+.board{
+ display:grid;
+ width:100%;
+ max-width:540px;
+ aspect-ratio:1/1;
+ margin:0 auto;
+ position:relative;
+ isolation:isolate;
+ gap:0;
+ touch-action:none;
+}
+.slot{
+ min-width:0;
+ min-height:0;
+ aspect-ratio:1/1;
+ border:1px dashed #41434b;
+ background:rgba(255,255,255,.018);
+ position:relative;
+ overflow:visible;
+}
+.slot.filled{background:transparent;border-color:transparent}
+.slot .piece{
+ position:absolute;
+ left:-21%;
+ top:-21%;
+ width:142%;
+ height:142%;
+ z-index:3;
+ border:0;
+ border-radius:0;
+ background:transparent;
+ overflow:visible;
+ cursor:grab;
+ touch-action:none;
+}
+.slot .piece canvas{width:100%;height:100%;display:block;object-fit:fill}
+
+/* TRAY CARDS */
+.tray-wrap{margin-top:13px;padding:10px;background:#121317;border:1px solid #303138;border-radius:9px}
+.tray-head{display:flex;justify-content:space-between;gap:8px;font-size:10px;font-weight:800;margin-bottom:9px;color:#ddd}
+.tray-head span{color:var(--muted);font-weight:500;white-space:nowrap}
+.tray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tray .piece{
+ position:relative;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ width:100%;
+ min-width:0;
+ height:auto;
+ aspect-ratio:1/1;
+ overflow:hidden;
+ border:2px solid transparent;
+ border-radius:8px;
+ background:#222;
+ cursor:grab;
+ touch-action:none;
+}
+.tray .piece canvas{display:block;width:100%;height:100%;object-fit:contain}
+.tray .piece.selected{border-color:var(--red);box-shadow:0 0 0 2px #c8102e66;transform:scale(1.025);z-index:2}
+.piece.dragging-source{opacity:.22}
+.drag-ghost{position:fixed!important;z-index:9999!important;pointer-events:none!important;opacity:.96!important;border:2px solid var(--red)!important;border-radius:8px!important;background:#222!important;box-shadow:0 8px 28px #0009!important;transform:none!important}
+.drag-ghost canvas{display:block;width:100%;height:100%;object-fit:fill}
+.hint{font-size:11px;color:var(--muted);text-align:center;line-height:1.5;margin:12px 5px 2px}
+.gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:13px}
+.photo{position:relative;height:62px;min-width:0;border:2px solid transparent;border-radius:8px;overflow:hidden;padding:0;background:#25262b;cursor:pointer}
+.photo.active{border-color:var(--red)}
+.photo img{width:100%;height:100%;object-fit:cover}
+.photo span{position:absolute;left:0;right:0;bottom:0;padding:12px 4px 4px;background:linear-gradient(transparent,#000d);font-size:9px;font-weight:800;text-align:left;color:white}
+.overlay{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:18px;z-index:100}
+.modal{width:min(100%,350px);background:#1d1e23;border:1px solid #444;border-radius:14px;padding:22px;text-align:center}
+#previewImg{width:100%;max-height:230px;object-fit:cover;border-radius:8px;margin:8px 0}
+@media(max-width:380px){
+ main{padding-left:9px;padding-right:9px}
+ .panel{padding:9px}
+ .tray{gap:6px}
+ .tray-wrap{padding:8px}
+ .gallery{gap:6px}
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="brand">UNITED <span>HQ</span></div><a class="back" href="games.html">← BACK TO GAMES</a></header>
+<main>
+<h1>Football Puzzle</h1>
+<p class="sub">Drag pieces into the board. They stay wherever you drop them, so you can rearrange them until the picture is complete.</p>
+<div class="controls">
+ <select id="difficulty">
+  <option value="3">Easy · 9 pieces</option>
+  <option value="4" selected>Medium · 16 pieces</option>
+  <option value="5">Hard · 25 pieces</option>
+  <option value="6">Expert · 36 pieces</option>
+ </select>
+ <button class="btn primary" id="startBtn">NEW PUZZLE</button>
+ <button class="btn" id="previewBtn">VIEW PHOTO</button>
+</div>
+<div class="stats">
+ <div class="stat"><small>TIME</small><strong id="time">00:00</strong></div>
+ <div class="stat"><small>MOVES</small><strong id="moves">0</strong></div>
+ <div class="stat"><small>COMPLETED</small><strong id="done">0%</strong></div>
+</div>
+<div class="progress"><span id="bar"></span></div>
+<section class="panel">
+ <div class="label">DRAG A PIECE INTO THE WORK AREA — ANY POSITION IS ACCEPTED</div>
+ <div class="board" id="board"></div>
+ <div class="tray-wrap">
+  <div class="tray-head">PUZZLE PIECES <span id="pieceCount">16 pieces remaining</span></div>
+  <div class="tray" id="tray"></div>
+ </div>
+ <p class="hint">Wrong position? No problem. The piece stays on the board. Drag it to another square or swap it with another piece.</p>
+</section>
+<div class="gallery" id="gallery">
+ <button class="photo active" data-index="0"><img src="https://images.unsplash.com/photo-1556962021-9d0303621643?auto=format&fit=crop&w=360&q=75"><span>STADIUM</span></button>
+ <button class="photo" data-index="1"><img src="https://sportline.az/photo/0x0_2/upload/2022/10/15/1665847535_3706490.jpg"><span>THE GAME</span></button>
+ <button class="photo" data-index="2"><img src="https://cdn.magyarnemzet.hu/2025/07/sr9mYV5zGkL_-UGn1mSDLEKVfJtDNXLajUDUHLOe7ko/fit/1200/800/no/1/aHR0cHM6Ly9jbXNjZG4uYXBwLmNvbnRlbnQucHJpdmF0ZS9jb250ZW50LzZjZmQyZjczZjFjOTQ2Nzk5YjEzNTI3Y2FkNTlhNWJk.webp"><span>THE CROWD</span></button>
+ <button class="photo" data-index="3"><img src="https://sport1.mk/files/article/2025/11/23/270275-arsimi-senzacionalno-ja-potopi-shkendija-tikvesh-mu-odrzha-lekcija-na-bashkimi.jpg"><span>FOOTBALL</span></button>
+</div>
+</main>
+<div class="overlay" id="win"><div class="modal"><h2>Picture completed!</h2><p id="result"></p><button class="btn primary" id="again">PLAY AGAIN</button></div></div>
+<div class="overlay" id="preview"><div class="modal"><h2>Photo preview</h2><img id="previewImg" alt="Puzzle photo preview"><button class="btn primary" id="closePreview">CLOSE</button></div></div>
+
 <script>
-(()=>{'use strict';
-const urls=['https://images.unsplash.com/photo-1556962021-9d0303621643?auto=format&fit=crop&w=1200&q=85','https://sportline.az/photo/0x0_2/upload/2022/10/15/1665847535_3706490.jpg','https://cdn.magyarnemzet.hu/2025/07/sr9mYV5zGkL_-UGn1mSDLEKVfJtDNXLajUDUHLOe7ko/fit/1200/800/no/1/aHR0cHM6Ly9jbXNjZG4uYXBwLmNvbnRlbnQucHJpdmF0ZS9jb250ZW50LzZjZmQyZjczZjFjOTQ2Nzk5YjEzNTI3Y2FkNTlhNWJk.webp','https://sport1.mk/files/article/2025/11/23/270275-arsimi-senzacionalno-ja-potopi-shkendija-tikvesh-mu-odrzha-lekcija-na-bashkimi.jpg'];
-const $=id=>document.getElementById(id),board=$('board'),tray=$('tray'),difficulty=$('difficulty');let photo=new Image(),n=4,seconds=0,moves=0,timer=null,started=false,activeImage=0,tab=12,drag=null;
-function clock(){seconds++;$('time').textContent=String(seconds/60|0).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}
-function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
-function edges(){let g=Array.from({length:n},()=>Array.from({length:n},()=>({e:[0,0,0,0]})));for(let r=0;r<n;r++)for(let c=0;c<n;c++)g[r][c].e=[r? -g[r-1][c].e[2]:0,c<n-1?(Math.random()<.5?-1:1):0,r<n-1?(Math.random()<.5?-1:1):0,c?-g[r][c-1].e[1]:0];return g}
-function drawPath(ctx,x,y,s,e){ctx.beginPath();ctx.moveTo(x,y);for(let d=0;d<4;d++){let q=e[d],a=s*.31,b=s*.69,m=s*.5,z=q*tab;if(!q){if(d===0)ctx.lineTo(x+s,y);if(d===1)ctx.lineTo(x+s,y+s);if(d===2)ctx.lineTo(x,y+s);if(d===3)ctx.lineTo(x,y)}else if(d===0){ctx.lineTo(x+a,y);ctx.bezierCurveTo(x+a,y-z,x+m-z,y-z,x+m,y-z);ctx.bezierCurveTo(x+m+z,y-z,x+b,y-z,x+b,y);ctx.lineTo(x+s,y)}else if(d===1){ctx.lineTo(x+s,y+a);ctx.bezierCurveTo(x+s+z,y+a,x+s+z,y+m-z,x+s+z,y+m);ctx.bezierCurveTo(x+s+z,y+m+z,x+s+z,y+b,x+s,y+b);ctx.lineTo(x+s,y+s)}else if(d===2){ctx.lineTo(x+b,y+s);ctx.bezierCurveTo(x+b,y+s+z,x+m+z,y+s+z,x+m,y+s+z);ctx.bezierCurveTo(x+m-z,y+s+z,x+a,y+s+z,x+a,y+s);ctx.lineTo(x,y+s)}else{ctx.lineTo(x,y+b);ctx.bezierCurveTo(x-z,y+b,x-z,y+m+z,x-z,y+m);ctx.bezierCurveTo(x-z,y+m-z,x-z,y+a,x,y+a);ctx.lineTo(x,y)}}ctx.closePath()}
-function reset(){clearInterval(timer);timer=null;seconds=0;moves=0;started=false;drag=null;$('time').textContent='00:00';$('moves').textContent='0';$('done').textContent='0%';$('bar').style.width='0';$('win').style.display='none'}
-function build(){if(!photo.complete||!photo.naturalWidth)return;reset();n=+difficulty.value;board.style.gridTemplateColumns=`repeat(${n},1fr)`;board.style.gridTemplateRows=`repeat(${n},1fr)`;board.innerHTML='';tray.innerHTML='';let cell=board.clientWidth/n;tab=Math.max(6,cell*.17);
-for(let r=0;r<n;r++)for(let c=0;c<n;c++){let s=document.createElement('div');s.className='slot';s.dataset.row=r;s.dataset.col=c;board.append(s)}
-let eg=edges(),size=Math.min(photo.naturalWidth,photo.naturalHeight),sx=(photo.naturalWidth-size)/2,sy=(photo.naturalHeight-size)/2,ext=tab+3,side=cell+ext*2;
-shuffle([...Array(n*n).keys()]).forEach(i=>{let r=i/n|0,c=i%n,cv=document.createElement('canvas'),dpr=Math.min(2,devicePixelRatio||1);cv.width=side*dpr;cv.height=side*dpr;let x=cv.getContext('2d');x.scale(dpr,dpr);drawPath(x,ext,ext,cell,eg[r][c].e);x.save();x.clip();x.drawImage(photo,sx+c*size/n,sy+r*size/n,size/n,size/n,ext,ext,cell,cell);x.restore();drawPath(x,ext,ext,cell,eg[r][c].e);x.strokeStyle='#ffffff77';x.lineWidth=1.2;x.stroke();let p=document.createElement('div');p.className='piece';p.dataset.row=r;p.dataset.col=c;p.append(cv);p.addEventListener('pointerdown',beginDrag);tray.append(p)});update()}
-function startClock(){if(!started){started=true;timer=setInterval(clock,1000)}}
-function beginDrag(e){if(e.button!==undefined&&e.button!==0||drag)return;e.preventDefault();startClock();let el=e.currentTarget,rect=el.getBoundingClientRect();drag={el,parent:el.parentElement,pid:e.pointerId,ox:e.clientX-rect.left,oy:e.clientY-rect.top};el.classList.add('dragging');el.style.left=e.clientX-drag.ox+'px';el.style.top=e.clientY-drag.oy+'px';document.body.append(el);document.addEventListener('pointermove',moveDrag,{passive:false});document.addEventListener('pointerup',endDrag,{once:true});document.addEventListener('pointercancel',cancelDrag,{once:true})}
-function moveDrag(e){if(!drag||e.pointerId!==drag.pid)return;e.preventDefault();drag.el.style.left=e.clientX-drag.ox+'px';drag.el.style.top=e.clientY-drag.oy+'px'}
-function nearest(x,y,skip){let best=null,dist=Infinity;for(let s of board.children){if(s===skip)continue;let r=s.getBoundingClientRect(),d=Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2);if(d<dist){dist=d;best=s}}return best}
-function endDrag(e){if(!drag||e.pointerId!==drag.pid)return;document.removeEventListener('pointermove',moveDrag);let d=drag,el=d.el;el.classList.remove('dragging');el.style.cssText='';let br=board.getBoundingClientRect(),inside=e.clientX>=br.left&&e.clientX<=br.right&&e.clientY>=br.top&&e.clientY<=br.bottom;
-if(inside){let hit=document.elementFromPoint(e.clientX,e.clientY),dest=hit&&hit.closest?hit.closest('.slot'):null;if(!dest||!board.contains(dest))dest=nearest(e.clientX,e.clientY);if(dest){let occupant=dest.firstElementChild;if(occupant&&occupant!==el){if(d.parent.classList.contains('slot'))d.parent.append(occupant);else{let empty=[...board.children].find(s=>!s.firstElementChild&&s!==dest);if(empty)empty.append(occupant);else tray.append(occupant)}}dest.append(el);moves++;$('moves').textContent=moves}}else d.parent.append(el);
-drag=null;update();winCheck()}
-function cancelDrag(){if(!drag)return;document.removeEventListener('pointermove',moveDrag);drag.el.classList.remove('dragging');drag.el.style.cssText='';drag.parent.append(drag.el);drag=null;update()}
-function update(){let correct=0,count=0;for(let s of board.children){let p=s.firstElementChild;if(p){count++;if(+p.dataset.row===+s.dataset.row&&+p.dataset.col===+s.dataset.col)correct++}}let pct=Math.round(correct/(n*n)*100);$('done').textContent=pct+'%';$('bar').style.width=pct+'%';$('pieceCount').textContent=(n*n-count)+' pieces in tray'}
-function winCheck(){let ok=[...board.children].every(s=>s.firstElementChild&&+s.firstElementChild.dataset.row===+s.dataset.row&&+s.firstElementChild.dataset.col===+s.dataset.col);if(ok){clearInterval(timer);$('result').textContent=`You completed the ${n*n}-piece puzzle in ${$('time').textContent} with ${moves} moves.`;$('win').style.display='flex'}}
-function loadPhoto(i){activeImage=i;photo.onload=()=>{build();$('previewImg').src=urls[i]};photo.onerror=()=>alert('This photo could not load. Please check your connection or choose another photo.');photo.src=urls[i];document.querySelectorAll('.photo').forEach((p,j)=>p.classList.toggle('active',j===i))}
-$('startBtn').onclick=build;$('again').onclick=build;difficulty.onchange=build;$('previewBtn').onclick=()=>{$('previewImg').src=urls[activeImage];$('preview').style.display='flex'};$('closePreview').onclick=()=>$('preview').style.display='none';document.querySelectorAll('.photo').forEach(p=>p.onclick=()=>loadPhoto(+p.dataset.index));loadPhoto(0);
+(()=>{
+'use strict';
+
+const imageUrls=[
+ 'https://images.unsplash.com/photo-1556962021-9d0303621643?auto=format&fit=crop&w=1200&q=85',
+ 'https://sportline.az/photo/0x0_2/upload/2022/10/15/1665847535_3706490.jpg',
+ 'https://cdn.magyarnemzet.hu/2025/07/sr9mYV5zGkL_-UGn1mSDLEKVfJtDNXLajUDUHLOe7ko/fit/1200/800/no/1/aHR0cHM6Ly9jbXNjZG4uYXBwLmNvbnRlbnQucHJpdmF0ZS9jb250ZW50LzZjZmQyZjczZjFjOTQ2Nzk5YjEzNTI3Y2FkNTlhNWJk.webp',
+ 'https://sport1.mk/files/article/2025/11/23/270275-arsimi-senzacionalno-ja-potopi-shkendija-tikvesh-mu-odrzha-lekcija-na-bashkimi.jpg'
+];
+
+const $=id=>document.getElementById(id);
+const board=$('board');
+const tray=$('tray');
+const difficulty=$('difficulty');
+
+let photo=new Image();
+let n=4;
+let moves=0;
+let seconds=0;
+let timer=null;
+let started=false;
+let activeImage=0;
+let selected=null;
+let tab=12;
+let drag=null;
+let suppressNextClick=false;
+
+function clock(){
+ seconds++;
+ $('time').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+}
+
+function startClock(){
+ if(started)return;
+ started=true;
+ timer=setInterval(clock,1000);
+}
+
+function shuffle(a){
+ for(let i=a.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+ return a;
+}
+
+function makeEdges(){
+ const g=Array.from({length:n},()=>Array.from({length:n},()=>({e:[0,0,0,0]})));
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+  g[r][c].e=[
+   r===0?0:-g[r-1][c].e[2],
+   c===n-1?0:(Math.random()<.5?-1:1),
+   r===n-1?0:(Math.random()<.5?-1:1),
+   c===0?0:-g[r][c-1].e[1]
+  ];
+ }
+ return g;
+}
+
+function path(ctx,x,y,s,e){
+ ctx.beginPath();
+ ctx.moveTo(x,y);
+ for(let d=0;d<4;d++){
+  const sign=e[d],a=s*.31,b=s*.69,m=s*.5,depth=sign*tab;
+  if(!sign){
+   if(d===0)ctx.lineTo(x+s,y);
+   if(d===1)ctx.lineTo(x+s,y+s);
+   if(d===2)ctx.lineTo(x,y+s);
+   if(d===3)ctx.lineTo(x,y);
+  }else if(d===0){
+   ctx.lineTo(x+a,y);
+   ctx.bezierCurveTo(x+a,y-depth,x+m-depth,y-depth,x+m,y-depth);
+   ctx.bezierCurveTo(x+m+depth,y-depth,x+b,y-depth,x+b,y);
+   ctx.lineTo(x+s,y);
+  }else if(d===1){
+   ctx.lineTo(x+s,y+a);
+   ctx.bezierCurveTo(x+s+depth,y+a,x+s+depth,y+m-depth,x+s+depth,y+m);
+   ctx.bezierCurveTo(x+s+depth,y+m+depth,x+s+depth,y+b,x+s,y+b);
+   ctx.lineTo(x+s,y+s);
+  }else if(d===2){
+   ctx.lineTo(x+b,y+s);
+   ctx.bezierCurveTo(x+b,y+s+depth,x+m+depth,y+s+depth,x+m,y+s+depth);
+   ctx.bezierCurveTo(x+m-depth,y+s+depth,x+a,y+s+depth,x+a,y+s);
+   ctx.lineTo(x,y+s);
+  }else{
+   ctx.lineTo(x,y+b);
+   ctx.bezierCurveTo(x-depth,y+b,x-depth,y+m+depth,x-depth,y+m);
+   ctx.bezierCurveTo(x-depth,y+m-depth,x-depth,y+a,x,y+a);
+   ctx.lineTo(x,y);
+  }
+ }
+ ctx.closePath();
+}
+
+function resetStats(){
+ clearInterval(timer);
+ timer=null;
+ seconds=0;
+ moves=0;
+ started=false;
+ selected=null;
+ $('time').textContent='00:00';
+ $('moves').textContent='0';
+ $('done').textContent='0%';
+ $('bar').style.width='0%';
+ $('win').style.display='none';
+ $('pieceCount').textContent=(n*n)+' pieces remaining';
+}
+
+function createPiece(r,c,edges,cell,sourceSize,sx,sy,dpr){
+ const ext=tab+3;
+ const side=cell+ext*2;
+ const canvas=document.createElement('canvas');
+ canvas.width=Math.max(1,Math.round(side*dpr));
+ canvas.height=Math.max(1,Math.round(side*dpr));
+ const ctx=canvas.getContext('2d');
+ ctx.scale(dpr,dpr);
+
+ path(ctx,ext,ext,cell,edges[r][c].e);
+ ctx.save();
+ ctx.clip();
+ ctx.drawImage(
+  photo,
+  sx+c*sourceSize/n,
+  sy+r*sourceSize/n,
+  sourceSize/n,
+  sourceSize/n,
+  ext,ext,cell,cell
+ );
+ ctx.restore();
+
+ path(ctx,ext,ext,cell,edges[r][c].e);
+ ctx.strokeStyle='#ffffff88';
+ ctx.lineWidth=1.2;
+ ctx.stroke();
+
+ const el=document.createElement('div');
+ el.className='piece';
+ el.dataset.row=String(r);
+ el.dataset.col=String(c);
+ el.dataset.correct=String(r*n+c);
+ el.appendChild(canvas);
+ el.addEventListener('pointerdown',onPiecePointerDown);
+ return el;
+}
+
+function build(){
+ if(!photo.complete||!photo.naturalWidth){
+  return;
+ }
+
+ clearInterval(timer);
+ timer=null;
+ seconds=0;
+ moves=0;
+ started=false;
+ selected=null;
+ drag=null;
+ $('time').textContent='00:00';
+ $('moves').textContent='0';
+ $('done').textContent='0%';
+ $('bar').style.width='0%';
+ $('win').style.display='none';
+
+ n=Number(difficulty.value);
+ board.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
+ board.style.gridTemplateRows=`repeat(${n},minmax(0,1fr))`;
+ board.innerHTML='';
+ tray.innerHTML='';
+
+ const cell=board.clientWidth/n;
+ tab=Math.max(7,cell*.19);
+
+ for(let r=0;r<n;r++){
+  for(let c=0;c<n;c++){
+   const slot=document.createElement('div');
+   slot.className='slot';
+   slot.dataset.row=String(r);
+   slot.dataset.col=String(c);
+   slot.dataset.index=String(r*n+c);
+   slot.addEventListener('click',()=>onSlotClick(slot));
+   board.appendChild(slot);
+  }
+ }
+
+ const edges=makeEdges();
+ const order=shuffle(Array.from({length:n*n},(_,i)=>i));
+ const sourceSize=Math.min(photo.naturalWidth,photo.naturalHeight);
+ const sx=(photo.naturalWidth-sourceSize)/2;
+ const sy=(photo.naturalHeight-sourceSize)/2;
+ const dpr=Math.min(2,window.devicePixelRatio||1);
+
+ order.forEach(index=>{
+  const r=Math.floor(index/n);
+  const c=index%n;
+  tray.appendChild(createPiece(r,c,edges,cell,sourceSize,sx,sy,dpr));
+ });
+
+ $('pieceCount').textContent=(n*n)+' pieces remaining';
+}
+
+function clearSelection(){
+ document.querySelectorAll('.piece.selected').forEach(p=>p.classList.remove('selected'));
+ selected=null;
+}
+
+function selectPiece(piece){
+ if(!piece)return;
+ clearSelection();
+ selected=piece;
+ piece.classList.add('selected');
+ startClock();
+}
+
+function countMove(){
+ moves++;
+ $('moves').textContent=String(moves);
+}
+
+function updateProgress(){
+ const slots=Array.from(board.children);
+ let correct=0;
+ let onBoard=0;
+
+ slots.forEach(slot=>{
+  const piece=slot.querySelector(':scope > .piece');
+  slot.classList.toggle('filled',!!piece);
+  if(piece){
+   onBoard++;
+   if(Number(piece.dataset.correct)===Number(slot.dataset.index))correct++;
+  }
+ });
+
+ const pct=Math.round(correct/(n*n)*100);
+ $('done').textContent=pct+'%';
+ $('bar').style.width=pct+'%';
+ $('pieceCount').textContent=(n*n-onBoard)+' pieces remaining';
+
+ if(correct===n*n){
+  clearInterval(timer);
+  $('result').textContent='You completed the '+(n*n)+'-piece puzzle in '+$('time').textContent+' with '+moves+' moves.';
+  $('win').style.display='flex';
+ }
+}
+
+function placePiece(piece,targetSlot){
+ if(!piece||!targetSlot)return;
+
+ const sourceSlot=piece.closest('.slot');
+ if(sourceSlot===targetSlot){
+  clearSelection();
+  return;
+ }
+
+ const occupant=targetSlot.querySelector(':scope > .piece');
+
+ if(occupant&&occupant!==piece){
+  if(sourceSlot){
+   sourceSlot.appendChild(occupant);
+  }else{
+   tray.appendChild(occupant);
+  }
+ }
+
+ targetSlot.appendChild(piece);
+ clearSelection();
+ countMove();
+ updateProgress();
+}
+
+function onSlotClick(slot){
+ if(!selected)return;
+ placePiece(selected,slot);
+}
+
+function onPiecePointerDown(e){
+ if(e.button!==undefined&&e.button!==0)return;
+ const piece=e.currentTarget;
+ if(!piece||!piece.isConnected)return;
+
+ e.preventDefault();
+ startClock();
+
+ const rect=piece.getBoundingClientRect();
+ drag={
+  piece,
+  pointerId:e.pointerId,
+  startX:e.clientX,
+  startY:e.clientY,
+  offsetX:e.clientX-rect.left,
+  offsetY:e.clientY-rect.top,
+  width:rect.width,
+  height:rect.height,
+  moved:false,
+  ghost:null
+ };
+
+ document.addEventListener('pointermove',onPointerMove,{passive:false});
+ document.addEventListener('pointerup',onPointerUp,{passive:false});
+ document.addEventListener('pointercancel',onPointerCancel,{passive:false});
+}
+
+function onPointerMove(e){
+ if(!drag||e.pointerId!==drag.pointerId)return;
+ const dx=e.clientX-drag.startX;
+ const dy=e.clientY-drag.startY;
+
+ if(!drag.moved&&Math.hypot(dx,dy)>7){
+  drag.moved=true;
+  drag.piece.classList.add('dragging-source');
+  drag.ghost=drag.piece.cloneNode(true);
+  drag.ghost.classList.remove('selected','dragging-source');
+  drag.ghost.classList.add('drag-ghost');
+  drag.ghost.style.width=drag.width+'px';
+  drag.ghost.style.height=drag.height+'px';
+  document.body.appendChild(drag.ghost);
+ }
+
+ if(drag.moved&&drag.ghost){
+  e.preventDefault();
+  drag.ghost.style.left=(e.clientX-drag.offsetX)+'px';
+  drag.ghost.style.top=(e.clientY-drag.offsetY)+'px';
+ }
+}
+
+function finishDrag(e,cancelled){
+ if(!drag||e.pointerId!==drag.pointerId)return;
+
+ const current=drag;
+ document.removeEventListener('pointermove',onPointerMove);
+ document.removeEventListener('pointerup',onPointerUp);
+ document.removeEventListener('pointercancel',onPointerCancel);
+
+ if(current.ghost)current.ghost.remove();
+ current.piece.classList.remove('dragging-source');
+
+ if(current.moved&&!cancelled){
+  suppressNextClick=true;
+  const b=board.getBoundingClientRect();
+  const insideBoard=e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom;
+
+  if(insideBoard){
+   const col=Math.max(0,Math.min(n-1,Math.floor((e.clientX-b.left)/(b.width/n))));
+   const row=Math.max(0,Math.min(n-1,Math.floor((e.clientY-b.top)/(b.height/n))));
+   const target=board.children[row*n+col];
+   placePiece(current.piece,target);
+  }else{
+   const t=tray.getBoundingClientRect();
+   const insideTray=e.clientX>=t.left&&e.clientX<=t.right&&e.clientY>=t.top&&e.clientY<=t.bottom;
+   if(insideTray&&current.piece.closest('.slot')){
+    tray.appendChild(current.piece);
+    clearSelection();
+    countMove();
+    updateProgress();
+   }
+  }
+ }else if(!current.moved&&!cancelled){
+  selectPiece(current.piece);
+ }
+
+ drag=null;
+ if(suppressNextClick){
+  setTimeout(()=>{suppressNextClick=false},300);
+ }
+}
+
+function onPointerUp(e){finishDrag(e,false)}
+function onPointerCancel(e){finishDrag(e,true)}
+
+function loadPhoto(index){
+ activeImage=index;
+ photo.onload=()=>{
+  $('previewImg').src=imageUrls[index];
+  build();
+ };
+ photo.onerror=()=>{
+  alert('This photo could not load. Please check your internet connection or choose another photo.');
+ };
+ photo.src=imageUrls[index];
+
+ document.querySelectorAll('.photo').forEach((p,i)=>{
+  p.classList.toggle('active',i===index);
+ });
+}
+
+$('startBtn').addEventListener('click',build);
+$('again').addEventListener('click',build);
+difficulty.addEventListener('change',build);
+$('previewBtn').addEventListener('click',()=>{
+ $('previewImg').src=imageUrls[activeImage];
+ $('preview').style.display='flex';
+});
+$('closePreview').addEventListener('click',()=>$('preview').style.display='none');
+$('preview').addEventListener('click',e=>{
+ if(e.target===$('preview'))$('preview').style.display='none';
+});
+document.querySelectorAll('.photo').forEach(p=>{
+ p.addEventListener('click',()=>loadPhoto(Number(p.dataset.index)));
+});
+
+loadPhoto(0);
 })();
-</script></body></html>
+</script>
+</body>
+</html>
