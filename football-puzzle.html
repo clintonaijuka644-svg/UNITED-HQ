@@ -182,16 +182,11 @@ function build(){
  $('pieceCount').textContent=pieces.length+' pieces remaining';
 }
 function startClock(){if(!started){started=true;timer=setInterval(clock,1000)}}
-function pointInBoard(clientX,clientY){
- const rect=board.getBoundingClientRect();
- return {x:clientX-rect.left,y:clientY-rect.top,inside:clientX>=rect.left&&clientX<=rect.right&&clientY>=rect.top&&clientY<=rect.bottom};
-}
 function beginDrag(e){
  const el=e.target.closest('.piece');
  if(!el||el.classList.contains('locked')||drag)return;
  e.preventDefault();
  const sourceRect=el.getBoundingClientRect();
- const boardWidth=board.clientWidth;
  const fullSide=cell+2*(tab+3);
  const scaleX=fullSide/sourceRect.width,scaleY=fullSide/sourceRect.height;
  const offsetX=(e.clientX-sourceRect.left)*scaleX;
@@ -210,7 +205,6 @@ function beginDrag(e){
  document.body.appendChild(floating);
  el.style.visibility='hidden';
  drag={el,floating,id:e.pointerId,dx:offsetX,dy:offsetY};
- try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}
  startClock();
 }
 function moveDrag(e){
@@ -233,15 +227,14 @@ function endDrag(e){
  const centerY=(floatingRect.top+floatingRect.height/2-innerTop)*scaleY;
  const targetX=(Number(d.el.dataset.col)+.5)*cell;
  const targetY=(Number(d.el.dataset.row)+.5)*cell;
- // More forgiving mobile placement: snap when the piece centre is within
- // 65% of one cell from the centre of its correct square.
  const distance=Math.hypot(centerX-targetX,centerY-targetY);
  const correct=distance<=cell*.65;
  moves++;$('moves').textContent=moves;
  if(correct){
   const el=d.el;
   el.style.position='absolute';
-  el.style.left=tx+'px';el.style.top=ty+'px';
+  el.style.left=Number(el.dataset.tx)+'px';
+  el.style.top=Number(el.dataset.ty)+'px';
   el.style.width=(cell+2*(tab+3))+'px';
   el.style.height=(cell+2*(tab+3))+'px';
   el.style.visibility='visible';
