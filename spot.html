@@ -17,13 +17,12 @@ input{width:100%;padding:12px;border:1px solid var(--line);background:#222;color
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px}
 .stat small{display:block;color:var(--muted);font-size:9px}.stat strong{font-size:18px}
-/* BIG STACKED PHOTOS - NOT SIDE BY SIDE */
 .photos{display:flex;flex-direction:column;gap:12px;margin:10px 0}
 .photo-box{position:relative;border:2px solid #444;border-radius:10px;overflow:hidden;background:#000;width:100%}
 .photo-box span{position:absolute;top:8px;left:10px;background:#000b;padding:4px 10px;border-radius:5px;font-size:11px;font-weight:900;z-index:5}
 .photo-box img{width:100%;height:320px;object-fit:cover;display:block}
-/* SUBTLE REAL DIFFERENCE - small, blends into photo */
-.diff{position:absolute;z-index:3;pointer-events:none;background-size:cover;background-position:center;border-radius:50%;box-shadow:0 1px 3px #0006;opacity:.95}
+/* ULTRA SUBTLE - tiny, no shadow, no border, blends in */
+.diff{position:absolute;z-index:3;pointer-events:none;border:none;box-shadow:none;border-radius:2px;opacity:.97}
 .hotspot{position:absolute;width:52px;height:52px;margin-left:-26px;margin-top:-26px;border-radius:50%;background:transparent;border:3px solid transparent;cursor:pointer;z-index:4}
 .hotspot.found{border-color:var(--green);background:#39c98a44;pointer-events:none}
 .hotspot.found::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;text-shadow:0 0 4px #000;font-size:20px}
@@ -39,58 +38,47 @@ input{width:100%;padding:12px;border:1px solid var(--line);background:#222;color
 <body>
 <header class="topbar"><div class="brand">UNITED <span>HQ</span></div><a class="back" href="games.html">← BACK TO GAMES</a></header>
 <main>
-<h1>Spot The Difference</h1><p class="sub">Top = Original &nbsp; Bottom = Find 5 subtle differences in 60 seconds!</p>
-
+<h1>Spot The Difference</h1><p class="sub">Top = Original &nbsp; Bottom = Find 5 tiny differences in 60 seconds!</p>
 <div id="startBox">
  <input id="playerName" placeholder="Enter your name to play">
  <button class="btn primary" id="startBtn" style="width:100%">START GAME</button>
 </div>
-
 <div id="gameBox" style="display:none">
  <div class="stats">
   <div class="stat"><small>FOUND</small><strong id="found">0 / 5</strong></div>
   <div class="stat"><small>TIME LEFT</small><strong id="time">60</strong></div>
   <div class="stat"><small>WRONG TAPS</small><strong id="wrong">0</strong></div>
  </div>
-
  <div class="photos">
   <div class="photo-box"><span>1. ORIGINAL</span><img src="https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1200&q=85"></div>
   <div class="photo-box" id="rightPhoto"><span>2. FIND 5 DIFFERENCES HERE →</span><img src="https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1200&q=85"></div>
  </div>
-
- <div id="msg">Compare carefully — differences are small and blend in!</div>
+ <div id="msg">Look very carefully — differences are tiny!</div>
  <button class="btn" id="againBtn" style="display:none;width:100%">PLAY AGAIN</button>
 </div>
-
 <div class="leader"><h3>🏆 LEADERBOARD</h3><ol id="boardList"><li>No scores yet</li></ol></div>
 </main>
-
 <script>
-/* SUBTLE REAL DIFFERENCES - small photo pieces that look part of the stadium */
-/* w/h = size in px, keep them SMALL so they are hard to spot */
+/* ULTRA SUBTLE DIFFERENCES - these are NOT new objects.
+   They are tiny patches that ERASE a small detail, same colour as around it.
+   Change top/left to where you want the missing detail to be.
+   bg = colour that blends in: grass green, stand grey, white line */
 const DIFFERENCES=[
- {top:24, left:30, w:26, h:26, label:'Ball on pitch', img:'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=100&q=80'},
- {top:58, left:68, w:22, h:30, label:'Extra player', img:'https://images.unsplash.com/photo-1560272564-c83b66b1ad12?auto=format&fit=crop&w=100&q=80'},
- {top:38, left:82, w:30, h:18, label:'Extra light', img:'https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=100&q=80'},
- {top:72, left:35, w:28, h:28, label:'Ball near line', img:'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=100&q=80'},
- {top:48, left:48, w:20, h:20, label:'White mark', img:'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=100&q=80'},
+ {top:26, left:32, w:14, h:6, bg:'#3a8a4a', label:'Missing white line'},
+ {top:58, left:66, w:12, h:12, bg:'#2e7a3a', label:'Missing grass mark'},
+ {top:38, left:80, w:10, h:6, bg:'#e8e8e8', label:'Missing light dot'},
+ {top:70, left:36, w:14, h:5, bg:'#3a8a4a', label:'Missing line'},
+ {top:48, left:48, w:10, h:10, bg:'#555555', label:'Missing shadow'},
 ];
-
 let foundCount=0, wrong=0, timeLeft=60, timer=null, player="", playing=false;
-
 function showBoard(){
  let list=JSON.parse(localStorage.getItem('spotBoard')||'[]');
  list.sort((a,b)=>a.wrong-b.wrong || b.timeLeft-a.timeLeft);
  const ul=document.getElementById('boardList');
  ul.innerHTML=list.length?'':'<li>No scores yet</li>';
- list.slice(0,5).forEach((p,i)=>{
-  const li=document.createElement('li');
-  li.innerHTML=`<span>${i+1}. ${p.name}</span><b>${p.timeLeft}s left • ${p.wrong} wrong</b>`;
-  ul.appendChild(li);
- });
+ list.slice(0,5).forEach((p,i)=>{ const li=document.createElement('li'); li.innerHTML=`<span>${i+1}. ${p.name}</span><b>${p.timeLeft}s left • ${p.wrong} wrong</b>`; ul.appendChild(li); });
 }
 showBoard();
-
 function buildHotspots(){
  const box=document.getElementById('rightPhoto');
  box.querySelectorAll('.hotspot,.diff').forEach(e=>e.remove());
@@ -98,8 +86,7 @@ function buildHotspots(){
   const vis=document.createElement('div');
   vis.className='diff';
   vis.style.top=d.top+'%'; vis.style.left=d.left+'%';
-  vis.style.width=d.w+'px'; vis.style.height=d.h+'px';
-  vis.style.backgroundImage=`url(${d.img})`;
+  vis.style.width=d.w+'px'; vis.style.height=d.h+'px'; vis.style.background=d.bg;
   box.appendChild(vis);
   const b=document.createElement('button');
   b.className='hotspot'; b.style.top=d.top+'%'; b.style.left=d.left+'%';
@@ -114,45 +101,15 @@ function checkSpot(btn,d){
  const msg=document.getElementById('msg'); msg.textContent=`Found! ${d.label} ✅`; msg.className='ok';
  if(foundCount>=5) winGame();
 }
-function revealAll(){
- document.querySelectorAll('.hotspot').forEach(h=>{ if(!h.classList.contains('found')) h.classList.add('missed'); });
-}
+function revealAll(){ document.querySelectorAll('.hotspot').forEach(h=>{ if(!h.classList.contains('found')) h.classList.add('missed'); }); }
 document.getElementById('rightPhoto').addEventListener('click',e=>{
  if(!playing) return;
- if(!e.target.classList.contains('hotspot')){
-  wrong++; document.getElementById('wrong').textContent=wrong;
-  const msg=document.getElementById('msg'); msg.textContent='Nope, not there ❌'; msg.className='bad';
-  timeLeft=Math.max(0,timeLeft-2); document.getElementById('time').textContent=timeLeft;
- }
+ if(!e.target.classList.contains('hotspot')){ wrong++; document.getElementById('wrong').textContent=wrong; const msg=document.getElementById('msg'); msg.textContent='Nope, not there ❌'; msg.className='bad'; timeLeft=Math.max(0,timeLeft-2); document.getElementById('time').textContent=timeLeft; }
 });
-document.getElementById('startBtn').onclick=()=>{
- player=document.getElementById('playerName').value.trim()||'Player';
- document.getElementById('startBox').style.display='none';
- document.getElementById('gameBox').style.display='block';
- startGame();
-};
-function startGame(){
- foundCount=0; wrong=0; timeLeft=60; playing=true;
- document.getElementById('found').textContent='0 / 5';
- document.getElementById('wrong').textContent='0';
- document.getElementById('time').textContent='60';
- document.getElementById('againBtn').style.display='none';
- document.getElementById('msg').textContent='Compare carefully — differences are small!';
- document.getElementById('msg').className='';
- buildHotspots(); clearInterval(timer);
- timer=setInterval(()=>{ timeLeft--; document.getElementById('time').textContent=timeLeft; if(timeLeft<=0) endGame(); },1000);
-}
-function winGame(){
- playing=false; clearInterval(timer);
- document.getElementById('msg').textContent=`You found all 5! 🎉 ${timeLeft}s left`; document.getElementById('msg').className='ok';
- let list=JSON.parse(localStorage.getItem('spotBoard')||'[]'); list.push({name:player,timeLeft,wrong}); localStorage.setItem('spotBoard',JSON.stringify(list)); showBoard();
- document.getElementById('againBtn').style.display='block';
-}
-function endGame(){
- playing=false; clearInterval(timer); revealAll();
- document.getElementById('msg').textContent=`Time Up! You found ${foundCount}/5 - Red circles are missed ones`; document.getElementById('msg').className='bad';
- document.getElementById('againBtn').style.display='block';
-}
+document.getElementById('startBtn').onclick=()=>{ player=document.getElementById('playerName').value.trim()||'Player'; document.getElementById('startBox').style.display='none'; document.getElementById('gameBox').style.display='block'; startGame(); };
+function startGame(){ foundCount=0; wrong=0; timeLeft=60; playing=true; document.getElementById('found').textContent='0 / 5'; document.getElementById('wrong').textContent='0'; document.getElementById('time').textContent='60'; document.getElementById('againBtn').style.display='none'; document.getElementById('msg').textContent='Look very carefully — differences are tiny!'; document.getElementById('msg').className=''; buildHotspots(); clearInterval(timer); timer=setInterval(()=>{ timeLeft--; document.getElementById('time').textContent=timeLeft; if(timeLeft<=0) endGame(); },1000); }
+function winGame(){ playing=false; clearInterval(timer); document.getElementById('msg').textContent=`You found all 5! 🎉 ${timeLeft}s left`; document.getElementById('msg').className='ok'; let list=JSON.parse(localStorage.getItem('spotBoard')||'[]'); list.push({name:player,timeLeft,wrong}); localStorage.setItem('spotBoard',JSON.stringify(list)); showBoard(); document.getElementById('againBtn').style.display='block'; }
+function endGame(){ playing=false; clearInterval(timer); revealAll(); document.getElementById('msg').textContent=`Time Up! You found ${foundCount}/5 - Red circles are missed ones`; document.getElementById('msg').className='bad'; document.getElementById('againBtn').style.display='block'; }
 document.getElementById('againBtn').onclick=startGame;
 </script>
 </body>
