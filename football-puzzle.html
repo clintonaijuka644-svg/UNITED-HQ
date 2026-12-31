@@ -192,7 +192,7 @@ function beginDrag(e){
  e.preventDefault();
  const sourceRect=el.getBoundingClientRect();
  const boardWidth=board.clientWidth;
- const fullSide=boardWidth/n+2*(tab+3);
+ const fullSide=cell+2*(tab+3);
  const scaleX=fullSide/sourceRect.width,scaleY=fullSide/sourceRect.height;
  const offsetX=(e.clientX-sourceRect.left)*scaleX;
  const offsetY=(e.clientY-sourceRect.top)*scaleY;
@@ -225,11 +225,16 @@ function endDrag(e){
  const floatingRect=d.floating.getBoundingClientRect();
  d.floating.remove();
  const boardRect=board.getBoundingClientRect();
- const tx=Number(d.el.dataset.tx),ty=Number(d.el.dataset.ty);
- const scale=board.clientWidth/boardRect.width;
- const actualX=(floatingRect.left-boardRect.left)*scale;
- const actualY=(floatingRect.top-boardRect.top)*scale;
- const correct=Math.abs(actualX-tx)<cell*.30&&Math.abs(actualY-ty)<cell*.30;
+ const innerLeft=boardRect.left+board.clientLeft;
+ const innerTop=boardRect.top+board.clientTop;
+ const scaleX=board.clientWidth/Math.max(1,boardRect.width-board.clientLeft*2);
+ const scaleY=board.clientHeight/Math.max(1,boardRect.height-board.clientTop*2);
+ const centerX=(floatingRect.left+floatingRect.width/2-innerLeft)*scaleX;
+ const centerY=(floatingRect.top+floatingRect.height/2-innerTop)*scaleY;
+ const targetX=(Number(d.el.dataset.col)+.5)*cell;
+ const targetY=(Number(d.el.dataset.row)+.5)*cell;
+ // Accept a piece when its centre is released inside its own target square.
+ const correct=centerX>=Number(d.el.dataset.col)*cell&&centerX<=(Number(d.el.dataset.col)+1)*cell&&centerY>=Number(d.el.dataset.row)*cell&&centerY<=(Number(d.el.dataset.row)+1)*cell;
  moves++;$('moves').textContent=moves;
  if(correct){
   const el=d.el;
