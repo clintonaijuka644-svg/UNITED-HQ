@@ -1,297 +1,194 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Brain Challenge | UNITED HQ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Word Scramble | UNITED HQ</title>
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#080d18;color:white;
- font-family:Arial,sans-serif;text-align:center;
-}
-header{
- padding:18px;background:#111a2b;
- border-bottom:2px solid #e11d35;
- display:flex;justify-content:space-between;
- align-items:center;
-}
-header a{color:white;text-decoration:none}
-.brand{font-weight:900;color:#ff4058;letter-spacing:2px}
-main{max-width:700px;margin:25px auto;padding:14px}
-.panel{
- background:#121d30;border:1px solid #263b59;
- border-radius:18px;padding:22px;margin-bottom:16px;
-}
-.hidden{display:none!important}
-h1{font-size:30px;margin:12px 0}
-.muted{color:#aab8ca;line-height:1.6}
-.stats{
- display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
-}
-.stat{
- background:#202e45;padding:12px;border-radius:10px;
-}
-.stat span{display:block;font-size:11px;color:#aab8ca}
-.stat strong{font-size:23px;display:block;margin-top:5px}
-.timer{font-size:24px;color:#ffd36b;margin:18px}
-.task{
- color:#ffd36b;font-size:13px;
- letter-spacing:2px;font-weight:bold;
-}
-#word{
- font-size:clamp(55px,15vw,95px);
- font-weight:900;margin:35px 0;
- min-height:110px;display:grid;place-items:center;
- text-shadow:0 5px 25px #0008;
-}
-.answers{
- display:grid;grid-template-columns:repeat(2,1fr);gap:12px;
-}
-.answer{
- border:0;border-radius:12px;padding:18px 8px;
- color:white;font-size:17px;font-weight:900;
- cursor:pointer;min-height:65px;
-}
-.answer:active{transform:scale(.96)}
-button:disabled{opacity:.5}
-.red{background:#e52b42}
-.blue{background:#2477ed}
-.green{background:#159b60}
-.yellow{background:#c79500}
-.purple{background:#873ed1}
-.orange{background:#d86b17}
-.primary{
- background:#e11d35;color:white;border:0;
- padding:16px;border-radius:12px;width:100%;
- font-size:17px;font-weight:bold;cursor:pointer;
-}
-select{
- width:100%;padding:14px;margin:12px 0;
- background:#202e45;color:white;border:0;
- border-radius:10px;font-size:16px;
-}
-#feedback{min-height:30px;font-weight:bold;margin:15px}
-.result-number{font-size:65px;font-weight:900;color:#ffd36b}
-.small{font-size:12px;color:#9eafc4}
-@media(max-width:450px){
- main{padding:9px}
- .panel{padding:15px}
- .answer{font-size:15px}
-}
+:root{--bg:#101113;--panel:#191a1e;--line:#34353c;--red:#c8102e;--muted:#a7a8ad;--green:#39c98a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+.topbar{height:58px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;background:#151619;border-bottom:1px solid var(--line)}
+.brand{font-weight:900}.brand span{color:var(--red)}.back{color:#ddd;text-decoration:none;font-weight:700;font-size:11px}
+main{max-width:520px;margin:auto;padding:16px 12px 30px;text-align:center}
+h1{font-size:26px;margin:0}.sub{font-size:12px;color:var(--muted)}
+input{width:100%;padding:13px;border:1px solid var(--line);background:#222;color:#fff;border-radius:8px;margin:10px 0;font-size:16px;text-align:center;text-transform:uppercase}
+.btn{border:1px solid var(--line);background:#222;color:#fff;border-radius:8px;padding:13px 18px;font-weight:800;cursor:pointer}
+.btn.primary{background:var(--red);border-color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px}
+.stat small{display:block;color:var(--muted);font-size:9px}.stat strong{font-size:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 14px;margin:10px 0}
+.hint{font-size:11px;color:var(--muted)}
+.scrambled{font-size:38px;font-weight:900;letter-spacing:8px;color:#ffcc00;margin:14px 0;word-break:break-all}
+.letters{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.letter{background:#222;border:1px solid #444;width:42px;height:48px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900}
+#msg{font-size:16px;font-weight:800;min-height:24px;margin:8px 0}
+#msg.ok{color:var(--green)}#msg.bad{color:var(--red)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.leader{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:16px;text-align:left}
+.leader h3{margin:0 0 8px;font-size:14px}.leader ol{margin:0;padding-left:20px}.leader li{padding:6px 0;border-bottom:1px solid #2a2a2a;font-size:13px;display:flex;justify-content:space-between}
 </style>
 </head>
 <body>
-<header>
-<a href="games.html">← Gaming Arena</a>
-<span class="brand">UNITED HQ</span>
-</header>
-
+<header class="topbar"><div class="brand">UNITED <span>HQ</span></div><a class="back" href="games.html">← BACK TO GAMES</a></header>
 <main>
-<section class="panel" id="intro">
-<div class="brand">MENTAL ARENA</div>
-<h1>🧠 Brain Challenge</h1>
-<p class="muted">
-Test your attention, speed and concentration.
-Read the instructions carefully because the challenge
-can change without warning!
-</p>
+<h1>Word Scramble</h1><p class="sub">Unscramble football words. 60 seconds!</p>
 
-<label for="difficulty">Choose difficulty</label>
-<select id="difficulty">
-<option value="easy">Easy</option>
-<option value="medium" selected>Medium</option>
-<option value="hard">Hard</option>
-</select>
-
-<p class="muted">
-60 seconds • Two challenge types • Random switches
-</p>
-<button class="primary" id="start">START CHALLENGE</button>
-</section>
-
-<section class="panel hidden" id="game">
-<div class="stats">
-<div class="stat"><span>SCORE</span><strong id="score">0</strong></div>
-<div class="stat"><span>MISTAKES</span><strong id="wrong">0</strong></div>
-<div class="stat"><span>COMBO</span><strong id="combo">0</strong></div>
+<div id="startBox">
+ <input id="playerName" placeholder="Enter your name to play">
+ <button class="btn primary" id="startBtn" style="width:100%">START GAME</button>
 </div>
 
-<div class="timer">TIME: <span id="time">60</span>s</div>
+<div id="gameBox" style="display:none">
+ <div class="stats">
+  <div class="stat"><small>SCORE</small><strong id="score">0</strong></div>
+  <div class="stat"><small>TIME</small><strong id="time">60</strong></div>
+  <div class="stat"><small>CORRECT</small><strong id="correct">0</strong></div>
+ </div>
 
-<div class="task" id="task">IDENTIFY THE INK COLOUR</div>
-<div id="word">READY</div>
-
-<div class="answers" id="answers"></div>
-<div id="feedback">Choose your answer!</div>
-<p class="small">Watch the instruction. It can change every round.</p>
-</section>
-
-<section class="panel hidden" id="result">
-<div class="brand">CHALLENGE COMPLETE</div>
-<h1>TIME UP!</h1>
-<div class="result-number" id="finalScore">0</div>
-<p class="muted">FINAL SCORE</p>
-<div class="stats">
-<div class="stat"><span>CORRECT</span><strong id="finalCorrect">0</strong></div>
-<div class="stat"><span>MISTAKES</span><strong id="finalWrong">0</strong></div>
-<div class="stat"><span>ACCURACY</span><strong id="accuracy">0%</strong></div>
+ <div class="card">
+  <div class="hint">UNSCRAMBLE THIS WORD • <span id="wordNum">Word 1</span></div>
+  <div class="scrambled" id="scrambled">---</div>
+  <div class="letters" id="letters"></div>
+  <div class="hint" id="clue">Clue: ---</div>
+  <input id="answer" placeholder="TYPE ANSWER" autocomplete="off">
+  <div id="msg"></div>
+  <div class="row">
+   <button class="btn primary" id="checkBtn">CHECK ✅</button>
+   <button class="btn" id="skipBtn">SKIP ⏭</button>
+  </div>
+ </div>
+ <button class="btn" id="againBtn" style="display:none;width:100%">PLAY AGAIN</button>
 </div>
-<h2 id="rating"></h2>
-<button class="primary" onclick="location.reload()">PLAY AGAIN</button>
-<p class="small">Practice game • UNITED HQ</p>
-</section>
+
+<div class="leader"><h3>🏆 LEADERBOARD - TOP 5</h3><ol id="boardList"><li>No scores yet</li></ol></div>
 </main>
 
 <script>
-const colors=[
- {name:"RED",code:"#ed344d",class:"red"},
- {name:"BLUE",code:"#2684ff",class:"blue"},
- {name:"GREEN",code:"#18b879",class:"green"},
- {name:"YELLOW",code:"#f2c230",class:"yellow"},
- {name:"PURPLE",code:"#a45be8",class:"purple"},
- {name:"ORANGE",code:"#f58a30",class:"orange"}
+const WORDS=[
+ {w:'GOALKEEPER',c:'He stops the ball'},
+ {w:'STRIKER',c:'He scores goals'},
+ {w:'STADIUM',c:'Where matches are played'},
+ {w:'REFEREE',c:'He blows the whistle'},
+ {w:'MIDFIELD',c:'Middle of the pitch'},
+ {w:'DEFENDER',c:'He stops attackers'},
+ {w:'CHAMPION',c:'Winner of the league'},
+ {w:'TROPHY',c:'You lift it when you win'},
+ {w:'FOOTBALL',c:'The game we love'},
+ {w:'PENALTY',c:'Kick from 12 yards'},
+ {w:'CORNER',c:'Kick from the flag'},
+ {w:'OFFSIDE',c:'Illegal position'},
+ {w:'CAPTAIN',c:'Leader of the team'},
+ {w:'COACH',c:'He trains the team'},
+ {w:'WORLD CUP',c:'Biggest tournament'},
+ {w:'FREEKICK',c:'Kick after a foul'},
+ {w:'GOALPOST',c:'Ball must go inside it'},
+ {w:'JERSEY',c:'Player shirt'},
+ {w:'WHISTLE',c:'Referee blows it'},
+ {w:'SUPPORTER',c:'Fan in the stands'},
 ];
 
-const $=id=>document.getElementById(id);
-let score=0,wrong=0,correct=0,combo=0;
-let time=60,timer=null,active=false;
-let currentWord,currentInk,currentMode;
-let level="medium",roundDelay=0;
-let lastMode=null;
+let words=[], index=0, score=0, correct=0, timeLeft=60, timer=null, player="", current="";
 
-function randomColor(){
- return colors[Math.floor(Math.random()*colors.length)];
+function shuffleWord(word){
+ let arr=word.split('');
+ // Keep shuffling until it's different from original
+ do{ for(let i=arr.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } }
+ while(arr.join('')===word);
+ return arr.join('');
 }
+function shuffleList(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a;}
 
-function randomMode(){
- let mode=Math.random()<.5?"word":"ink";
- if(mode===lastMode && Math.random()<.7){
-  mode=mode==="word"?"ink":"word";
- }
- lastMode=mode;
- return mode;
-}
-
-function setupButtons(){
- $("answers").innerHTML="";
- colors.forEach(c=>{
-  const b=document.createElement("button");
-  b.className="answer "+c.class;
-  b.textContent=c.name;
-  b.onclick=()=>answer(c.name);
-  $("answers").appendChild(b);
+function showBoard(){
+ let list=JSON.parse(localStorage.getItem('scrambleBoard')||'[]');
+ list.sort((a,b)=>b.score-a.score);
+ const ul=document.getElementById('boardList');
+ ul.innerHTML=list.length?'':'<li>No scores yet</li>';
+ list.slice(0,5).forEach((p,i)=>{
+  const li=document.createElement('li');
+  li.innerHTML=`<span>${i+1}. ${p.name}</span><b>${p.score} pts</b>`;
+  ul.appendChild(li);
  });
 }
+showBoard();
 
-function nextRound(){
- if(!active)return;
+document.getElementById('startBtn').onclick=()=>{
+ player=document.getElementById('playerName').value.trim()||'Player';
+ document.getElementById('startBox').style.display='none';
+ document.getElementById('gameBox').style.display='block';
+ startGame();
+};
 
- currentWord=randomColor();
- currentInk=randomColor();
- currentMode=randomMode();
-
- // Keep the word and ink different to create conflict.
- while(currentInk.name===currentWord.name){
-  currentInk=randomColor();
- }
-
- $("word").textContent=currentWord.name;
- $("word").style.color=currentInk.code;
-
- if(currentMode==="word"){
-  $("task").textContent="READ THE WORD";
- }else{
-  $("task").textContent="IDENTIFY THE INK COLOUR";
- }
-
- $("feedback").textContent="Choose the correct answer!";
- $("feedback").style.color="white";
-
- roundDelay=level==="easy"?0:level==="medium"?1:2;
-}
-
-function answer(choice){
- if(!active)return;
-
- const target=currentMode==="word"?
-  currentWord.name:currentInk.name;
-
- if(choice===target){
-  correct++;
-  combo++;
-  score+=10+(combo>=3?5:0);
-  $("feedback").textContent=combo>=3?
-   "🔥 COMBO! +15 POINTS":"✅ CORRECT! +10 POINTS";
-  $("feedback").style.color="#22d68a";
- }else{
-  wrong++;
-  combo=0;
-  $("feedback").textContent="❌ Incorrect! Keep focused.";
-  $("feedback").style.color="#ff5367";
- }
-
- $("score").textContent=score;
- $("wrong").textContent=wrong;
- $("combo").textContent=combo;
-
- const delay=level==="easy"?900:level==="medium"?650:400;
- setTimeout(()=>{
-  if(active)nextRound();
- },delay);
-}
-
-function start(){
- level=$("difficulty").value;
- score=0;wrong=0;correct=0;combo=0;
- time=60;active=true;lastMode=null;
-
- $("intro").classList.add("hidden");
- $("result").classList.add("hidden");
- $("game").classList.remove("hidden");
-
- $("score").textContent="0";
- $("wrong").textContent="0";
- $("combo").textContent="0";
- $("time").textContent="60";
-
- setupButtons();
- nextRound();
-
+function startGame(){
+ words=shuffleList([...WORDS]); index=0; score=0; correct=0; timeLeft=60;
+ document.getElementById('score').textContent='0';
+ document.getElementById('correct').textContent='0';
+ document.getElementById('time').textContent='60';
+ document.getElementById('againBtn').style.display='none';
+ document.getElementById('checkBtn').disabled=false;
+ document.getElementById('skipBtn').disabled=false;
  clearInterval(timer);
+ nextWord();
  timer=setInterval(()=>{
-  if(!active)return;
-  time--;
-  $("time").textContent=time;
-  if(time<=0)finish();
+  timeLeft--;
+  document.getElementById('time').textContent=timeLeft;
+  if(timeLeft<=10) document.getElementById('time').style.color='#ff4444';
+  if(timeLeft<=0) endGame();
  },1000);
+ setTimeout(()=>document.getElementById('answer').focus(),100);
 }
 
-function finish(){
- if(!active)return;
- active=false;
+function nextWord(){
+ if(index>=words.length) index=0;
+ const item=words[index];
+ current=item.w;
+ document.getElementById('wordNum').textContent='Word '+(index+1);
+ document.getElementById('clue').textContent='Clue: '+item.c;
+ document.getElementById('scrambled').textContent=shuffleWord(current);
+ // Show letter boxes
+ const box=document.getElementById('letters');
+ box.innerHTML='';
+ current.split('').forEach(ch=>{
+  const d=document.createElement('div'); d.className='letter'; d.textContent=ch===' '?'•':'_';
+  box.appendChild(d);
+ });
+ document.getElementById('answer').value='';
+ document.getElementById('msg').textContent='';
+}
+
+function checkAnswer(){
+ const ans=document.getElementById('answer').value.trim().toUpperCase();
+ const msg=document.getElementById('msg');
+ if(!ans) return;
+ if(ans===current){
+  score+=10; correct++;
+  document.getElementById('score').textContent=score;
+  document.getElementById('correct').textContent=correct;
+  msg.textContent='Correct! +10 🎉'; msg.className='ok';
+  index++;
+  setTimeout(nextWord,600);
+ }else{
+  msg.textContent='Wrong! Try again ❌'; msg.className='bad';
+ }
+ document.getElementById('answer').value='';
+}
+
+function endGame(){
  clearInterval(timer);
-
- $("game").classList.add("hidden");
- $("result").classList.remove("hidden");
-
- $("finalScore").textContent=score;
- $("finalCorrect").textContent=correct;
- $("finalWrong").textContent=wrong;
-
- const total=correct+wrong;
- const accuracy=total?Math.round(correct/total*100):0;
- $("accuracy").textContent=accuracy+"%";
-
- $("rating").textContent=
-  score>=500?"🏆 Brain Champion!":
-  score>=300?"🔥 Excellent concentration!":
-  score>=150?"👏 Good effort!":
-  "Keep practising!";
+ document.getElementById('checkBtn').disabled=true;
+ document.getElementById('skipBtn').disabled=true;
+ document.getElementById('msg').textContent=`Time Up! ${player} scored ${score} points`;
+ let list=JSON.parse(localStorage.getItem('scrambleBoard')||'[]');
+ list.push({name:player, score:score});
+ localStorage.setItem('scrambleBoard', JSON.stringify(list));
+ showBoard();
+ document.getElementById('againBtn').style.display='block';
 }
 
-$("start").addEventListener("click",start);
+document.getElementById('checkBtn').onclick=checkAnswer;
+document.getElementById('skipBtn').onclick=()=>{index++; nextWord();};
+document.getElementById('againBtn').onclick=startGame;
+document.getElementById('answer').addEventListener('keydown',e=>{ if(e.key==='Enter') checkAnswer(); });
 </script>
 </body>
 </html>
