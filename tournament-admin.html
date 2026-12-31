@@ -1,1 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b10">
+<title>Tournament Admin | UNITED HQ</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-client.js?v=4"></script>
+<style>
+:root{--bg:#090b10;--panel:#141821;--line:#292f3b;--red:#e32636;--white:#f6f7fa;--muted:#9ba4b3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
+main{max-width:980px;margin:auto;padding:22px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}
+.brand{font-size:20px;font-weight:900}.brand span{color:#ff4058}
+a{color:#ff7183;text-decoration:none;font-size:12px}
+.hero,.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:22px;margin-bottom:18px}
+.hero{background:radial-gradient(circle at 90% 10%,#b51a3540,transparent 40%),#17121a;border-color:#51202b}
+.eyebrow{font-size:10px;letter-spacing:1.5px;color:#ff8796;font-weight:bold}
+h1{font-size:clamp(25px,5vw,36px);margin:12px 0}h2{font-size:18px}
+p{font-size:12px;line-height:1.7;color:var(--muted)}
+label{display:block;font-size:11px;color:#cbd1dc;margin:15px 0 7px}
+input,textarea,select{width:100%;padding:13px;background:#090d14;color:white;border:1px solid #343b49;border-radius:8px;font:13px Arial}
+textarea{min-height:85px;resize:vertical}
+button{border:0;border-radius:8px;padding:13px 16px;background:linear-gradient(120deg,#9e172d,#e32636);color:white;font-weight:800;font-size:11px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}.action{width:100%;margin-top:18px}
+.note{padding:13px;background:#10151e;border:1px solid #343b49;border-radius:9px;font-size:11px;line-height:1.7;color:#c1c9d5;margin-top:13px}
+.hidden{display:none!important}.tournament{padding:15px 0;border-bottom:1px solid var(--line)}.tournament:last-child{border:0}
+.tournament h3{margin:0 0 7px;font-size:15px}.small{font-size:10px;color:var(--muted);line-height:1.8}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1;min-width:110px}.secondary{background:#252c38}
+.game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.game-option{display:flex;align-items:center;gap:9px;background:#0d121b;border:1px solid #303847;border-radius:9px;padding:11px;font-size:11px;color:#d8deea;margin:0}
+.game-option input{width:17px;height:17px;margin:0;accent-color:#e32636;flex:0 0 auto}
+.game-hint{font-size:10px;color:var(--muted);margin-top:8px;line-height:1.6}
+@media(max-width:550px){main{padding:16px 12px}.hero,.panel{padding:17px}.game-grid{grid-template-columns:1fr}header{align-items:flex-start}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">UNITED <span>HQ</span></div><a href="tournaments.html">PUBLIC TOURNAMENTS ↗</a></header>
+<section class="hero"><div class="eyebrow">RESTRICTED ADMINISTRATION</div><h1>TOURNAMENT CONTROL CENTRE</h1><p>Official competition management. Access is restricted to the designated UNITED HQ Head Administrator.</p></section>
+<section class="panel" id="accessPanel"><h2>Administrator verification</h2><div class="note" id="accessMessage">Checking your account...</div><button id="signInButton" class="action hidden">SIGN IN</button></section>
+<div id="adminArea" class="hidden">
+<section class="panel">
+<div class="eyebrow">COMPETITION MANAGEMENT</div><h2>Create a Tournament</h2>
+<label for="tName">Tournament name</label><input id="tName" maxlength="100" placeholder="UNITED HQ Championship">
+<label for="tDescription">Description</label><textarea id="tDescription" placeholder="Describe this competition"></textarea>
+<label for="tCapacity">Player capacity</label>
+<select id="tCapacity"><option value="10">10 players</option><option value="15">15 players</option><option value="20">20 players</option><option value="25">25 players</option><option value="30">30 players</option></select>
+<label>Games included in this tournament</label>
+<div class="game-grid" id="gameGrid">
+<label class="game-option"><input type="checkbox" value="football-tic-tac-toe" checked> Football Tic-Tac-Toe</label>
+<label class="game-option"><input type="checkbox" value="united-trivia" checked> United Trivia</label>
+<label class="game-option"><input type="checkbox" value="memory-match" checked> Memory Match</label>
+<label class="game-option"><input type="checkbox" value="guess-player" checked> Guess the Player</label>
+<label class="game-option"><input type="checkbox" value="football-puzzle" checked> Football Puzzle</label>
+<label class="game-option"><input type="checkbox" value="spot-the-difference" checked> Spot the Difference</label>
+<label class="game-option"><input type="checkbox" value="spin-the-wheel" checked> Spin the Wheel</label>
+<label class="game-option"><input type="checkbox" value="rock-paper-scissors" checked> Rock Paper Scissors</label>
+<label class="game-option"><input type="checkbox" value="vibe-tap" checked> Vibe Tap</label>
+</div>
+<div class="game-hint">Every registered player completes all selected games. Their game scores will be combined for the overall tournament leaderboard. Penalty Shootout is excluded.</div>
+<label for="tOpens">Registration opens</label><input id="tOpens" type="datetime-local">
+<label for="tCloses">Registration closes</label><input id="tCloses" type="datetime-local">
+<label for="tStarts">Tournament starts</label><input id="tStarts" type="datetime-local">
+<button id="createButton" class="action">CREATE TOURNAMENT</button>
+<div class="note" id="createMessage">Complete the details to create a tournament.</div>
+</section>
+<section class="panel"><div class="eyebrow">YOUR COMPETITIONS</div><h2>Tournament Management</h2><div id="adminTournamentList" class="note">Loading tournaments...</div></section>
+<button id="signOutButton" class="secondary">SIGN OUT</button>
+</div>
+</main>
+<script>
+(function(){
+"use strict";
+const db=window.uhqSupabase;
+const accessMessage=document.getElementById("accessMessage");
+const adminArea=document.getElementById("adminArea");
+const signInButton=document.getElementById("signInButton");
+const createMessage=document.getElementById("createMessage");
+const tournamentList=document.getElementById("adminTournamentList");
+let verificationRunning=false;
+const GAME_NAMES={
+ "football-tic-tac-toe":"Football Tic-Tac-Toe","united-trivia":"United Trivia",
+ "memory-match":"Memory Match","guess-player":"Guess the Player",
+ "football-puzzle":"Football Puzzle","spot-the-difference":"Spot the Difference",
+ "spin-the-wheel":"Spin the Wheel","rock-paper-scissors":"Rock Paper Scissors","vibe-tap":"Vibe Tap"
+};
+function showMessage(element,message){element.textContent=message;}
+function toISO(id){const value=document.getElementById(id).value;return value?new Date(value).toISOString():null;}
+async function verifyAdmin(){
+ if(verificationRunning)return;
+ verificationRunning=true;
+ try{
+  if(!db){showMessage(accessMessage,"UNITED HQ connection unavailable.");return;}
+  const {data,error}=await db.auth.getSession();
+  const session=data?.session;
+  if(error||!session){showMessage(accessMessage,"Please sign in with the designated Head Administrator account.");signInButton.classList.remove("hidden");return;}
+  const {data:isAdmin,error:adminError}=await db.rpc("uhq_is_current_head_administrator");
+  if(adminError||isAdmin!==true){showMessage(accessMessage,"Access denied. This account is not the designated Head Administrator.");return;}
+  showMessage(accessMessage,"Administrator verified successfully.");
+  adminArea.classList.remove("hidden");
+  await loadTournaments();
+ }catch(error){console.error(error);showMessage(accessMessage,"Could not verify administrator access. Please refresh.");}
+ finally{verificationRunning=false;}
+}
+signInButton.addEventListener("click",()=>{location.href="account.html?next=tournament-admin.html";});
+document.getElementById("createButton").addEventListener("click",async()=>{
+ const button=document.getElementById("createButton");
+ const name=document.getElementById("tName").value.trim();
+ const description=document.getElementById("tDescription").value.trim();
+ const capacity=Number(document.getElementById("tCapacity").value);
+ const gameKeys=Array.from(document.querySelectorAll("#gameGrid input:checked")).map(input=>input.value);
+ const opens=toISO("tOpens"),closes=toISO("tCloses"),starts=toISO("tStarts");
+ if(name.length<3||!opens||!closes||!starts){showMessage(createMessage,"Enter a tournament name and all three dates.");return;}
+ if(!gameKeys.length){showMessage(createMessage,"Select at least one game for this tournament.");return;}
+ if(!(new Date(opens)<new Date(closes)&&new Date(closes)<=new Date(starts))){showMessage(createMessage,"Dates must follow this order: registration opens, registration closes, tournament starts.");return;}
+ if(!db){showMessage(createMessage,"Supabase connection unavailable.");return;}
+ button.disabled=true;button.textContent="CREATING...";
+ try{
+  const {data,error}=await db.functions.invoke("uhq-tournament-admin",{body:{
+   action:"create",tournament_name:name,description,capacity,game_keys:gameKeys,
+   registration_opens_at:opens,registration_closes_at:closes,starts_at:starts
+  }});
+  if(error||data?.error){showMessage(createMessage,data?.error||error?.message||"Could not create tournament.");return;}
+  showMessage(createMessage,"Tournament created successfully with "+gameKeys.length+" games.");
+  document.getElementById("tName").value="";
+  document.getElementById("tDescription").value="";
+  await loadTournaments();
+ }catch(error){console.error(error);showMessage(createMessage,error.message||"Could not create tournament.");}
+ finally{button.disabled=false;button.textContent="CREATE TOURNAMENT";}
+});
+async function loadTournaments(){
+ tournamentList.textContent="Loading tournaments...";
+ const {data,error}=await db.from("uhq_tournaments").select("id,tournament_name,game_key,game_keys,capacity,status,registration_opens_at,registration_closes_at,starts_at").order("created_at",{ascending:false});
+ if(error){tournamentList.textContent="Could not load tournaments: "+error.message;return;}
+ if(!data?.length){tournamentList.textContent="No tournaments have been created yet.";return;}
+ tournamentList.innerHTML="";
+ for(const t of data){
+  const {data:info,error:countError}=await db.rpc("uhq_tournament_registration_info",{p_tournament_id:t.id});
+  const registered=countError?"Unavailable":(Array.isArray(info)?info[0]?.registered_count:info?.registered_count)??0;
+  const games=Array.isArray(t.game_keys)&&t.game_keys.length?t.game_keys:[t.game_key].filter(Boolean);
+  const item=document.createElement("div");item.className="tournament";
+  const heading=document.createElement("h3");heading.textContent=t.tournament_name;
+  const details=document.createElement("div");details.className="small";
+  details.textContent="Games: "+(games.length?games.map(key=>GAME_NAMES[key]||key).join(", "):"Not specified")+" · Status: "+t.status+" · Registered: "+registered+" / "+t.capacity;
+  item.append(heading,details);
+  const actions=document.createElement("div");actions.className="actions";
+  if(t.status==="draft")addAction(actions,"OPEN REGISTRATION","open_registration",t.id);
+  if(t.status==="registration_open"){addAction(actions,"ACTIVATE","activate",t.id);addAction(actions,"POSTPONE","postpone",t.id,"secondary");}
+  if(["draft","registration_open","active","postponed"].includes(t.status))addAction(actions,"CANCEL","cancel",t.id,"secondary");
+  item.append(actions);tournamentList.append(item);
+ }
+}
+function addAction(container,label,action,id,style=""){
+ const button=document.createElement("button");button.textContent=label;if(style)button.className=style;
+ button.addEventListener("click",async()=>{
+  let reason=null;
+  if(action==="postpone"||action==="cancel"){reason=prompt("Enter the reason. This will be recorded:");if(!reason||reason.trim().length<5){alert("A reason of at least five characters is required.");return;}}
+  if(!confirm("Confirm: "+label+"?"))return;
+  button.disabled=true;
+  try{
+   const {data,error}=await db.functions.invoke("uhq-tournament-admin",{body:{action,tournament_id:id,reason}});
+   if(error||data?.error){alert(data?.error||error?.message||"Action failed.");button.disabled=false;return;}
+   alert("Action completed.");await loadTournaments();
+  }catch(error){alert(error.message||"Action failed.");button.disabled=false;}
+ });
+ container.append(button);
+}
+document.getElementById("signOutButton").addEventListener("click",async()=>{await db.auth.signOut();location.reload();});
+if(db)db.auth.onAuthStateChange(()=>{verifyAdmin();});
+verifyAdmin();
+})();
+</script>
+</body>
 </html>
