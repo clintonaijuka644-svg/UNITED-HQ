@@ -49,9 +49,8 @@ input{width:100%;padding:12px;border:1px solid var(--line);background:#222;color
  </div>
 
  <div class="photos">
-  <div class="photo-box"><span>ORIGINAL</span><img src="https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=800&q=80" alt="Football"></div>
-  <div class="photo-box" id="rightPhoto"><span>SPOT 5 DIFFERENCES →</span><img id="rightImg" src="https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=800&q=80" alt="Football">
-  <!-- Differences are invisible buttons. Change top/left to move them -->
+  <div class="photo-box"><span>ORIGINAL</span><img src="https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=800&q=80" alt="Football"></div>
+  <div class="photo-box" id="rightPhoto"><span>SPOT 5 DIFFERENCES →</span><img id="rightImg" src="https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=800&q=80" alt="Football">
   </div>
  </div>
 
@@ -63,8 +62,6 @@ input{width:100%;padding:12px;border:1px solid var(--line);background:#222;color
 </main>
 
 <script>
-// 5 differences - positions in % on the RIGHT photo
-// top = down, left = across. Move these if you change the photo.
 const DIFFERENCES=[
  {top:22, left:28, label:'Ball'},
  {top:55, left:70, label:'Player'},
@@ -77,7 +74,6 @@ let foundCount=0, wrong=0, timeLeft=60, timer=null, player="", playing=false;
 
 function showBoard(){
  let list=JSON.parse(localStorage.getItem('spotBoard')||'[]');
- // Fewest wrong taps first, then fastest
  list.sort((a,b)=>a.wrong-b.wrong || b.timeLeft-a.timeLeft);
  const ul=document.getElementById('boardList');
  ul.innerHTML=list.length?'':'<li>No scores yet</li>';
@@ -112,13 +108,11 @@ function checkSpot(btn,d){
 
 document.getElementById('rightPhoto').addEventListener('click',e=>{
  if(!playing) return;
- // If click was NOT on a hotspot, it's wrong
  if(!e.target.classList.contains('hotspot')){
   wrong++;
   document.getElementById('wrong').textContent=wrong;
   const msg=document.getElementById('msg');
   msg.textContent='Nope, not there ❌ - keep looking!'; msg.className='bad';
-  // -2 seconds penalty for wrong tap
   timeLeft=Math.max(0,timeLeft-2);
   document.getElementById('time').textContent=timeLeft;
  }
