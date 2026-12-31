@@ -18,13 +18,24 @@ input{width:100%;padding:12px;border:1px solid var(--line);background:#222;color
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px}
 .stat small{display:block;color:var(--muted);font-size:9px}.stat strong{font-size:18px}
 .battle{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:16px 0}
-.pick{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:20px 10px}
+.pick{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:20px 10px;overflow:hidden}
 .pick small{display:block;color:var(--muted);font-size:10px;margin-bottom:8px}
-.pick span{font-size:58px;display:block;min-height:70px}
+.pick span{font-size:68px;display:block;min-height:80px;line-height:1}
 .vs{font-size:22px;font-weight:900;color:var(--red)}
+/* SHAKE ANIMATION - like real hands */
+.shake{animation:shakeHand .45s ease-in-out 3}
+@keyframes shakeHand{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-14px) rotate(-8deg)}75%{transform:translateY(6px) rotate(8deg)}}
+.mirror{transform:scaleX(-1)}
+.mirror.shake{animation:shakeHandMirror .45s ease-in-out 3}
+@keyframes shakeHandMirror{0%,100%{transform:scaleX(-1) translateY(0) rotate(0)}25%{transform:scaleX(-1) translateY(-14px) rotate(8deg)}75%{transform:scaleX(-1) translateY(6px) rotate(-8deg)}}
+.shoot{animation:shootPop .4s ease}
+@keyframes shootPop{0%{transform:scale(.5)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+#countWord{font-size:32px;font-weight:900;letter-spacing:2px;min-height:42px;color:#ffcc00;text-transform:uppercase}
+#countWord.shoot-word{color:var(--red);font-size:38px}
 .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
 .choices button{background:#222;border:2px solid #444;border-radius:12px;padding:16px 6px;font-size:38px;cursor:pointer;color:#fff}
 .choices button:active{transform:scale(.95)}
+.choices button.selected{border-color:#ffcc00;background:#333}
 .choices small{display:block;font-size:11px;margin-top:4px;font-weight:800}
 .choices button:disabled{opacity:.5}
 .history{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0;min-height:28px}
@@ -34,16 +45,16 @@ input{width:100%;padding:12px;border:1px solid var(--line);background:#222;color
 .history .d{border-color:#777;color:#aaa}
 #msg{font-size:18px;font-weight:800;min-height:26px;margin:10px 0}
 #msg.ok{color:var(--green)}#msg.bad{color:var(--red)}
+.sound-row{font-size:11px;color:var(--muted);margin:4px 0}
+.sound-row button{background:none;border:1px solid #333;color:#ddd;border-radius:20px;padding:4px 10px;cursor:pointer;font-size:11px}
 .leader{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:16px;text-align:left}
 .leader h3{margin:0 0 8px;font-size:14px}.leader ol{margin:0;padding-left:20px}.leader li{padding:6px 0;border-bottom:1px solid #2a2a2a;font-size:13px;display:flex;justify-content:space-between}
-@keyframes pop{0%{transform:scale(.5)}100%{transform:scale(1)}}
-.pop{animation:pop .3s ease}
 </style>
 </head>
 <body>
 <header class="topbar"><div class="brand">UNITED <span>HQ</span></div><a class="back" href="games.html">← BACK TO GAMES</a></header>
 <main>
-<h1>Rock Paper Scissors</h1><p class="sub">Best of 5 — Beat the computer!</p>
+<h1>Rock Paper Scissors</h1><p class="sub">Pick first, then we chant together!</p>
 
 <div id="startBox">
  <input id="playerName" placeholder="Enter your name to play">
@@ -57,13 +68,17 @@ input{width:100%;padding:12px;border:1px solid var(--line);background:#222;color
   <div class="stat"><small>COMPUTER</small><strong id="cpuScore">0</strong></div>
  </div>
 
+ <div id="countWord">CHOOSE YOUR MOVE 👇</div>
+
  <div class="battle">
-  <div class="pick"><small>YOU</small><span id="youPick">❔</span></div>
+  <div class="pick"><small>YOU</small><span id="youPick">✊</span></div>
   <div class="vs">VS</div>
-  <div class="pick"><small>COMPUTER</small><span id="cpuPick">❔</span></div>
+  <div class="pick"><small>COMPUTER</small><span id="cpuPick" class="mirror">✊</span></div>
  </div>
 
- <div id="msg">Pick one!</div>
+ <div class="sound-row"><button id="soundBtn">🔊 SOUND: ON</button> <span>Voice says Rock Paper Scissors Shoot!</span></div>
+
+ <div id="msg">Pick one to start the chant!</div>
  <div class="history" id="history"></div>
 
  <div class="choices">
@@ -80,7 +95,17 @@ input{width:100%;padding:12px;border:1px solid var(--line);background:#222;color
 
 <script>
 const EMOJI={rock:'✊',paper:'✋',scissors:'✌️'};
-let player="", round=1, you=0, cpu=0, finished=false;
+let player="", round=1, you=0, cpu=0, finished=false, busy=false, soundOn=true, myChoice=null;
+
+function speak(text){
+ if(!soundOn) return;
+ if('speechSynthesis' in window){
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.rate=1.05; u.pitch=1.1; u.volume=1;
+  speechSynthesis.speak(u);
+ }
+}
 
 function showBoard(){
  let list=JSON.parse(localStorage.getItem('rpsBoard')||'[]');
@@ -95,6 +120,11 @@ function showBoard(){
 }
 showBoard();
 
+document.getElementById('soundBtn').onclick=(e)=>{
+ soundOn=!soundOn;
+ e.target.textContent=soundOn?'🔊 SOUND: ON':'🔇 SOUND: OFF';
+};
+
 document.getElementById('startBtn').onclick=()=>{
  player=document.getElementById('playerName').value.trim()||'Player';
  document.getElementById('startBox').style.display='none';
@@ -103,83 +133,106 @@ document.getElementById('startBtn').onclick=()=>{
 };
 
 function startGame(){
- round=1; you=0; cpu=0; finished=false;
+ round=1; you=0; cpu=0; finished=false; busy=false;
  document.getElementById('round').textContent='1 / 5';
  document.getElementById('youScore').textContent='0';
  document.getElementById('cpuScore').textContent='0';
- document.getElementById('youPick').textContent='❔';
- document.getElementById('cpuPick').textContent='❔';
+ document.getElementById('youPick').textContent='✊';
+ document.getElementById('cpuPick').textContent='✊';
  document.getElementById('history').innerHTML='';
- document.getElementById('msg').textContent='Pick one!';
+ document.getElementById('countWord').textContent='CHOOSE YOUR MOVE 👇';
+ document.getElementById('countWord').className='';
+ document.getElementById('msg').textContent='Pick one to start the chant!';
  document.getElementById('msg').className='';
  document.getElementById('againBtn').style.display='none';
- document.querySelectorAll('.choices button').forEach(b=>b.disabled=false);
+ document.querySelectorAll('.choices button').forEach(b=>{b.disabled=false; b.classList.remove('selected');});
 }
 
 document.querySelectorAll('.choices button').forEach(btn=>{
- btn.onclick=()=>play(btn.dataset.choice);
+ btn.onclick=()=>{ if(busy||finished) return; myChoice=btn.dataset.choice; document.querySelectorAll('.choices button').forEach(b=>b.classList.remove('selected')); btn.classList.add('selected'); playRound(myChoice); };
 });
 
-function play(userChoice){
- if(finished) return;
+function playRound(userChoice){
+ busy=true;
+ document.querySelectorAll('.choices button').forEach(b=>b.disabled=true);
  const choices=['rock','paper','scissors'];
  const cpuChoice=choices[Math.floor(Math.random()*3)];
-
- // Show picks with pop animation
  const yp=document.getElementById('youPick');
  const cp=document.getElementById('cpuPick');
- yp.textContent=EMOJI[userChoice]; cp.textContent=EMOJI[cpuChoice];
- yp.classList.remove('pop'); cp.classList.remove('pop');
- void yp.offsetWidth; yp.classList.add('pop'); cp.classList.add('pop');
+ const wordEl=document.getElementById('countWord');
+ const msg=document.getElementById('msg');
 
+ // Reset to fists for chant
+ yp.textContent='✊'; cp.textContent='✊';
+ yp.classList.remove('shoot','mirror'); cp.classList.add('mirror');
+ yp.classList.remove('shake'); cp.classList.remove('shake');
+ void yp.offsetWidth;
+
+ // CHANT: Rock - Paper - Scissors - SHOOT
+ const words=['ROCK!','PAPER!','SCISSORS!','SHOOT!'];
+ words.forEach((w,i)=>{
+  setTimeout(()=>{
+   wordEl.textContent=w;
+   wordEl.className = w==='SHOOT!' ? 'shoot-word' : '';
+   speak(w.replace('!',''));
+   // Shake hands on each word
+   yp.classList.remove('shake'); cp.classList.remove('shake');
+   void yp.offsetWidth;
+   yp.classList.add('shake'); cp.classList.add('shake');
+
+   if(w==='SHOOT!'){
+    setTimeout(()=>{
+     // REVEAL gestures
+     yp.classList.remove('shake'); cp.classList.remove('shake');
+     yp.textContent=EMOJI[userChoice]; cp.textContent=EMOJI[cpuChoice];
+     yp.classList.add('shoot'); cp.classList.add('shoot');
+     showResult(userChoice,cpuChoice);
+    },450);
+   }
+  }, i*500);
+ }
+}
+
+function showResult(userChoice,cpuChoice){
  const msg=document.getElementById('msg');
  const hist=document.getElementById('history');
  let result='';
+ if(userChoice===cpuChoice){ result='draw'; msg.textContent="Draw! 🤝 Same pick!"; msg.className=''; }
+ else if((userChoice==='rock'&&cpuChoice==='scissors')||(userChoice==='paper'&&cpuChoice==='rock')||(userChoice==='scissors'&&cpuChoice==='paper')){ result='win'; you++; msg.textContent='You win this round! ✅'; msg.className='ok'; }
+ else{ result='lose'; cpu++; msg.textContent='Computer wins this round ❌'; msg.className='bad'; }
 
- if(userChoice===cpuChoice){
-  result='draw';
-  msg.textContent="Draw! 🤝 Same pick!"; msg.className='';
- }else if(
-  (userChoice==='rock'&&cpuChoice==='scissors') ||
-  (userChoice==='paper'&&cpuChoice==='rock') ||
-  (userChoice==='scissors'&&cpuChoice==='paper')
- ){
-  result='win'; you++;
-  msg.textContent='You win this round! ✅'; msg.className='ok';
- }else{
-  result='lose'; cpu++;
-  msg.textContent='Computer wins this round ❌'; msg.className='bad';
- }
-
- // History dot
  const h=document.createElement('span');
- h.textContent = result==='win' ? 'W' : result==='lose' ? 'L' : 'D';
- h.className = result==='win' ? 'w' : result==='lose' ? 'l' : 'd';
+ h.textContent=result==='win'?'W':result==='lose'?'L':'D';
+ h.className=result==='win'?'w':result==='lose'?'l':'d';
  hist.appendChild(h);
 
  document.getElementById('youScore').textContent=you;
  document.getElementById('cpuScore').textContent=cpu;
 
- // Early finish if someone reaches 3 wins
- if(you===3 || cpu===3 || round===5){
-  endGame();
- }else{
-  round++;
-  document.getElementById('round').textContent=round+' / 5';
- }
+ setTimeout(()=>{
+  if(you===3 || cpu===3 || round===5){ endGame(); }
+  else{
+   round++;
+   document.getElementById('round').textContent=round+' / 5';
+   document.getElementById('countWord').textContent='CHOOSE YOUR MOVE 👇';
+   document.getElementById('countWord').className='';
+   document.getElementById('msg').textContent='Pick again!';
+   document.querySelectorAll('.choices button').forEach(b=>{b.disabled=false; b.classList.remove('selected');});
+   busy=false;
+  }
+ },1200);
 }
 
 function endGame(){
- finished=true;
+ finished=true; busy=false;
  document.querySelectorAll('.choices button').forEach(b=>b.disabled=true);
  const msg=document.getElementById('msg');
  let outcome='';
- if(you>cpu){ msg.textContent=`YOU WIN! 🏆 ${you}-${cpu} — Champion!`; msg.className='ok'; outcome='win'; }
- else if(cpu>you){ msg.textContent=`YOU LOSE 😢 ${you}-${cpu} — Try again!`; msg.className='bad'; outcome='lose'; }
+ if(you>cpu){ msg.textContent=`YOU WIN! 🏆 ${you}-${cpu}`; msg.className='ok'; outcome='win'; speak('You win! Champion!'); }
+ else if(cpu>you){ msg.textContent=`YOU LOSE 😢 ${you}-${cpu}`; msg.className='bad'; outcome='lose'; speak('You lose! Try again!'); }
  else{ msg.textContent=`DRAW 🤝 ${you}-${cpu}`; msg.className=''; outcome='draw'; }
-
+ document.getElementById('countWord').textContent='GAME OVER';
  let list=JSON.parse(localStorage.getItem('rpsBoard')||'[]');
- // Save wins/losses per player name - add to existing total if name exists
  let existing=list.find(p=>p.name===player);
  if(existing){ if(outcome==='win') existing.wins++; else if(outcome==='lose') existing.losses++; }
  else{ list.push({name:player, wins: outcome==='win'?1:0, losses: outcome==='lose'?1:0}); }
@@ -187,7 +240,6 @@ function endGame(){
  showBoard();
  document.getElementById('againBtn').style.display='block';
 }
-
 document.getElementById('againBtn').onclick=startGame;
 </script>
 </body>
