@@ -24,6 +24,9 @@ input{width:100%;padding:12px;border:1px solid var(--line);background:#222;color
 .hotspot{position:absolute;width:36px;height:36px;margin-left:-18px;margin-top:-18px;border-radius:50%;background:transparent;border:3px solid transparent;cursor:pointer;z-index:4}
 .hotspot.found{background:#39c98a44;border-color:var(--green);pointer-events:none}
 .hotspot.found::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;text-shadow:0 0 4px #000}
+.hotspot.missed{background:#c8102e33;border-color:var(--red);pointer-events:none;animation:pop .4s ease}
+.hotspot.missed::after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;text-shadow:0 0 4px #000}
+@keyframes pop{0%{transform:scale(.5)}100%{transform:scale(1)}}
 #msg{font-size:16px;font-weight:800;min-height:24px;margin:8px 0}
 #msg.ok{color:var(--green)}#msg.bad{color:var(--red)}
 .leader{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:16px;text-align:left}
@@ -106,6 +109,13 @@ function checkSpot(btn,d){
  if(foundCount>=5) winGame();
 }
 
+function revealAll(){
+ // Circle all missed differences in RED when time is up
+ document.querySelectorAll('.hotspot').forEach(h=>{
+  if(!h.classList.contains('found')) h.classList.add('missed');
+ });
+}
+
 document.getElementById('rightPhoto').addEventListener('click',e=>{
  if(!playing) return;
  if(!e.target.classList.contains('hotspot')){
@@ -158,7 +168,8 @@ function winGame(){
 
 function endGame(won){
  playing=false; clearInterval(timer);
- document.getElementById('msg').textContent=`Time Up! You found ${foundCount}/5`;
+ revealAll();
+ document.getElementById('msg').textContent=`Time Up! You found ${foundCount}/5 - Red circles are the ones you missed`;
  document.getElementById('msg').className='bad';
  document.getElementById('againBtn').style.display='block';
 }
