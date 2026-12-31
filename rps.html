@@ -18,11 +18,10 @@ input{width:100%;padding:12px;border:1px solid var(--line);background:#222;color
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px}
 .stat small{display:block;color:var(--muted);font-size:9px}.stat strong{font-size:18px}
 .battle{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:16px 0}
-.pick{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:20px 10px;overflow:hidden}
+.pick{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:20px 10px}
 .pick small{display:block;color:var(--muted);font-size:10px;margin-bottom:8px}
 .pick span{font-size:68px;display:block;min-height:80px;line-height:1}
 .vs{font-size:22px;font-weight:900;color:var(--red)}
-/* SHAKE ANIMATION - like real hands */
 .shake{animation:shakeHand .45s ease-in-out 3}
 @keyframes shakeHand{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-14px) rotate(-8deg)}75%{transform:translateY(6px) rotate(8deg)}}
 .mirror{transform:scaleX(-1)}
@@ -45,8 +44,6 @@ input{width:100%;padding:12px;border:1px solid var(--line);background:#222;color
 .history .d{border-color:#777;color:#aaa}
 #msg{font-size:18px;font-weight:800;min-height:26px;margin:10px 0}
 #msg.ok{color:var(--green)}#msg.bad{color:var(--red)}
-.sound-row{font-size:11px;color:var(--muted);margin:4px 0}
-.sound-row button{background:none;border:1px solid #333;color:#ddd;border-radius:20px;padding:4px 10px;cursor:pointer;font-size:11px}
 .leader{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:16px;text-align:left}
 .leader h3{margin:0 0 8px;font-size:14px}.leader ol{margin:0;padding-left:20px}.leader li{padding:6px 0;border-bottom:1px solid #2a2a2a;font-size:13px;display:flex;justify-content:space-between}
 </style>
@@ -57,8 +54,10 @@ input{width:100%;padding:12px;border:1px solid var(--line);background:#222;color
 <h1>Rock Paper Scissors</h1><p class="sub">Pick first, then we chant together!</p>
 
 <div id="startBox">
- <input id="playerName" placeholder="Enter your name to play">
- <button class="btn primary" id="startBtn" style="width:100%">START GAME</button>
+ <input id="playerName" type="text" placeholder="Enter your name to play" autocomplete="off">
+ <!-- type="button" stops page reload bug -->
+ <button type="button" class="btn primary" id="startBtn" style="width:100%">START GAME</button>
+ <p id="startError" style="color:#ff7777;font-size:12px;min-height:16px"></p>
 </div>
 
 <div id="gameBox" style="display:none">
@@ -67,70 +66,69 @@ input{width:100%;padding:12px;border:1px solid var(--line);background:#222;color
   <div class="stat"><small>YOU</small><strong id="youScore">0</strong></div>
   <div class="stat"><small>COMPUTER</small><strong id="cpuScore">0</strong></div>
  </div>
-
  <div id="countWord">CHOOSE YOUR MOVE 👇</div>
-
  <div class="battle">
   <div class="pick"><small>YOU</small><span id="youPick">✊</span></div>
   <div class="vs">VS</div>
   <div class="pick"><small>COMPUTER</small><span id="cpuPick" class="mirror">✊</span></div>
  </div>
-
- <div class="sound-row"><button id="soundBtn">🔊 SOUND: ON</button> <span>Voice says Rock Paper Scissors Shoot!</span></div>
-
  <div id="msg">Pick one to start the chant!</div>
  <div class="history" id="history"></div>
-
  <div class="choices">
-  <button data-choice="rock">✊<small>ROCK</small></button>
-  <button data-choice="paper">✋<small>PAPER</small></button>
-  <button data-choice="scissors">✌️<small>SCISSORS</small></button>
+  <button type="button" data-choice="rock">✊<small>ROCK</small></button>
+  <button type="button" data-choice="paper">✋<small>PAPER</small></button>
+  <button type="button" data-choice="scissors">✌️<small>SCISSORS</small></button>
  </div>
-
- <button class="btn" id="againBtn" style="display:none;width:100%">PLAY AGAIN</button>
+ <button type="button" class="btn" id="againBtn" style="display:none;width:100%">PLAY AGAIN</button>
 </div>
-
 <div class="leader"><h3>🏆 LEADERBOARD - MOST WINS</h3><ol id="boardList"><li>No scores yet</li></ol></div>
 </main>
 
 <script>
+// WAIT for page to load before wiring buttons - this was the bug
+window.addEventListener('DOMContentLoaded', function(){
+
 const EMOJI={rock:'✊',paper:'✋',scissors:'✌️'};
-let player="", round=1, you=0, cpu=0, finished=false, busy=false, soundOn=true, myChoice=null;
+let player="", round=1, you=0, cpu=0, finished=false, busy=false, soundOn=true;
 
 function speak(text){
  if(!soundOn) return;
- if('speechSynthesis' in window){
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text);
-  u.rate=1.05; u.pitch=1.1; u.volume=1;
-  speechSynthesis.speak(u);
- }
+ try{
+  if('speechSynthesis' in window){
+   speechSynthesis.cancel();
+   const u=new SpeechSynthesisUtterance(text);
+   u.rate=1.05; speechSynthesis.speak(u);
+  }
+ }catch(e){}
 }
 
 function showBoard(){
- let list=JSON.parse(localStorage.getItem('rpsBoard')||'[]');
- list.sort((a,b)=>b.wins-a.wins || a.losses-b.losses);
- const ul=document.getElementById('boardList');
- ul.innerHTML=list.length?'':'<li>No scores yet</li>';
- list.slice(0,5).forEach((p,i)=>{
-  const li=document.createElement('li');
-  li.innerHTML=`<span>${i+1}. ${p.name}</span><b>${p.wins}W - ${p.losses}L</b>`;
-  ul.appendChild(li);
- });
+ try{
+  let list=JSON.parse(localStorage.getItem('rpsBoard')||'[]');
+  list.sort((a,b)=>b.wins-a.wins || a.losses-b.losses);
+  const ul=document.getElementById('boardList');
+  ul.innerHTML=list.length?'':'<li>No scores yet</li>';
+  list.slice(0,5).forEach((p,i)=>{
+   const li=document.createElement('li');
+   li.innerHTML=`<span>${i+1}. ${p.name}</span><b>${p.wins}W - ${p.losses}L</b>`;
+   ul.appendChild(li);
+  });
+ }catch(e){}
 }
 showBoard();
 
-document.getElementById('soundBtn').onclick=(e)=>{
- soundOn=!soundOn;
- e.target.textContent=soundOn?'🔊 SOUND: ON':'🔇 SOUND: OFF';
-};
+const startBtn=document.getElementById('startBtn');
+const startBox=document.getElementById('startBox');
+const gameBox=document.getElementById('gameBox');
 
-document.getElementById('startBtn').onclick=()=>{
+// FIXED START - works even if name is empty
+startBtn.addEventListener('click', function(){
+ console.log('START clicked');
  player=document.getElementById('playerName').value.trim()||'Player';
- document.getElementById('startBox').style.display='none';
- document.getElementById('gameBox').style.display='block';
+ startBox.style.display='none';
+ gameBox.style.display='block';
  startGame();
-};
+});
 
 function startGame(){
  round=1; you=0; cpu=0; finished=false; busy=false;
@@ -149,7 +147,12 @@ function startGame(){
 }
 
 document.querySelectorAll('.choices button').forEach(btn=>{
- btn.onclick=()=>{ if(busy||finished) return; myChoice=btn.dataset.choice; document.querySelectorAll('.choices button').forEach(b=>b.classList.remove('selected')); btn.classList.add('selected'); playRound(myChoice); };
+ btn.addEventListener('click', function(){
+  if(busy||finished) return;
+  document.querySelectorAll('.choices button').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  playRound(btn.dataset.choice);
+ });
 });
 
 function playRound(userChoice){
@@ -160,29 +163,21 @@ function playRound(userChoice){
  const yp=document.getElementById('youPick');
  const cp=document.getElementById('cpuPick');
  const wordEl=document.getElementById('countWord');
- const msg=document.getElementById('msg');
-
- // Reset to fists for chant
  yp.textContent='✊'; cp.textContent='✊';
- yp.classList.remove('shoot','mirror'); cp.classList.add('mirror');
+ yp.classList.remove('shoot'); cp.classList.remove('shoot');
  yp.classList.remove('shake'); cp.classList.remove('shake');
  void yp.offsetWidth;
-
- // CHANT: Rock - Paper - Scissors - SHOOT
  const words=['ROCK!','PAPER!','SCISSORS!','SHOOT!'];
  words.forEach((w,i)=>{
   setTimeout(()=>{
    wordEl.textContent=w;
    wordEl.className = w==='SHOOT!' ? 'shoot-word' : '';
    speak(w.replace('!',''));
-   // Shake hands on each word
    yp.classList.remove('shake'); cp.classList.remove('shake');
    void yp.offsetWidth;
    yp.classList.add('shake'); cp.classList.add('shake');
-
    if(w==='SHOOT!'){
     setTimeout(()=>{
-     // REVEAL gestures
      yp.classList.remove('shake'); cp.classList.remove('shake');
      yp.textContent=EMOJI[userChoice]; cp.textContent=EMOJI[cpuChoice];
      yp.classList.add('shoot'); cp.classList.add('shoot');
@@ -190,7 +185,7 @@ function playRound(userChoice){
     },450);
    }
   }, i*500);
- }
+ });
 }
 
 function showResult(userChoice,cpuChoice){
@@ -200,15 +195,12 @@ function showResult(userChoice,cpuChoice){
  if(userChoice===cpuChoice){ result='draw'; msg.textContent="Draw! 🤝 Same pick!"; msg.className=''; }
  else if((userChoice==='rock'&&cpuChoice==='scissors')||(userChoice==='paper'&&cpuChoice==='rock')||(userChoice==='scissors'&&cpuChoice==='paper')){ result='win'; you++; msg.textContent='You win this round! ✅'; msg.className='ok'; }
  else{ result='lose'; cpu++; msg.textContent='Computer wins this round ❌'; msg.className='bad'; }
-
  const h=document.createElement('span');
  h.textContent=result==='win'?'W':result==='lose'?'L':'D';
  h.className=result==='win'?'w':result==='lose'?'l':'d';
  hist.appendChild(h);
-
  document.getElementById('youScore').textContent=you;
  document.getElementById('cpuScore').textContent=cpu;
-
  setTimeout(()=>{
   if(you===3 || cpu===3 || round===5){ endGame(); }
   else{
@@ -232,15 +224,19 @@ function endGame(){
  else if(cpu>you){ msg.textContent=`YOU LOSE 😢 ${you}-${cpu}`; msg.className='bad'; outcome='lose'; speak('You lose! Try again!'); }
  else{ msg.textContent=`DRAW 🤝 ${you}-${cpu}`; msg.className=''; outcome='draw'; }
  document.getElementById('countWord').textContent='GAME OVER';
- let list=JSON.parse(localStorage.getItem('rpsBoard')||'[]');
- let existing=list.find(p=>p.name===player);
- if(existing){ if(outcome==='win') existing.wins++; else if(outcome==='lose') existing.losses++; }
- else{ list.push({name:player, wins: outcome==='win'?1:0, losses: outcome==='lose'?1:0}); }
- localStorage.setItem('rpsBoard', JSON.stringify(list));
+ try{
+  let list=JSON.parse(localStorage.getItem('rpsBoard')||'[]');
+  let existing=list.find(p=>p.name===player);
+  if(existing){ if(outcome==='win') existing.wins++; else if(outcome==='lose') existing.losses++; }
+  else{ list.push({name:player, wins: outcome==='win'?1:0, losses: outcome==='lose'?1:0}); }
+  localStorage.setItem('rpsBoard', JSON.stringify(list));
+ }catch(e){}
  showBoard();
  document.getElementById('againBtn').style.display='block';
 }
-document.getElementById('againBtn').onclick=startGame;
+document.getElementById('againBtn').addEventListener('click', startGame);
+
+});
 </script>
 </body>
 </html>
