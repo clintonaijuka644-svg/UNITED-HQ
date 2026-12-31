@@ -23,7 +23,17 @@ select,.btn{min-height:40px;border:1px solid var(--line);background:var(--panel2
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
 .label{font-size:10px;font-weight:800;letter-spacing:.7px;color:#ccc;margin:2px 2px 8px}
 /* BOARD */
-.board{gap:0}
+.board{
+ display:grid;
+ width:100%;
+ aspect-ratio:1/1;
+ gap:0;
+}
+.slot{
+ min-width:0;
+ min-height:0;
+ aspect-ratio:1/1;
+}
 .slot{border:none;background:transparent;position:relative;cursor:pointer;overflow:visible;z-index:1}
 .slot.filled{border:none;background:transparent}
 .slot .piece{position:absolute;left:-21%;top:-21%;width:142%;height:142%;pointer-events:none;z-index:2}
