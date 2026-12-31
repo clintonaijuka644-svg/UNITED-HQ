@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VIBE TAP | UNITED HQ</title>
+<style>
+:root{--bg:#0d0d14;--red:#c8102e;--yellow:#ffcc00;--green:#39c98a;--pink:#ff2d92;--purple:#8b5cf6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif;overflow-x:hidden}
+.topbar{height:58px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;background:#151619;border-bottom:1px solid #333}
+.brand{font-weight:900}.brand span{color:var(--red)}.back{color:#ddd;text-decoration:none;font-weight:700;font-size:11px}
+main{max-width:520px;margin:auto;padding:16px 12px 30px;text-align:center}
+h1{font-size:30px;margin:0;background:linear-gradient(90deg,#ff2d92,#ffcc00,#39c98a,#8b5cf6,#ff2d92);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:rainbow 3s linear infinite}
+@keyframes rainbow{to{background-position:200% center}}
+.sub{font-size:12px;color:#aaa}
+input{width:100%;padding:12px;border:1px solid #333;background:#222;color:#fff;border-radius:8px;margin:12px 0;font-size:15px}
+.btn{border:1px solid #333;background:#222;color:#fff;border-radius:8px;padding:12px 18px;font-weight:800;cursor:pointer}
+.btn.primary{background:linear-gradient(90deg,#ff2d92,#8b5cf6);border:none;font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.stat{background:#191a1e;border:1px solid #333;border-radius:9px;padding:10px}
+.stat small{display:block;color:#aaa;font-size:9px}.stat strong{font-size:20px}
+.hype-wrap{background:#191a1e;border:1px solid #333;border-radius:10px;padding:10px;margin:10px 0;text-align:left}
+.hype-wrap small{font-size:10px;color:#aaa}
+.hype-bar{height:14px;background:#222;border-radius:10px;overflow:hidden;margin-top:6px}
+#hypeFill{height:100%;width:0%;background:linear-gradient(90deg,#ff2d92,#ffcc00,#39c98a);transition:width .3s;border-radius:10px}
+#hypeLabel{font-size:12px;font-weight:900;margin-top:4px}
+.arena{position:relative;height:360px;background:radial-gradient(circle at 50% 50%, #1a1a2e 0%, #0d0d14 70%);border:2px solid #333;border-radius:16px;overflow:hidden;touch-action:none}
+.arena.beat{animation:beatPulse .3s ease}
+@keyframes beatPulse{0%{box-shadow:0 0 0 #ff2d9200}50%{box-shadow:0 0 30px #ff2d92aa}100%{box-shadow:0 0 0 #ff2d9200}}
+#centerText{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:42px;font-weight:900;z-index:1;opacity:.25;pointer-events:none;text-align:center;line-height:1.1}
+#centerText span{font-size:14px;letter-spacing:3px}
+.target{position:absolute;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer;z-index:2;border:3px solid #fff;box-shadow:0 0 20px #fff8;animation:popIn .25s ease, shrink 2s linear forwards}
+@keyframes popIn{0%{transform:scale(0)}100%{transform:scale(1)}}
+@keyframes shrink{0%{transform:scale(1)}100%{transform:scale(.7);opacity:.4}}
+.target.perfect{background:#39c98a}
+.target.good{background:#ffcc00}
+.target.ok{background:#ff2d92}
+#comboPop{position:absolute;top:20px;left:50%;transform:translateX(-50%);font-size:22px;font-weight:900;color:#ffcc00;z-index:5;pointer-events:none;opacity:0}
+#comboPop.show{animation:comboUp .6s ease}
+@keyframes comboUp{0%{opacity:1;transform:translate(-50%,0) scale(.8)}100%{opacity:0;transform:translate(-50%,-30px) scale(1.3)}}
+#msg{font-size:18px;font-weight:800;min-height:26px;margin:10px 0}
+#msg.ok{color:var(--green)}
+.big-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.big-btns button{padding:14px;font-size:14px}
+.leader{background:#191a1e;border:1px solid #333;border-radius:10px;padding:12px;margin-top:16px;text-align:left}
+.leader h3{margin:0 0 8px;font-size:14px}.leader ol{margin:0;padding-left:20px}.leader li{padding:6px 0;border-bottom:1px solid #2a2a2a;font-size:13px;display:flex;justify-content:space-between}
+.badge{display:inline-block;background:#ff2d92;color:#fff;font-size:10px;padding:3px 8px;border-radius:20px;font-weight:900}
+@media(max-width:480px){.arena{height:320px}.target{width:58px;height:58px;font-size:26px}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="brand">UNITED <span>HQ</span></div><a class="back" href="games.html">← BACK TO GAMES</a></header>
+<main>
+<h1>VIBE TAP 🔥</h1><p class="sub">Tap the beat. Build your combo. Don't miss!</p>
+
+<div id="startBox">
+ <span class="badge">🔥 COMPETITION MODE • 30 SEC</span>
+ <input id="playerName" type="text" placeholder="Enter your vibe name" autocomplete="off">
+ <button type="button" class="btn primary" id="startBtn" style="width:100%">▶ START THE VIBE</button>
+ <p style="font-size:12px;color:#aaa">How to play: Balls pop up to the beat. Tap them FAST.<br>Fast tap = PERFECT + more points. Miss = combo lost.</p>
+</div>
+
+<div id="gameBox" style="display:none">
+ <div class="stats">
+  <div class="stat"><small>TIME</small><strong id="time">30</strong></div>
+  <div class="stat"><small>SCORE</small><strong id="score">0</strong></div>
+  <div class="stat"><small>COMBO</small><strong id="combo">x0</strong></div>
+ </div>
+
+ <div class="hype-wrap">
+  <small>HYPE METER 🔥 <span id="hypeLabel" style="float:right">CHILL 😎</span></small>
+  <div class="hype-bar"><div id="hypeFill"></div></div>
+ </div>
+
+ <div class="arena" id="arena">
+  <div id="centerText">TAP<br>THE<br>BEAT<span><br>🎵 VIBE MODE 🎵</span></div>
+  <div id="comboPop"></div>
+ </div>
+
+ <div id="msg">Get ready... 3, 2, 1...</div>
+ <div class="big-btns">
+  <button type="button" class="btn" id="soundBtn">🔊 BEAT: ON</button>
+  <button type="button" class="btn" id="againBtn" style="display:none">PLAY AGAIN 🔁</button>
+ </div>
+</div>
+
+<div class="leader"><h3>🏆 VIBE LEADERBOARD - TOP 5</h3><ol id="boardList"><li>No scores yet</li></ol></div>
+</main>
+
+<script>
+window.addEventListener('DOMContentLoaded', function(){
+let player="", score=0, combo=0, bestCombo=0, timeLeft=30, playing=false, timer=null, spawnTimer=null, beatTimer=null, soundOn=true, perfects=0, misses=0;
+const EMOJIS=['⚽','🔥','🎵','⭐','💎','🎤','⚡','❤️'];
+
+function speak(t){ if(!soundOn) return; try{ if('speechSynthesis' in window){ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.rate=1.2; speechSynthesis.speak(u);} }catch(e){} }
+function beep(freq=600, dur=0.08){ if(!soundOn) return; try{ const ctx=new (window.AudioContext||window.webkitAudioContext)(); const o=ctx.createOscillator(); const g=ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.frequency.value=freq; g.gain.value=0.15; o.start(); o.stop(ctx.currentTime+dur);}catch(e){} }
+
+function showBoard(){
+ try{
+  let list=JSON.parse(localStorage.getItem('vibeBoard')||'[]');
+  list.sort((a,b)=>b.score-a.score);
+  const ul=document.getElementById('boardList');
+  ul.innerHTML=list.length?'':'<li>No scores yet</li>';
+  list.slice(0,5).forEach((p,i)=>{ const li=document.createElement('li'); li.innerHTML=`<span>${i+1}. ${p.name} <small style="color:#aaa">${p.combo} combo</small></span><b>${p.score} pts</b>`; ul.appendChild(li); });
+ }catch(e){}
+}
+showBoard();
+
+document.getElementById('soundBtn').addEventListener('click', function(e){ soundOn=!soundOn; e.target.textContent=soundOn?'🔊 BEAT: ON':'🔇 BEAT: OFF'; });
+
+document.getElementById('startBtn').addEventListener('click', function(){
+ player=document.getElementById('playerName').value.trim()||'Viber';
+ document.getElementById('startBox').style.display='none';
+ document.getElementById('gameBox').style.display='block';
+ startGame();
+});
+document.getElementById('againBtn').addEventListener('click', startGame);
+
+function startGame(){
+ score=0; combo=0; bestCombo=0; perfects=0; misses=0; timeLeft=30; playing=true;
+ document.getElementById('score').textContent='0';
+ document.getElementById('combo').textContent='x0';
+ document.getElementById('time').textContent='30';
+ document.getElementById('hypeFill').style.width='0%';
+ document.getElementById('hypeLabel').textContent='CHILL 😎';
+ document.getElementById('msg').textContent='Get ready... 3, 2, 1...';
+ document.getElementById('againBtn').style.display='none';
+ document.querySelectorAll('.target').forEach(t=>t.remove());
+ speak('Get ready! Vibe tap!');
+ let count=3;
+ const countInt=setInterval(()=>{
+  document.getElementById('msg').textContent = count>0 ? `Get ready... ${count}...` : 'GO GO GO! 🔥';
+  if(count>0) beep(400+count*100, .1);
+  else{ beep(900,.2); clearInterval(countInt); startTimers(); }
+  count--;
+ },600);
+}
+
+function startTimers(){
+ document.getElementById('msg').textContent='TAP TAP TAP! 🔥';
+ // Beat pulse every 500ms
+ beatTimer=setInterval(()=>{
+  const arena=document.getElementById('arena');
+  arena.classList.remove('beat'); void arena.offsetWidth; arena.classList.add('beat');
+  beep(500, .05);
+ },500);
+ // Spawn targets faster as time goes
+ spawnTimer=setInterval(spawnTarget, 650);
+ timer=setInterval(()=>{
+  timeLeft--;
+  document.getElementById('time').textContent=timeLeft;
+  if(timeLeft<=5) document.getElementById('time').style.color='#ff4444';
+  else document.getElementById('time').style.color='#fff';
+  if(timeLeft<=0) endGame();
+ },1000);
+}
+
+function spawnTarget(){
+ if(!playing) return;
+ const arena=document.getElementById('arena');
+ const t=document.createElement('div');
+ t.className='target';
+ // Random type - perfect = smaller window but more points
+ const r=Math.random();
+ let cls='good', emoji=EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
+ if(r<0.25){ cls='perfect'; emoji='💎'; }
+ else if(r<0.6){ cls='good'; emoji='🔥'; }
+ else{ cls='ok'; emoji='⚽'; }
+ t.classList.add(cls);
+ t.textContent=emoji;
+ const maxX=arena.clientWidth-70, maxY=arena.clientHeight-70;
+ t.style.left=Math.floor(Math.random()*maxX)+'px';
+ t.style.top=Math.floor(Math.random()*maxY)+'px';
+ const born=Date.now();
+ t.dataset.born=born;
+ t.dataset.cls=cls;
+ t.addEventListener('click', function(e){
+  e.stopPropagation();
+  if(!playing) return;
+  const age=Date.now()-born;
+  let pts=10, label='GOOD!';
+  if(age<500){ pts=30; label='PERFECT! 🔥'; perfects++; beep(1000,.12); }
+  else if(age<1000){ pts=20; label='GREAT! ✨'; beep(800,.1); }
+  else{ pts=10; label='OK 👍'; beep(600,.08); }
+  combo++; bestCombo=Math.max(bestCombo,combo);
+  // Combo bonus
+  pts += Math.floor(combo/5)*5;
+  score+=pts;
+  document.getElementById('score').textContent=score;
+  document.getElementById('combo').textContent='x'+combo;
+  showComboPop(label+' +'+pts);
+  updateHype();
+  t.remove();
+ });
+ arena.appendChild(t);
+ // Miss if not tapped in 1.8s
+ setTimeout(()=>{
+  if(t.parentNode && playing){
+   t.remove(); combo=0; misses++;
+   document.getElementById('combo').textContent='x0';
+   document.getElementById('msg').textContent='Missed! Combo lost 😢';
+   updateHype();
+  }
+ },1800);
+}
+
+function showComboPop(text){
+ const p=document.getElementById('comboPop');
+ p.textContent=text; p.classList.remove('show'); void p.offsetWidth; p.classList.add('show');
+}
+function updateHype(){
+ const hype=Math.min(100, combo*8 + perfects*3);
+ document.getElementById('hypeFill').style.width=hype+'%';
+ let label='CHILL 😎';
+ if(hype>80) label='ON FIRE 🔥🔥🔥';
+ else if(hype>50) label='VIBING! 🎉';
+ else if(hype>25) label='WARMING UP ⚡';
+ document.getElementById('hypeLabel').textContent=label;
+}
+
+function endGame(){
+ playing=false;
+ clearInterval(timer); clearInterval(spawnTimer); clearInterval(beatTimer);
+ document.querySelectorAll('.target').forEach(t=>t.remove());
+ const msg=document.getElementById('msg');
+ msg.textContent=`TIME! You scored ${score} pts • Best combo x${bestCombo} • ${perfects} perfects!`;
+ msg.className='ok';
+ speak(`Time! You scored ${score} points!`);
+ try{
+  let list=JSON.parse(localStorage.getItem('vibeBoard')||'[]');
+  list.push({name:player, score:score, combo:bestCombo});
+  localStorage.setItem('vibeBoard', JSON.stringify(list));
+ }catch(e){}
+ showBoard();
+ document.getElementById('againBtn').style.display='block';
+}
+
+});
+</script>
+</body>
+</html>
