@@ -23,13 +23,11 @@ select,.btn{min-height:40px;border:1px solid var(--line);background:var(--panel2
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
 .label{font-size:10px;font-weight:800;letter-spacing:.7px;color:#ccc;margin:2px 2px 8px}
 /* BOARD */
-.board{width:100%;aspect-ratio:1/1;background:#111216;border:1px solid #4a4b52;border-radius:7px;position:relative;overflow:hidden;display:grid}
-.slot{border:1px dashed #ffffff22;background:#ffffff05;position:relative;cursor:pointer}
-.slot:active{background:#ffffff15}
+.board{gap:0}
+.slot{border:none;background:transparent;position:relative;cursor:pointer;overflow:visible;z-index:1}
 .slot.filled{border:none;background:transparent}
-.slot .piece{position:absolute;inset:-12%;width:124%;height:124%;pointer-events:none}
-.piece{cursor:pointer}
-.piece canvas{display:block;width:100%;height:100%;pointer-events:none}
+.slot .piece{position:absolute;left:-21%;top:-21%;width:142%;height:142%;pointer-events:none;z-index:2}
+.slot .piece canvas{width:100%;height:100%;object-fit:fill}
 /* TRAY */
 .tray-wrap{margin-top:13px;padding:10px;background:#121317;border:1px solid #303138;border-radius:9px}
 .tray-head{display:flex;justify-content:space-between;font-size:10px;font-weight:800;margin-bottom:9px;color:#ddd}
