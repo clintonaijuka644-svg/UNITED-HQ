@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Guess The Player | UNITED HQ</title>
+<style>
+:root{--bg:#101113;--panel:#191a1e;--line:#34353c;--red:#c8102e;--muted:#a7a8ad;--green:#39c98a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+.topbar{height:58px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;background:#151619;border-bottom:1px solid var(--line)}
+.brand{font-weight:900}.brand span{color:var(--red)}.back{color:#ddd;text-decoration:none;font-weight:700;font-size:11px}
+main{max-width:520px;margin:auto;padding:16px 12px 30px;text-align:center}
+h1{font-size:26px;margin:0}.sub{font-size:12px;color:var(--muted)}
+input{width:100%;padding:12px;border:1px solid var(--line);background:#222;color:#fff;border-radius:8px;margin:12px 0;font-size:15px}
+.btn{border:1px solid var(--line);background:#222;color:#fff;border-radius:8px;padding:12px 18px;font-weight:800;cursor:pointer}
+.btn.primary{background:var(--red);border-color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px}
+.stat small{display:block;color:var(--muted);font-size:9px}.stat strong{font-size:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.player-img{width:100%;height:260px;object-fit:cover;border-radius:10px;filter:blur(18px) brightness(.7);transition:filter .4s}
+.player-img.reveal{filter:blur(0) brightness(1)}
+.clues{text-align:left;font-size:13px;line-height:1.8;margin:12px 4px}
+.clues b{color:#ffcc00}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.options button{padding:14px 8px;font-size:14px;font-weight:800}
+.options button:disabled{opacity:.6}
+.options button.correct{background:var(--green);color:#000;border-color:var(--green)}
+.options button.wrong{background:var(--red);border-color:var(--red)}
+#msg{font-size:16px;font-weight:800;min-height:24px;margin:8px 0}
+#msg.ok{color:var(--green)}#msg.bad{color:var(--red)}
+.leader{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:16px;text-align:left}
+.leader h3{margin:0 0 8px;font-size:14px}.leader ol{margin:0;padding-left:20px}.leader li{padding:6px 0;border-bottom:1px solid #2a2a2a;font-size:13px;display:flex;justify-content:space-between}
+@media(max-width:480px){.player-img{height:220px}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="brand">UNITED <span>HQ</span></div><a class="back" href="games.html">← BACK TO GAMES</a></header>
+<main>
+<h1>Guess The Player</h1><p class="sub">Blurred photo + clues. Who is it?</p>
+
+<div id="startBox">
+ <input id="playerName" placeholder="Enter your name to play">
+ <button class="btn primary" id="startBtn" style="width:100%">START GAME</button>
+</div>
+
+<div id="gameBox" style="display:none">
+ <div class="stats">
+  <div class="stat"><small>QUESTION</small><strong id="qNum">1 / 10</strong></div>
+  <div class="stat"><small>SCORE</small><strong id="score">0</strong></div>
+  <div class="stat"><small>CORRECT</small><strong id="correct">0 / 10</strong></div>
+ </div>
+
+ <div class="card">
+  <img id="pImg" class="player-img" src="" alt="Mystery player">
+  <div class="clues" id="clues"></div>
+  <div class="options" id="options"></div>
+  <div id="msg">Who is this player?</div>
+  <button class="btn primary" id="nextBtn" style="display:none;width:100%">NEXT PLAYER →</button>
+ </div>
+ <button class="btn" id="againBtn" style="display:none;width:100%">PLAY AGAIN</button>
+</div>
+
+<div class="leader"><h3>🏆 LEADERBOARD - TOP 5</h3><ol id="boardList"><li>No scores yet</li></ol></div>
+</main>
+
+<script>
+// Add your own players here. Image = any football photo, it will be blurred.
+const PLAYERS=[
+ {name:'Cristiano Ronaldo', club:'Al Nassr', country:'Portugal', pos:'Forward', num:'7', img:'https://images.unsplash.com/photo-1560272564-c83b66b1ad12?auto=format&fit=crop&w=800&q=80'},
+ {name:'Lionel Messi', club:'Inter Miami', country:'Argentina', pos:'Forward', num:'10', img:'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=800&q=80'},
+ {name:'Kylian Mbappe', club:'Real Madrid', country:'France', pos:'Forward', num:'9', img:'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=800&q=80'},
+ {name:'Erling Haaland', club:'Man City', country:'Norway', pos:'Striker', num:'9', img:'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=800&q=80'},
+ {name:'Mohamed Salah', club:'Liverpool', country:'Egypt', pos:'Winger', num:'11', img:'https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=800&q=80'},
+ {name:'Bukayo Saka', club:'Arsenal', country:'England', pos:'Winger', num:'7', img:'https://images.unsplash.com/photo-1553778263-73a83bab9b0c?auto=format&fit=crop&w=800&q=80'},
+ {name:'Kevin De Bruyne', club:'Napoli', country:'Belgium', pos:'Midfielder', num:'17', img:'https://images.unsplash.com/photo-1556056504-5c7696c4c28d?auto=format&fit=crop&w=800&q=80'},
+ {name:'Virgil van Dijk', club:'Liverpool', country:'Netherlands', pos:'Defender', num:'4', img:'https://images.unsplash.com/photo-1526232761682-d26e03ac148e?auto=format&fit=crop&w=800&q=80'},
+ {name:'Lamine Yamal', club:'Barcelona', country:'Spain', pos:'Winger', num:'19', img:'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80'},
+ {name:'Jude Bellingham', club:'Real Madrid', country:'England', pos:'Midfielder', num:'10', img:'https://images.unsplash.com/photo-1489944440615-453fc2b6a9a9?auto=format&fit=crop&w=800&q=80'},
+];
+
+let order=[], index=0, score=0, correct=0, player="", answered=false;
+
+function showBoard(){
+ let list=JSON.parse(localStorage.getItem('guessBoard')||'[]');
+ list.sort((a,b)=>b.score-a.score);
+ const ul=document.getElementById('boardList');
+ ul.innerHTML=list.length?'':'<li>No scores yet</li>';
+ list.slice(0,5).forEach((p,i)=>{
+  const li=document.createElement('li');
+  li.innerHTML=`<span>${i+1}. ${p.name}</span><b>${p.score} pts</b>`;
+  ul.appendChild(li);
+ });
+}
+showBoard();
+
+document.getElementById('startBtn').onclick=()=>{
+ player=document.getElementById('playerName').value.trim()||'Player';
+ document.getElementById('startBox').style.display='none';
+ document.getElementById('gameBox').style.display='block';
+ startGame();
+};
+
+function startGame(){
+ order=[...PLAYERS];
+ for(let i=order.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]];}
+ index=0; score=0; correct=0;
+ document.getElementById('score').textContent='0';
+ document.getElementById('correct').textContent='0 / 10';
+ document.getElementById('againBtn').style.display='none';
+ nextQuestion();
+}
+
+function nextQuestion(){
+ answered=false;
+ const p=order[index];
+ document.getElementById('qNum').textContent=(index+1)+' / 10';
+ document.getElementById('msg').textContent='Who is this player?';
+ document.getElementById('msg').className='';
+ document.getElementById('nextBtn').style.display='none';
+ const img=document.getElementById('pImg');
+ img.src=p.img; img.classList.remove('reveal');
+ document.getElementById('clues').innerHTML=`🏟️ Club: <b>${p.club}</b><br>🌍 Country: <b>${p.country}</b><br>⚽ Position: <b>${p.pos}</b><br>👕 Shirt No: <b>${p.num}</b>`;
+
+ // 4 options = correct + 3 random wrong
+ let wrongs=PLAYERS.filter(x=>x.name!==p.name);
+ for(let i=wrongs.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1)); [wrongs[i],wrongs[j]]=[wrongs[j],wrongs[i]];}
+ let opts=[p.name, wrongs[0].name, wrongs[1].name, wrongs[2].name];
+ for(let i=opts.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1)); [opts[i],opts[j]]=[opts[j],opts[i]];}
+
+ const box=document.getElementById('options');
+ box.innerHTML='';
+ opts.forEach(name=>{
+  const b=document.createElement('button');
+  b.className='btn'; b.textContent=name;
+  b.onclick=()=>checkAnswer(b,name,p.name);
+  box.appendChild(b);
+ });
+}
+
+function checkAnswer(btn, chosen, correctName){
+ if(answered) return; answered=true;
+ document.getElementById('pImg').classList.add('reveal');
+ const msg=document.getElementById('msg');
+ document.querySelectorAll('.options button').forEach(b=>{
+  b.disabled=true;
+  if(b.textContent===correctName) b.classList.add('correct');
+ });
+ if(chosen===correctName){
+  btn.classList.add('correct');
+  score+=10; correct++;
+  document.getElementById('score').textContent=score;
+  document.getElementById('correct').textContent=correct+' / 10';
+  msg.textContent=`Correct! ✅ It's ${correctName}`; msg.className='ok';
+ }else{
+  btn.classList.add('wrong');
+  msg.textContent=`Wrong! ❌ It was ${correctName}`; msg.className='bad';
+ }
+ if(index<9){
+  document.getElementById('nextBtn').style.display='block';
+ }else{
+  setTimeout(endGame,800);
+ }
+}
+
+document.getElementById('nextBtn').onclick=()=>{ index++; nextQuestion(); };
+
+function endGame(){
+ document.getElementById('msg').textContent=`Game Over! ${player} scored ${score} points (${correct}/10 correct)`;
+ let list=JSON.parse(localStorage.getItem('guessBoard')||'[]');
+ list.push({name:player, score:score});
+ localStorage.setItem('guessBoard', JSON.stringify(list));
+ showBoard();
+ document.getElementById('againBtn').style.display='block';
+ document.getElementById('nextBtn').style.display='none';
+}
+
+document.getElementById('againBtn').onclick=startGame;
+</script>
+</body>
+</html>
