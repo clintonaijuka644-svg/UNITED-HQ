@@ -21,17 +21,19 @@ input{width:100%;padding:12px;border:1px solid var(--line);background:#222;color
 .photo-box{position:relative;border:2px solid #444;border-radius:10px;overflow:hidden;background:#000}
 .photo-box span{position:absolute;top:6px;left:8px;background:#000a;padding:3px 8px;border-radius:5px;font-size:10px;font-weight:900;z-index:5}
 .photo-box img{width:100%;height:220px;object-fit:cover;display:block}
-.hotspot{position:absolute;width:36px;height:36px;margin-left:-18px;margin-top:-18px;border-radius:50%;background:transparent;border:3px solid transparent;cursor:pointer;z-index:4}
-.hotspot.found{background:#39c98a44;border-color:var(--green);pointer-events:none}
-.hotspot.found::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;text-shadow:0 0 4px #000}
-.hotspot.missed{background:#c8102e33;border-color:var(--red);pointer-events:none;animation:pop .4s ease}
+/* VISIBLE DIFFERENCE - this is what player must spot */
+.diff{position:absolute;width:34px;height:34px;margin-left:-17px;margin-top:-17px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;z-index:3;pointer-events:none;box-shadow:0 0 0 2px #fff}
+.hotspot{position:absolute;width:44px;height:44px;margin-left:-22px;margin-top:-22px;border-radius:50%;background:transparent;border:3px solid transparent;cursor:pointer;z-index:4}
+.hotspot.found{border-color:var(--green);background:#39c98a44;pointer-events:none}
+.hotspot.found::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;text-shadow:0 0 4px #000;font-size:18px}
+.hotspot.missed{border-color:var(--red);background:#c8102e33;pointer-events:none;animation:pop .4s ease}
 .hotspot.missed::after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;text-shadow:0 0 4px #000}
 @keyframes pop{0%{transform:scale(.5)}100%{transform:scale(1)}}
 #msg{font-size:16px;font-weight:800;min-height:24px;margin:8px 0}
 #msg.ok{color:var(--green)}#msg.bad{color:var(--red)}
 .leader{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:16px;text-align:left}
 .leader h3{margin:0 0 8px;font-size:14px}.leader ol{margin:0;padding-left:20px}.leader li{padding:6px 0;border-bottom:1px solid #2a2a2a;font-size:13px;display:flex;justify-content:space-between}
-@media(max-width:480px){.photo-box img{height:170px}.hotspot{width:30px;height:30px;margin-left:-15px;margin-top:-15px}}
+@media(max-width:480px){.photo-box img{height:170px}.diff{width:28px;height:28px;font-size:16px}.hotspot{width:38px;height:38px}}
 </style>
 </head>
 <body>
@@ -54,6 +56,7 @@ input{width:100%;padding:12px;border:1px solid var(--line);background:#222;color
  <div class="photos">
   <div class="photo-box"><span>ORIGINAL</span><img src="https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=800&q=80" alt="Football"></div>
   <div class="photo-box" id="rightPhoto"><span>SPOT 5 DIFFERENCES →</span><img id="rightImg" src="https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=800&q=80" alt="Football">
+  <!-- Visible differences + hotspots are added here by JS -->
   </div>
  </div>
 
@@ -65,12 +68,13 @@ input{width:100%;padding:12px;border:1px solid var(--line);background:#222;color
 </main>
 
 <script>
+// Now each difference has a VISIBLE emoji / colour on the right photo only
 const DIFFERENCES=[
- {top:22, left:28, label:'Ball'},
- {top:55, left:70, label:'Player'},
- {top:35, left:82, label:'Flag'},
- {top:70, left:35, label:'Line'},
- {top:48, left:48, label:'Boot'},
+ {top:20, left:25, label:'Red Ball', emoji:'🔴', bg:'#c8102e'},
+ {top:55, left:70, label:'Yellow Card', emoji:'🟨', bg:'#ffcc00'},
+ {top:32, left:80, label:'Flag', emoji:'🚩', bg:'#fff'},
+ {top:72, left:32, label:'Whistle', emoji:'📣', bg:'#fff'},
+ {top:48, left:48, label:'Star Player', emoji:'⭐', bg:'#ffcc00'},
 ];
 
 let foundCount=0, wrong=0, timeLeft=60, timer=null, player="", playing=false;
@@ -90,8 +94,13 @@ showBoard();
 
 function buildHotspots(){
  const box=document.getElementById('rightPhoto');
- box.querySelectorAll('.hotspot').forEach(e=>e.remove());
+ box.querySelectorAll('.hotspot,.diff').forEach(e=>e.remove());
  DIFFERENCES.forEach((d,i)=>{
+  // 1. VISIBLE difference
+  const vis=document.createElement('div');
+  vis.className='diff'; vis.style.top=d.top+'%'; vis.style.left=d.left+'%'; vis.style.background=d.bg; vis.textContent=d.emoji;
+  box.appendChild(vis);
+  // 2. Clickable hotspot on top of it
   const b=document.createElement('button');
   b.className='hotspot'; b.style.top=d.top+'%'; b.style.left=d.left+'%';
   b.onclick=()=>checkSpot(b,d);
@@ -110,7 +119,6 @@ function checkSpot(btn,d){
 }
 
 function revealAll(){
- // Circle all missed differences in RED when time is up
  document.querySelectorAll('.hotspot').forEach(h=>{
   if(!h.classList.contains('found')) h.classList.add('missed');
  });
