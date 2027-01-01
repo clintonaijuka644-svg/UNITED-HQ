@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#111629">
+<title>Lineup Preview | UNITED HQ</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;height:100%;overflow:hidden}body{background:#111629;color:#fff;font-family:Inter,Arial,sans-serif}button,select{font:inherit;cursor:pointer}
+:root{--red:#ed174c;--panel:rgba(77,85,126,.94);--panel2:rgba(38,44,76,.96)}
+.app{position:relative;width:100%;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 50% 25%,rgba(82,104,166,.58),transparent 48%),linear-gradient(125deg,#071326,#252b50 54%,#111629)}
+.app:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,transparent 42%,rgba(255,255,255,.035) 43%,transparent 44%),linear-gradient(30deg,transparent 65%,rgba(255,255,255,.04) 66%,transparent 67%)}
+.main{position:relative;z-index:1;width:100%;height:100%;padding:3vh 8.2vw 13vh 8.2vw;display:grid;grid-template-columns: minmax(155px,17%) minmax(0,1fr) minmax(185px,19%);gap:12px}
+.left{min-width:0;display:flex;flex-direction:column;gap:10px}
+.club-head{height:19%;min-height:70px;display:flex;align-items:center;gap:10px;padding:4px}
+.club-head img{width:clamp(55px,7vw,94px);height:clamp(55px,7vw,94px);object-fit:contain;filter:drop-shadow(0 5px 4px #0007)}
+.club-meta{min-width:0}.club-name{font-size:clamp(12px,1.55vw,21px);font-weight:900;overflow-wrap:anywhere;line-height:1.25}.club-rating{font-size:clamp(15px,1.8vw,24px);font-weight:900;margin-top:5px}.club-rating small{font-size:9px}
+.tools{display:flex;flex-direction:column;gap:9px;flex:1;min-height:0}
+.tool{height:calc((100% - 27px)/4);min-height:38px;border:1px solid #aab4d9;background:linear-gradient(100deg,#8794c6,#6574a9);color:white;display:grid;grid-template-columns:35px 1fr;align-items:center;text-align:center;font-weight:900;font-size:clamp(10px,1.3vw,17px);box-shadow:0 5px 12px #0004}
+.tool i{font-size:clamp(16px,2vw,25px)}.tool span{padding-right:6px}
+.tool.active{background:#46537f}
+.pitch-wrap{min-width:0;min-height:0;display:flex;align-items:stretch;justify-content:center;position:relative}
+.pitch{position:relative;width:100%;height:100%;overflow:hidden;background:linear-gradient(180deg,rgba(113,117,145,.88),rgba(48,53,78,.92));clip-path:polygon(13% 0,87% 0,100% 100%,0 100%);border:1px solid #ffffff55;box-shadow:inset 0 0 35px #0003}
+.pitch:before{content:"";position:absolute;inset:0 9%;border:1px solid #ffffff45;opacity:.9}
+.pitch:after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid #ffffff35}
+.half-circle{position:absolute;width:34%;height:18%;left:33%;top:-9%;border:1px solid #ffffff38;border-radius:50%}
+.centre-circle{position:absolute;width:22%;aspect-ratio:1;left:39%;top:41%;border:1px solid #ffffff40;border-radius:50%}
+.box-top,.box-bottom{position:absolute;left:29%;width:42%;height:16%;border:1px solid #ffffff40}
+.box-top{top:0}.box-bottom{bottom:0}
+.goal-top,.goal-bottom{position:absolute;left:41%;width:18%;height:4%;border:1px solid #ffffff40}
+.goal-top{top:0}.goal-bottom{bottom:0}
+.players-layer{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:1.5% 8%}
+.line{display:flex;align-items:center;justify-content:space-around;gap:3px;min-height:0}
+.line.attack{height:24%}.line.mid{height:24%}.line.def{height:24%}.line.keeper{height:18%;justify-content:center}
+.player{position:relative;width:clamp(57px,8.1vw,105px);height:100%;max-height:clamp(75px,15vh,130px);min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.player-card{position:relative;width:100%;height:calc(100% - 19px);max-height:112px;min-height:52px;background:linear-gradient(145deg,#f4d88b,#b88a36 60%,#765321);border:1px solid #f7df9b;clip-path:polygon(0 0,100% 0,100% 82%,50% 100%,0 82%);box-shadow:0 3px 7px #0008;overflow:hidden}
+.player-card img{width:100%;height:100%;object-fit:cover;object-position:center top}
+.player-card .placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#29314d;font-size:28px;background:linear-gradient(145deg,#e6e8ee,#9da8c3)}
+.ovr{position:absolute;top:2px;right:2px;background:#fff;color:#151827;padding:2px 4px;font-size:clamp(9px,1vw,13px);font-weight:900}
+.pos{position:absolute;right:2px;top:23px;background:#00a8a0;color:white;padding:2px 4px;font-size:8px;font-weight:900}
+.pname{position:absolute;left:2px;right:2px;bottom:13px;text-align:center;color:white;text-shadow:0 1px 3px #000;font-size:clamp(7px,.75vw,10px);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.energy{position:absolute;bottom:4px;left:5%;width:90%;height:3px;background:#17c34b}
+.position-label{margin-top:2px;background:#5149a3;padding:2px 7px;font-size:clamp(8px,.85vw,11px);font-weight:900;min-width:34px;text-align:center}
+.subs{min-width:0;min-height:0;background:rgba(31,36,65,.95);border:1px solid #ffffff25;display:flex;flex-direction:column;box-shadow:0 8px 20px #0004}
+.sub-title{height:38px;flex:0 0 38px;background:rgba(91,98,145,.55);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(13px,1.4vw,18px)}
+.sub-grid{padding:8px 6px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:7px;flex:1;min-height:0}
+.sub-card{position:relative;min-width:0;min-height:0;background:linear-gradient(145deg,#f4d88b,#b88a36 60%,#765321);border:1px solid #f7df9b;clip-path:polygon(0 0,100% 0,100% 82%,50% 100%,0 82%);overflow:hidden}
+.sub-card img{width:100%;height:100%;object-fit:cover;object-position:center top}
+.sub-card .placeholder{height:100%;display:flex;align-items:center;justify-content:center;background:#c4c9d5;color:#303954;font-size:24px}
+.sub-card .ovr{font-size:clamp(8px,.9vw,12px)}
+.sub-card .pos{top:21px;font-size:7px}
+.sub-card .pname{font-size:clamp(6px,.7vw,9px);bottom:9px}
+.bottom-left,.bottom-right{position:absolute;bottom:3vh;height:9vh;min-height:42px;max-height:65px;display:flex;align-items:center;justify-content:center;border:2px solid #555;box-shadow:0 5px 15px #0006}
+.bottom-left{left:8.2%;width:16.5%;background:#24272c;color:white;font-size:clamp(22px,2.3vw,32px)}
+.bottom-right{right:8.2%;width:16.5%;background:linear-gradient(110deg,#ef0047,#ff285d);border-color:#ff8ba8;color:white;font-size:clamp(22px,2.3vw,32px)}
+.status{position:absolute;left:50%;bottom:.5vh;transform:translateX(-50%);font-size:9px;color:#d6daeb;white-space:nowrap;max-width:60%;overflow:hidden;text-overflow:ellipsis}
+.rotate{display:none;position:fixed;inset:0;z-index:99;background:#090d19;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px}
+.rotate i{font-size:40px;margin-bottom:15px;color:#f22a5c}.rotate h2{font-size:17px;letter-spacing:2px}.rotate p{font-size:11px;color:#aaa;margin:10px 0 18px}.rotate button{padding:12px 20px;background:#f22a5c;color:white;border:0;font-weight:900}
+@media(orientation:portrait){.rotate{display:flex}}
+@media(max-height:520px){.main{padding-top:2vh;padding-bottom:13vh;gap:8px}.left{gap:6px}.tools{gap:6px}.tool{height:calc((100% - 18px)/4)}.club-head{min-height:60px}.sub-title{height:30px;flex-basis:30px}.sub-grid{padding:5px;gap:5px}.player{max-height:100px}.bottom-left,.bottom-right{bottom:2vh}}
+@media(max-width:760px){.main{grid-template-columns:minmax(115px,17%) minmax(0,1fr) minmax(135px,20%);gap:6px;padding-left:5vw;padding-right:5vw}.player{width:clamp(43px,7vw,68px)}.player-card{min-height:45px}.club-head{gap:4px}.tool{grid-template-columns:25px 1fr}.tool i{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="rotate"><i class="fa-solid fa-mobile-screen-button"></i><h2>ROTATE YOUR DEVICE</h2><p>This football game is designed for landscape play.</p><button onclick="enterLandscape()">ENTER LANDSCAPE</button></div>
+<div class="app">
+<main class="main">
+ <aside class="left">
+  <div class="club-head"><img id="clubBadge" alt=""><div class="club-meta"><div class="club-name" id="clubName">YOUR CLUB</div><div class="club-rating"><span id="clubRating">--</span> <small>OVR</small></div></div></div>
+  <div class="tools">
+   <button class="tool" onclick="changeFormation()"><i class="fa-solid fa-sliders"></i><span id="formationLabel">4-4-2</span></button>
+   <button class="tool" onclick="showNotice('Tactics settings will be added next.')"><i class="fa-solid fa-shield-halved"></i><span>TACTICS</span></button>
+   <button class="tool" onclick="showNotice('Use the formation control to change the lineup shape.')"><i class="fa-solid fa-pen-to-square"></i><span>EDIT</span></button>
+   <button class="tool" onclick="showNotice('Player roles are shown beneath each player card.')"><i class="fa-solid fa-diagram-project"></i><span>ROLE</span></button>
+  </div>
+ </aside>
+ <section class="pitch-wrap">
+  <div class="pitch">
+   <div class="half-circle"></div><div class="centre-circle"></div><div class="box-top"></div><div class="box-bottom"></div><div class="goal-top"></div><div class="goal-bottom"></div>
+   <div class="players-layer">
+    <div class="line attack" id="attackLine"></div>
+    <div class="line mid" id="midLine"></div>
+    <div class="line def" id="defLine"></div>
+    <div class="line keeper" id="keeperLine"></div>
+   </div>
+  </div>
+ </section>
+ <aside class="subs"><div class="sub-title">SUB</div><div class="sub-grid" id="subGrid"></div></aside>
+ <button class="bottom-left" onclick="goBack()" title="Back to VS preview"><i class="fa-solid fa-chevron-left"></i></button>
+ <button class="bottom-right" onclick="proceedToMatch()" title="Proceed to match"><i class="fa-solid fa-futbol"></i></button>
+ <div class="status" id="status"></div>
+</main>
+</div>
+<script>
+const SUPABASE_URL="https://qmhhiggazbfekxspcogt.supabase.co";
+const SUPABASE_KEY="sb_publishable_1fyQLrapatb2aoIUAbgNyw_SdNr3Bl2";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let club=null,players=[],formation=localStorage.getItem("footballFormation")||"4-4-2";
+try{club=JSON.parse(localStorage.getItem("footballSelectedTeam")||"null")}catch(e){}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function pos(p){let s=String(p.primary_position||"").toUpperCase();const m={"GOALKEEPER":"GK","CENTRE BACK":"CB","CENTER BACK":"CB","LEFT BACK":"LB","RIGHT BACK":"RB","LEFT WING BACK":"LWB","RIGHT WING BACK":"RWB","CENTRAL MIDFIELDER":"CM","DEFENSIVE MIDFIELDER":"CDM","ATTACKING MIDFIELDER":"CAM","LEFT MIDFIELDER":"LM","RIGHT MIDFIELDER":"RM","LEFT WINGER":"LW","RIGHT WINGER":"RW","CENTRE FORWARD":"CF","CENTER FORWARD":"CF","STRIKER":"ST"};return m[s]||s.slice(0,3)||"—"}
+function groupPlayers(){
+ const active=players.filter(p=>p.squad_status!=="injured"&&p.squad_status!=="suspended"&&p.squad_status!=="unavailable");
+ const ordered=active.slice().sort((a,b)=>(Number(a.squad_order??999)-Number(b.squad_order??999))||(Number(b.overall_rating||0)-Number(a.overall_rating||0)));
+ let keeper=ordered.filter(p=>pos(p)==="GK"),outfield=ordered.filter(p=>pos(p)!=="GK");
+ if(!keeper.length){keeper=ordered.slice(0,1);outfield=ordered.slice(1)}
+ const gk=keeper[0]||null;
+ const rest=outfield;
+ let defCount=4,midCount=4,attCount=2;
+ if(formation==="4-3-3"){midCount=3;attCount=3}
+ if(formation==="4-2-3-1"){midCount=5;attCount=1}
+ if(formation==="3-5-2"){defCount=3;midCount=5;attCount=2}
+ const starting=rest.slice(0,10);
+ const attack=starting.slice(0,attCount),mid=starting.slice(attCount,attCount+midCount),def=starting.slice(attCount+midCount,attCount+midCount+defCount);
+ const bench=rest.slice(10);
+ return {gk,attack,mid,def,bench};
+}
+function card(p){
+ if(!p)return "";
+ const avatar=p.avatar_url?`<img src="${esc(p.avatar_url)}" alt="">`:`<div class="placeholder"><i class="fa-solid fa-user"></i></div>`;
+ return `<div class="player"><div class="player-card">${avatar}<span class="ovr">${esc(p.overall_rating??"--")}</span><span class="pos">${esc(pos(p))}</span><span class="pname">${esc(p.full_name)}</span><span class="energy"></span></div><span class="position-label">${esc(pos(p))}</span></div>`;
+}
+function subCard(p){
+ const avatar=p.avatar_url?`<img src="${esc(p.avatar_url)}" alt="">`:`<div class="placeholder"><i class="fa-solid fa-user"></i></div>`;
+ return `<div class="sub-card">${avatar}<span class="ovr">${esc(p.overall_rating??"--")}</span><span class="pos">${esc(pos(p))}</span><span class="pname">${esc(p.full_name)}</span></div>`;
+}
+function render(){
+ const g=groupPlayers();
+ document.getElementById("attackLine").innerHTML=g.attack.map(card).join("")||'<span class="status">No forwards found</span>';
+ document.getElementById("midLine").innerHTML=g.mid.map(card).join("");
+ document.getElementById("defLine").innerHTML=g.def.map(card).join("");
+ document.getElementById("keeperLine").innerHTML=card(g.gk);
+ document.getElementById("subGrid").innerHTML=g.bench.slice(0,8).map(subCard).join("")||'<div style="grid-column:1/-1;text-align:center;font-size:10px;color:#ccd">No substitutes available</div>';
+ document.getElementById("formationLabel").textContent=formation;
+}
+function changeFormation(){
+ const options=["4-4-2","4-3-3","4-2-3-1","3-5-2"];
+ formation=options[(options.indexOf(formation)+1)%options.length];
+ localStorage.setItem("footballFormation",formation);render();
+}
+function showNotice(message){document.getElementById("status").textContent=message}
+function goBack(){location.href="football-vs-preview.html"}
+function proceedToMatch(){location.href="football-match.html"}
+async function enterLandscape(){try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()}catch(e){}try{if(screen.orientation?.lock)await screen.orientation.lock("landscape")}catch(e){}}
+async function load(){
+ if(!club?.id){showNotice("No club selected. Return to team selection.");return}
+ document.getElementById("clubName").textContent=club.name||"YOUR CLUB";
+ document.getElementById("clubBadge").src=club.logo_url||"";
+ const {data,error}=await db.from("football_club_players").select("squad_order,squad_role,squad_status,player:football_players(id,full_name,avatar_url,primary_position,overall_rating)").eq("club_id",club.id).eq("season","2026/27").eq("is_active",true).order("squad_order",{ascending:true});
+ if(error)throw error;
+ players=(data||[]).map(x=>({...x.player,squad_order:x.squad_order,squad_role:x.squad_role,squad_status:x.squad_status})).filter(p=>p.full_name);
+ const first=players.filter(p=>p.squad_role==="first_team");
+ if(first.length)players=first.concat(players.filter(p=>p.squad_role!=="first_team"));
+ const vals=players.map(p=>Number(p.overall_rating)).filter(n=>n>0);
+ document.getElementById("clubRating").textContent=vals.length?Math.round(vals.reduce((a,b)=>a+b,0)/vals.length):"--";
+ render();
+ showNotice(players.length?`${players.length} squad players loaded.`:"No squad players found for 2026/27.");
+}
+load().catch(e=>{console.error(e);showNotice("Could not load squad from Supabase. Check connection and squad data.");});
+</script>
+</body>
+</html>
