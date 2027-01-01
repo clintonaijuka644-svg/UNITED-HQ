@@ -3,506 +3,328 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101113">
-<title>UNITED HQ | Football Game</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#080a0e">
+<title>Football | Game Menu</title>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 
-:root{
- --red:#c8102e;
- --dark:#101113;
- --panel:#191a1e;
- --muted:#92949b;
- --white:#fff;
-}
-
 body{
- background:var(--dark);
+ background:#080a0e;
  color:white;
- font-family:Inter,Arial,sans-serif;
+ font-family:Inter,sans-serif;
  min-height:100vh;
+ overflow:hidden;
 }
 
 button{font-family:inherit;cursor:pointer}
 
-.topbar{
- height:65px;
- display:flex;
- align-items:center;
- justify-content:space-between;
- padding:0 5%;
- background:#141518;
- border-bottom:1px solid #292a2e;
- position:sticky;
- top:0;
- z-index:10;
-}
-
-.brand{
- font-size:17px;
- font-weight:900;
- letter-spacing:1px;
-}
-
-.brand span{color:var(--red)}
-
-.top-actions{display:flex;gap:18px;align-items:center}
-
-.top-actions button{
- border:0;
- color:white;
- background:transparent;
- font-size:17px;
-}
-
-.back{
- color:#aaa;
- font-size:12px;
- text-decoration:none;
-}
-
-.container{
- max-width:1150px;
- margin:auto;
- padding:25px 20px 60px;
-}
-
-.welcome{
- display:flex;
- justify-content:space-between;
- align-items:center;
- margin-bottom:22px;
-}
-
-.welcome h1{
- font-size:25px;
- font-weight:900;
-}
-
-.welcome p{
- color:var(--muted);
- font-size:12px;
- margin-top:6px;
-}
-
-.live-label{
- color:#ff536c;
- font-size:10px;
- font-weight:800;
- letter-spacing:1px;
-}
-
-.hero{
- min-height:300px;
- border-radius:13px;
- overflow:hidden;
- position:relative;
+.scene{
+ position:fixed;
+ inset:0;
  background:
- linear-gradient(90deg,rgba(0,0,0,.95),rgba(0,0,0,.55),rgba(0,0,0,.1)),
- url("https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1400&q=80")
- center/cover;
- border:1px solid #383034;
+ linear-gradient(90deg,rgba(3,5,9,.85),rgba(3,5,9,.25)),
+ linear-gradient(0deg,rgba(3,5,9,.9),transparent 65%),
+ url("https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=2000&q=90")
+ center center/cover;
+ transform:scale(1.02);
+ z-index:-2;
+}
+
+.scene:after{
+ content:"";
+ position:absolute;
+ inset:0;
+ background:radial-gradient(ellipse at center,transparent 20%,rgba(0,0,0,.55) 100%);
+}
+
+.header{
+ position:absolute;
+ top:0;
+ left:0;
+ right:0;
+ padding:28px 6%;
  display:flex;
  align-items:center;
- padding:35px;
-}
-
-.hero-content{max-width:470px}
-
-.hero-tag{
- color:#ff667b;
- font-size:10px;
- font-weight:900;
- letter-spacing:2px;
-}
-
-.hero h2{
- font-size:36px;
- line-height:1.15;
- font-weight:900;
- margin:15px 0;
-}
-
-.hero p{
- color:#c6c6c6;
- font-size:12px;
- line-height:1.7;
- max-width:370px;
-}
-
-.primary-btn{
- margin-top:23px;
- border:0;
- background:var(--red);
- color:white;
- border-radius:5px;
- padding:13px 19px;
- font-size:11px;
- font-weight:900;
- letter-spacing:.5px;
-}
-
-.primary-btn i{margin-left:10px}
-
-.section-heading{
- display:flex;
  justify-content:space-between;
- align-items:center;
- margin:30px 0 15px;
+ z-index:2;
 }
 
-.section-heading h3{
- font-size:15px;
+.logo{
+ font-size:13px;
  font-weight:800;
+ letter-spacing:5px;
+ color:#fff;
 }
 
-.section-heading span{
- color:var(--muted);
+.logo span{
+ color:#aaa;
+ font-weight:400;
+}
+
+.settings{
+ border:1px solid #ffffff35;
+ color:white;
+ background:#0005;
+ width:39px;
+ height:39px;
+ border-radius:50%;
+ font-size:14px;
+}
+
+.content{
+ position:absolute;
+ left:8%;
+ top:50%;
+ transform:translateY(-43%);
+ max-width:520px;
+}
+
+.overline{
  font-size:10px;
+ letter-spacing:6px;
+ color:#ddd;
+ font-weight:600;
+ margin-bottom:18px;
 }
 
-.modes{
- display:grid;
- grid-template-columns:repeat(3,1fr);
- gap:13px;
+h1{
+ font-size:clamp(48px,8vw,92px);
+ font-weight:900;
+ line-height:.92;
+ letter-spacing:-5px;
+ text-transform:uppercase;
+ text-shadow:0 5px 30px #0008;
 }
 
-.mode-card{
- background:var(--panel);
- border:1px solid #292a2e;
- border-radius:9px;
- overflow:hidden;
- cursor:pointer;
- transition:.2s;
+h1 span{
+ display:block;
+ color:#d4d4d4;
 }
 
-.mode-card:hover{
- border-color:var(--red);
+.subtitle{
+ margin-top:22px;
+ color:#c0c0c0;
+ font-size:11px;
+ letter-spacing:2px;
+ line-height:1.8;
+}
+
+.play{
+ margin-top:35px;
+ width:190px;
+ height:53px;
+ background:#fff;
+ border:0;
+ color:#111;
+ font-size:12px;
+ font-weight:900;
+ letter-spacing:3px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:17px;
+ transition:.25s;
+}
+
+.play:hover{
+ background:#d8d8d8;
  transform:translateY(-3px);
 }
 
-.mode-art{
- height:125px;
+.play i{font-size:13px}
+
+.navigation{
+ position:absolute;
+ bottom:35px;
+ left:8%;
  display:flex;
- justify-content:center;
  align-items:center;
- font-size:40px;
- background:
- radial-gradient(circle at center,#54202a,#191a1e 75%);
- color:#f0d4d8;
+ gap:35px;
 }
 
-.mode-info{padding:15px}
-
-.mode-info h4{
- font-size:13px;
- margin-bottom:7px;
-}
-
-.mode-info p{
- font-size:10px;
- color:var(--muted);
- line-height:1.6;
- min-height:32px;
-}
-
-.mode-bottom{
- display:flex;
- justify-content:space-between;
- align-items:center;
- margin-top:14px;
-}
-
-.mode-bottom span{
- font-size:9px;
+.nav-item{
+ border:0;
+ background:none;
  color:#aaa;
+ font-size:10px;
+ letter-spacing:1.5px;
  font-weight:700;
+ transition:.2s;
 }
 
-.mode-bottom i{color:var(--red);font-size:12px}
+.nav-item:hover{color:white}
 
-.quick-grid{
- display:grid;
- grid-template-columns:repeat(2,1fr);
- gap:12px;
+.nav-item i{
+ margin-right:8px;
+ font-size:12px;
 }
 
-.quick-card{
- background:#191a1e;
- border:1px solid #292a2e;
- padding:17px;
- border-radius:9px;
- display:flex;
- align-items:center;
- gap:14px;
- cursor:pointer;
-}
-
-.quick-card:hover{border-color:var(--red)}
-
-.quick-icon{
- width:42px;
- height:42px;
- background:#32151d;
- color:#ed536b;
- border-radius:8px;
- display:flex;
- justify-content:center;
- align-items:center;
- font-size:17px;
- flex-shrink:0;
-}
-
-.quick-card h4{font-size:12px;margin-bottom:5px}
-.quick-card p{font-size:10px;color:var(--muted)}
-
-.footer{
- text-align:center;
- border-top:1px solid #292a2e;
- padding-top:23px;
- margin-top:35px;
- color:#777;
+.bottom-right{
+ position:absolute;
+ right:6%;
+ bottom:37px;
+ color:#999;
  font-size:9px;
- letter-spacing:1px;
+ letter-spacing:2px;
 }
 
 .modal{
- display:none;
  position:fixed;
  inset:0;
- z-index:30;
- background:rgba(0,0,0,.85);
+ background:#000c;
+ display:none;
  align-items:center;
  justify-content:center;
  padding:20px;
+ z-index:5;
 }
 
 .modal.show{display:flex}
 
 .modal-box{
+ background:#15171b;
+ border:1px solid #444;
  width:100%;
- max-width:390px;
- background:#1b1c20;
- border:1px solid #38383d;
- border-radius:12px;
- padding:25px;
+ max-width:340px;
+ padding:27px;
  text-align:center;
 }
 
-.modal-icon{
- color:var(--red);
- font-size:30px;
- margin-bottom:15px;
+.modal-box h2{
+ font-size:18px;
+ margin-bottom:12px;
 }
 
-.modal-box h3{font-size:17px;margin-bottom:10px}
-.modal-box p{font-size:11px;color:#aaa;line-height:1.7}
-
-.close-btn{
- margin-top:20px;
- border:0;
- background:var(--red);
- color:white;
- padding:11px 25px;
- border-radius:5px;
- font-weight:800;
+.modal-box p{
+ color:#aaa;
  font-size:11px;
+ line-height:1.8;
 }
 
-@media(max-width:650px){
- .container{padding:22px 14px 45px}
- .hero{min-height:270px;padding:22px}
- .hero h2{font-size:29px}
- .modes{grid-template-columns:repeat(2,1fr);gap:9px}
- .mode-art{height:105px;font-size:32px}
- .mode-info{padding:11px}
- .mode-info h4{font-size:11px}
- .mode-info p{font-size:9px}
- .quick-grid{grid-template-columns:1fr}
- .welcome h1{font-size:20px}
+.close{
+ margin-top:22px;
+ background:white;
+ border:0;
+ padding:11px 30px;
+ font-size:10px;
+ font-weight:800;
 }
 
-@media(max-width:360px){
- .modes{grid-template-columns:1fr}
+@media(max-width:600px){
+ .scene{
+  background:
+  linear-gradient(90deg,rgba(0,0,0,.7),rgba(0,0,0,.2)),
+  linear-gradient(0deg,#050609 0%,transparent 70%),
+  url("https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1100&q=85")
+  center/cover;
+ }
+ .header{padding:22px 22px}
+ .content{
+  left:25px;
+  right:20px;
+  top:46%;
+  transform:translateY(-40%);
+ }
+ h1{font-size:58px;letter-spacing:-3px}
+ .overline{font-size:9px;letter-spacing:4px}
+ .subtitle{font-size:10px}
+ .navigation{
+  left:25px;
+  right:20px;
+  bottom:30px;
+  gap:23px;
+  flex-wrap:wrap;
+ }
+ .nav-item{font-size:9px}
+ .bottom-right{display:none}
 }
+
 </style>
 </head>
 
 <body>
 
-<header class="topbar">
- <div class="brand">UNITED <span>HQ</span></div>
- <div class="top-actions">
-  <a class="back" href="index.html">
-   <i class="fa-solid fa-arrow-left"></i> MAIN SITE
-  </a>
-  <button onclick="showModal('Game settings','Game settings will be available in a later development stage.')">
-   <i class="fa-solid fa-gear"></i>
-  </button>
- </div>
+<div class="scene"></div>
+
+<header class="header">
+ <div class="logo">FOOTBALL <span>GAME</span></div>
+ <button class="settings" onclick="openModal('SETTINGS','Game settings will be available here.')">
+  <i class="fa-solid fa-gear"></i>
+ </button>
 </header>
 
-<main class="container">
+<main class="content">
 
- <div class="welcome">
-  <div>
-   <h1>FOOTBALL GAME</h1>
-   <p>Build your team. Take the field. Make history.</p>
-  </div>
-  <div class="live-label">
-   <i class="fa-solid fa-circle"></i> GAME CENTRE
-  </div>
- </div>
+ <div class="overline">THE BEAUTIFUL GAME</div>
 
- <section class="hero">
-  <div class="hero-content">
-   <div class="hero-tag">YOUR FOOTBALL EXPERIENCE</div>
-   <h2>THE GAME<br>STARTS HERE.</h2>
-   <p>
-    Enter the world of football. Prepare your squad,
-    explore tactical possibilities and experience the
-    game from a new perspective.
-   </p>
-   <button class="primary-btn" onclick="showModal('Welcome to the game','Our match setup and gameplay screens are the next development stages.')">
-    ENTER GAME <i class="fa-solid fa-arrow-right"></i>
-   </button>
-  </div>
- </section>
+ <h1>
+  OWN<br>
+  <span>THE GAME.</span>
+ </h1>
 
- <div class="section-heading">
-  <h3>GAME MODES</h3>
-  <span>CHOOSE YOUR EXPERIENCE</span>
- </div>
+ <p class="subtitle">
+  BUILD YOUR TEAM. DEFINE YOUR STYLE.<br>
+  TAKE YOUR PLACE ON THE PITCH.
+ </p>
 
- <section class="modes">
-
-  <article class="mode-card" onclick="showModal('Quick Match','The quick match experience will be developed in the gameplay stage.')">
-   <div class="mode-art"><i class="fa-solid fa-futbol"></i></div>
-   <div class="mode-info">
-    <h4>QUICK MATCH</h4>
-    <p>Prepare for a football match.</p>
-    <div class="mode-bottom">
-     <span>MATCH</span><i class="fa-solid fa-arrow-right"></i>
-    </div>
-   </div>
-  </article>
-
-  <article class="mode-card" onclick="showModal('Career Mode','Build your football career and progress through competitions.')">
-   <div class="mode-art"><i class="fa-solid fa-trophy"></i></div>
-   <div class="mode-info">
-    <h4>CAREER MODE</h4>
-    <p>Develop your team and build a legacy.</p>
-    <div class="mode-bottom">
-     <span>CAREER</span><i class="fa-solid fa-arrow-right"></i>
-    </div>
-   </div>
-  </article>
-
-  <article class="mode-card" onclick="showModal('Squad Management','Manage your players, starting eleven and substitutes.')">
-   <div class="mode-art"><i class="fa-solid fa-users"></i></div>
-   <div class="mode-info">
-    <h4>MY SQUAD</h4>
-    <p>Manage your players and team selection.</p>
-    <div class="mode-bottom">
-     <span>TEAM</span><i class="fa-solid fa-arrow-right"></i>
-    </div>
-   </div>
-  </article>
-
-  <article class="mode-card" onclick="showModal('Tactics','Choose formations and arrange your players on the pitch.')">
-   <div class="mode-art"><i class="fa-solid fa-chess-board"></i></div>
-   <div class="mode-info">
-    <h4>TACTICS</h4>
-    <p>Build your formation and playing style.</p>
-    <div class="mode-bottom">
-     <span>STRATEGY</span><i class="fa-solid fa-arrow-right"></i>
-    </div>
-   </div>
-  </article>
-
-  <article class="mode-card" onclick="showModal('Training Ground','Player development and training activities will be introduced here.')">
-   <div class="mode-art"><i class="fa-solid fa-dumbbell"></i></div>
-   <div class="mode-info">
-    <h4>TRAINING</h4>
-    <p>Prepare your players for competition.</p>
-    <div class="mode-bottom">
-     <span>DEVELOPMENT</span><i class="fa-solid fa-arrow-right"></i>
-    </div>
-   </div>
-  </article>
-
-  <article class="mode-card" onclick="showModal('Competitions','Explore organised football competitions and tournaments.')">
-   <div class="mode-art"><i class="fa-solid fa-medal"></i></div>
-   <div class="mode-info">
-    <h4>COMPETITIONS</h4>
-    <p>Explore football competition formats.</p>
-    <div class="mode-bottom">
-     <span>TOURNAMENTS</span><i class="fa-solid fa-arrow-right"></i>
-    </div>
-   </div>
-  </article>
-
- </section>
-
- <div class="section-heading">
-  <h3>GAME CENTRE</h3>
-  <span>YOUR FOOTBALL HUB</span>
- </div>
-
- <section class="quick-grid">
-
-  <div class="quick-card" onclick="showModal('Player Collection','Your player collection will appear here.')">
-   <div class="quick-icon"><i class="fa-solid fa-id-card"></i></div>
-   <div>
-    <h4>PLAYER COLLECTION</h4>
-    <p>Explore your football players.</p>
-   </div>
-  </div>
-
-  <div class="quick-card" onclick="showModal('Stadium','Your stadium experience will be developed in the match presentation stage.')">
-   <div class="quick-icon"><i class="fa-solid fa-landmark"></i></div>
-   <div>
-    <h4>STADIUM</h4>
-    <p>Explore the football environment.</p>
-   </div>
-  </div>
-
- </section>
-
- <footer class="footer">
-  UNITED HQ · FOOTBALL INTELLIGENCE · 2027
- </footer>
+ <button class="play" onclick="openSquad()">
+  PLAY NOW <i class="fa-solid fa-arrow-right"></i>
+ </button>
 
 </main>
 
-<div class="modal" id="gameModal">
+<nav class="navigation">
+
+ <button class="nav-item" onclick="openPage('football-squad.html')">
+  <i class="fa-solid fa-users"></i> SQUAD
+ </button>
+
+ <button class="nav-item" onclick="openModal('COMPETITIONS','Football competitions will be available here.')">
+  <i class="fa-solid fa-trophy"></i> COMPETITIONS
+ </button>
+
+ <button class="nav-item" onclick="openModal('TRAINING','Training mode will be available here.')">
+  <i class="fa-solid fa-futbol"></i> TRAINING
+ </button>
+
+</nav>
+
+<div class="bottom-right">FOOTBALL IS MORE THAN A GAME</div>
+
+<div class="modal" id="modal">
  <div class="modal-box">
-  <div class="modal-icon"><i class="fa-solid fa-futbol"></i></div>
-  <h3 id="modalTitle">GAME CENTRE</h3>
+  <h2 id="modalTitle"></h2>
   <p id="modalText"></p>
-  <button class="close-btn" onclick="closeModal()">CLOSE</button>
+  <button class="close" onclick="closeModal()">CLOSE</button>
  </div>
 </div>
 
 <script>
-function showModal(title,message){
- document.getElementById('modalTitle').textContent=title;
- document.getElementById('modalText').textContent=message;
- document.getElementById('gameModal').classList.add('show');
+function openSquad(){
+ window.location.href="football-squad.html";
+}
+
+function openPage(page){
+ window.location.href=page;
+}
+
+function openModal(title,message){
+ document.getElementById("modalTitle").textContent=title;
+ document.getElementById("modalText").textContent=message;
+ document.getElementById("modal").classList.add("show");
 }
 
 function closeModal(){
- document.getElementById('gameModal').classList.remove('show');
+ document.getElementById("modal").classList.remove("show");
 }
 
-document.getElementById('gameModal').addEventListener('click',function(e){
- if(e.target===this) closeModal();
+document.getElementById("modal").addEventListener("click",e=>{
+ if(e.target.id==="modal")closeModal();
 });
 </script>
 
