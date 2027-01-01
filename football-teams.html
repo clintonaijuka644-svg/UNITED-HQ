@@ -80,7 +80,7 @@ button{font-family:inherit}
  padding:20px 4vw;
 }
 
-/* FOUR CARDS: ONE ROW, FOUR COLUMNS */
+/* FOUR TEAM CARDS */
 
 .cards{
  width:min(100%,1100px);
@@ -90,6 +90,7 @@ button{font-family:inherit}
 }
 
 .card{
+ position:relative;
  width:100%;
  aspect-ratio:1.15/1;
  min-width:0;
@@ -136,6 +137,31 @@ button{font-family:inherit}
  text-align:center;
  line-height:1.35;
  overflow-wrap:anywhere;
+}
+
+/* DUSTBIN BUTTON */
+
+.delete-team{
+ position:absolute;
+ top:9px;
+ right:9px;
+ z-index:5;
+ width:31px;
+ height:31px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ border:1px solid #765d2b;
+ border-radius:50%;
+ background:#17130b;
+ color:var(--gold);
+ font-size:13px;
+ cursor:pointer;
+}
+
+.delete-team:active{
+ background:#49350e;
+ transform:scale(.94);
 }
 
 /* CLUB PICKER */
@@ -439,7 +465,6 @@ button{font-family:inherit}
 
  </section>
 </main>
-
 </div>
 
 <!-- CLUB PICKER -->
@@ -523,6 +548,7 @@ button{font-family:inherit}
 </div>
 
 <script>
+
 /* SUPABASE CONNECTION */
 
 const SUPABASE_URL =
@@ -571,7 +597,7 @@ function safeText(value){
  }[c]));
 }
 
-/* FOUR CARDS */
+/* RENDER FOUR CARDS */
 
 function renderCards(){
 
@@ -588,13 +614,26 @@ function renderCards(){
   card.classList.add("selected");
 
   card.innerHTML =
+   '<span class="delete-team" role="button" aria-label="Delete team" title="Remove club" onclick="event.stopPropagation();deleteClub('+index+')"><i class="fa-solid fa-trash-can"></i></span>' +
    '<img src="'+safeText(club.logo_url || "")+'" alt="">' +
    '<span class="card-name">'+safeText(club.name)+'</span>';
  });
 }
 
+/* DELETE ONE SELECTED CLUB */
+
+function deleteClub(index){
+
+ if(!selectedClubs[index]) return;
+
+ selectedClubs[index] = null;
+
+ saveSelections();
+ renderCards();
+}
+
 /* EMPTY CARD OPENS PICKER.
-   FILLED CARD OPENS THAT CLUB'S LINEUP PAGE. */
+   FILLED CARD OPENS LINEUP PAGE. */
 
 function handleCard(index){
 
