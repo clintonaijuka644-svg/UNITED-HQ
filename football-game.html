@@ -347,7 +347,22 @@ h1 span {
   }
 }
  </style>
- 
+ <script>
+async function enterLandscape() {
+  try {
+    if (screen.orientation &&
+        screen.orientation.lock) {
+      await screen.orientation.lock("landscape");
+    }
+  } catch (error) {
+    console.log("Landscape lock unavailable");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.addEventListener("click", enterLandscape, { once: true });
+});
+ </script>
 </head>
 
 <body>
