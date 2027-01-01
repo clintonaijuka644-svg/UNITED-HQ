@@ -1,0 +1,501 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050607">
+<title>Select Teams | Football Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--gold:#e6b84a;--bg:#050607;--line:#292b2c}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:white;font-family:Inter,Arial,sans-serif}
+button{font-family:inherit}
+.app{height:100dvh;display:flex;flex-direction:column}
+.topbar{height:58px;flex:0 0 58px;display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;padding:0 25px;background:#090a0a;border-bottom:1px solid var(--line)}
+.round{width:35px;height:35px;border:1px solid #3b3d3e;border-radius:50%;background:#111;color:white;cursor:pointer}
+.back{justify-self:start}.settings{justify-self:end}
+.heading{text-align:center;font-size:14px;font-weight:900;letter-spacing:3px}
+.heading span{color:var(--gold)}
+.league-strip{height:34px;flex:0 0 34px;display:flex;align-items:center;justify-content:center;gap:8px;background:#0c0d0e;border-bottom:1px solid #202223;color:#aaa;font-size:10px;letter-spacing:1px}
+.league-strip strong{color:var(--gold)}
+.content{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 5vw 18px}
+.intro{text-align:center;margin-bottom:14px}
+.kicker{font-size:9px;color:var(--gold);font-weight:800;letter-spacing:3px;margin-bottom:6px}
+.intro h1{font-size:clamp(18px,2.2vw,25px);font-weight:900}
+.intro p{font-size:10px;color:#777;margin-top:5px}
+.cards{width:min(100%,920px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(115px,1fr));gap:12px;max-height:calc(100% - 76px)}
+.card{position:relative;min-height:115px;border:1px solid #303233;background:linear-gradient(140deg,#17191a,#0c0e0f);padding:16px;display:flex;align-items:center;gap:15px;text-align:left;color:white;overflow:hidden}
+button.card{cursor:pointer}
+button.card:hover{border-color:#8e702e}
+.card.pick{border-color:#6b572c;background:linear-gradient(140deg,#211c11,#101112)}
+.card-visual{width:76px;height:76px;flex:0 0 76px;border-radius:8px;background:#f5f5f5;display:grid;place-items:center;padding:8px}
+.card-visual img{width:100%;height:100%;object-fit:contain}
+.placeholder{font-size:32px;color:#242424}
+.card-info{min-width:0;flex:1}
+.card-label{display:block;font-size:9px;color:var(--gold);font-weight:900;letter-spacing:2px;margin-bottom:8px}
+.card-title{display:block;font-size:clamp(13px,1.5vw,18px);font-weight:900;line-height:1.25}
+.card-sub{display:block;font-size:9px;color:#777;margin-top:7px;line-height:1.4}
+.card-action{display:inline-flex;align-items:center;gap:7px;margin-top:9px;color:#ddd;font-size:9px;font-weight:800;letter-spacing:1px}
+.card-action i{color:var(--gold)}
+.card-arrow{position:absolute;right:14px;top:13px;color:#777;font-size:12px}
+.card-badge{position:absolute;right:12px;bottom:10px;font-size:8px;color:#686868;letter-spacing:1px}
+.footer{height:59px;flex:0 0 59px;border-top:1px solid var(--line);background:#090a0a;display:flex;align-items:center;justify-content:space-between;padding:0 25px;gap:12px}
+.footer-status{font-size:9px;color:#888;letter-spacing:1px}
+.footer-status strong{color:var(--gold)}
+.next{height:39px;min-width:125px;padding:0 18px;border:0;background:var(--gold);color:#111;font-size:10px;font-weight:900;letter-spacing:2px;cursor:pointer}
+.next:disabled{background:#292929;color:#666;cursor:not-allowed}
+.overlay{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;padding:18px}
+.overlay.show{display:flex}
+.dialog{width:min(720px,100%);max-height:90dvh;display:flex;flex-direction:column;background:#101213;border:1px solid #594820}
+.dialog-head{padding:16px 19px;border-bottom:1px solid #292b2c;display:flex;align-items:center;justify-content:space-between}
+.dialog-head h2{font-size:13px;letter-spacing:2px}
+.dialog-head p{font-size:9px;color:#888;margin-top:5px}
+.close{border:0;background:transparent;color:#aaa;font-size:20px;cursor:pointer;padding:5px}
+.club-search{margin:12px 16px 4px;padding:10px 12px;background:#1b1e1f;border:1px solid #343738;color:white;outline:none;font:inherit;font-size:11px}
+.club-list{padding:10px 16px 17px;overflow-y:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.club-option{min-height:66px;display:flex;align-items:center;gap:9px;padding:9px;background:#171a1b;border:1px solid #303334;color:white;text-align:left;cursor:pointer}
+.club-option:hover{border-color:var(--gold)}
+.club-option img{width:37px;height:37px;object-fit:contain;background:white;border-radius:5px;padding:3px;flex:0 0 37px}
+.club-option span{font-size:10px;font-weight:800;line-height:1.3}
+.state-message{padding:25px;text-align:center;color:#aaa;font-size:11px;line-height:1.7;grid-column:1/-1}
+.state-message i{display:block;color:var(--gold);font-size:23px;margin-bottom:12px}
+.settings-body{padding:18px}
+.setting-label{display:block;color:#aaa;font-size:9px;font-weight:800;letter-spacing:2px;margin:12px 0 8px}
+.setting-select{width:100%;padding:12px;background:#1b1e1f;color:white;border:1px solid #414445;font:inherit;font-size:11px}
+.static-duration{padding:12px;background:#1b1e1f;border:1px solid #343738;font-size:12px;color:var(--gold);font-weight:800}
+.save{width:100%;margin-top:17px;padding:12px;background:var(--gold);border:0;color:#111;font-weight:900;letter-spacing:2px}
+.note{min-height:15px;text-align:center;color:var(--gold);font-size:10px;margin-top:9px}
+.rotate{display:none;position:fixed;inset:0;z-index:99;background:#050607;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:25px}
+.rotate i{font-size:40px;color:var(--gold);margin-bottom:16px}
+.rotate h2{font-size:17px;letter-spacing:2px}
+.rotate p{font-size:11px;color:#999;margin:10px 0 18px}
+.rotate button{padding:12px 20px;background:var(--gold);border:0;font-weight:900}
+@media(max-height:520px){
+.topbar{height:45px;flex-basis:45px}
+.round{width:29px;height:29px}
+.league-strip{height:27px;flex-basis:27px}
+.content{padding:8px 4vw}
+.intro{margin-bottom:8px}
+.intro p{margin-top:3px}
+.cards{gap:8px;grid-template-rows:repeat(2,minmax(95px,1fr));max-height:calc(100% - 55px)}
+.card{min-height:95px;padding:10px;gap:10px}
+.card-visual{width:57px;height:57px;flex-basis:57px}
+.footer{height:47px;flex-basis:47px}
+.next{height:32px}
+}
+@media(max-width:620px){
+.content{padding-left:12px;padding-right:12px}
+.cards{gap:8px}
+.card{padding:10px;gap:8px}
+.card-visual{width:48px;height:48px;flex-basis:48px}
+.card-label{font-size:8px;letter-spacing:1px}
+.card-title{font-size:12px}
+.card-sub{font-size:8px}
+.club-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+.footer{padding:0 12px}
+}
+@media(orientation:portrait){.rotate{display:flex}}
+</style>
+</head>
+
+<body>
+<div class="rotate">
+ <i class="fa-solid fa-mobile-screen-button"></i>
+ <h2>ROTATE YOUR DEVICE</h2>
+ <p>This football experience is designed for landscape play.</p>
+ <button onclick="enterLandscape()">ENTER LANDSCAPE</button>
+</div>
+
+<div class="app">
+<header class="topbar">
+ <button class="round back" onclick="location.href='football-leagues.html'"><i class="fa-solid fa-arrow-left"></i></button>
+ <div class="heading">SELECT <span>YOUR TEAMS</span></div>
+ <button class="round settings" onclick="openSettings()"><i class="fa-solid fa-gear"></i></button>
+</header>
+
+<div class="league-strip">
+ <i class="fa-solid fa-trophy"></i>
+ <span>SELECTED COMPETITION</span>
+ <strong id="leagueName">LOADING...</strong>
+</div>
+
+<main class="content">
+ <div class="intro">
+  <div class="kicker">BUILD YOUR MATCH</div>
+  <h1>CHOOSE YOUR CLUBS</h1>
+  <p>Select the two teams that will face each other.</p>
+ </div>
+
+ <section class="cards">
+
+  <button class="card pick" onclick="openClubPicker('home')">
+   <span class="card-visual" id="homeVisual"><i class="fa-solid fa-shield-halved placeholder"></i></span>
+   <span class="card-info">
+    <span class="card-label">01 / YOUR CLUB</span>
+    <span class="card-title" id="homeName">SELECT YOUR TEAM</span>
+    <span class="card-sub" id="homeSub">Choose a club from the selected competition.</span>
+    <span class="card-action">CHOOSE CLUB <i class="fa-solid fa-arrow-right"></i></span>
+   </span>
+   <i class="fa-solid fa-chevron-right card-arrow"></i>
+  </button>
+
+  <button class="card pick" onclick="openClubPicker('away')">
+   <span class="card-visual" id="awayVisual"><i class="fa-solid fa-shield-halved placeholder"></i></span>
+   <span class="card-info">
+    <span class="card-label">02 / OPPOSITION</span>
+    <span class="card-title" id="awayName">SELECT OPPONENT</span>
+    <span class="card-sub" id="awaySub">Choose the club you want to face.</span>
+    <span class="card-action">CHOOSE CLUB <i class="fa-solid fa-arrow-right"></i></span>
+   </span>
+   <i class="fa-solid fa-chevron-right card-arrow"></i>
+  </button>
+
+  <div class="card">
+   <span class="card-visual" id="stadiumVisual"><i class="fa-solid fa-building placeholder"></i></span>
+   <span class="card-info">
+    <span class="card-label">03 / HOME GROUND</span>
+    <span class="card-title" id="stadiumName">STADIUM</span>
+    <span class="card-sub" id="stadiumSub">Your selected club's home stadium will appear here.</span>
+   </span>
+   <span class="card-badge">VENUE</span>
+  </div>
+
+  <div class="card">
+   <span class="card-visual"><i class="fa-solid fa-futbol placeholder"></i></span>
+   <span class="card-info">
+    <span class="card-label">04 / MATCH PREVIEW</span>
+    <span class="card-title" id="previewTitle">READY WHEN YOU ARE</span>
+    <span class="card-sub" id="previewSub">Choose both clubs to complete your match setup.</span>
+   </span>
+   <span class="card-badge">FIXTURE</span>
+  </div>
+
+ </section>
+</main>
+
+<footer class="footer">
+ <div class="footer-status" id="footerStatus">SELECT BOTH CLUBS TO CONTINUE</div>
+ <button class="next" id="nextButton" disabled onclick="continueNext()">NEXT <i class="fa-solid fa-arrow-right"></i></button>
+</footer>
+</div>
+
+<!-- CLUB SELECTION -->
+<div class="overlay" id="clubModal">
+ <div class="dialog">
+  <div class="dialog-head">
+   <div>
+    <h2 id="pickerTitle">SELECT YOUR CLUB</h2>
+    <p id="pickerSubtitle">Clubs from your selected competition</p>
+   </div>
+   <button class="close" onclick="closeClubPicker()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <input class="club-search" id="clubSearch" placeholder="Search clubs..." oninput="filterClubs()">
+  <div class="club-list" id="clubList">
+   <div class="state-message"><i class="fa-solid fa-spinner fa-spin"></i>Loading clubs...</div>
+  </div>
+ </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="overlay" id="settingsModal">
+ <div class="dialog" style="max-width:430px">
+  <div class="dialog-head">
+   <div><h2>GAME SETTINGS</h2><p>Gameplay preferences</p></div>
+   <button class="close" onclick="closeSettings()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="settings-body">
+   <label class="setting-label" for="gameMode">GAME MODE</label>
+   <select class="setting-select" id="gameMode">
+    <option value="standard">Standard Match</option>
+    <option value="quick">Quick Match</option>
+    <option value="tournament">Tournament</option>
+   </select>
+
+   <label class="setting-label" for="difficulty">COMPUTER DIFFICULTY</label>
+   <select class="setting-select" id="difficulty">
+    <option value="easy">Easy</option>
+    <option value="medium">Medium</option>
+    <option value="hard">Hard</option>
+    <option value="legendary">Legendary</option>
+   </select>
+
+   <label class="setting-label">MATCH DURATION</label>
+   <div class="static-duration">90 MINUTES · FIXED</div>
+
+   <button class="save" onclick="saveSettings()">SAVE SETTINGS</button>
+   <div class="note" id="settingsNote"></div>
+  </div>
+ </div>
+</div>
+
+<script>
+const SUPABASE_URL="https://qmhhiggazbfekxspcogt.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_1fyQLrapatb2aoIUAbgNyw_SdNr3Bl2";
+const FUNCTION_URL=SUPABASE_URL+"/functions/v1/united-game-teams";
+const season=2026;
+
+let competition=null;
+let clubs=[];
+let pickerTarget="home";
+let homeClub=null;
+let awayClub=null;
+
+try{competition=JSON.parse(localStorage.getItem("footballSelectedCompetition")||"null")}catch(e){}
+try{homeClub=JSON.parse(localStorage.getItem("footballGameHomeClub")||"null")}catch(e){}
+try{awayClub=JSON.parse(localStorage.getItem("footballGameAwayClub")||"null")}catch(e){}
+
+function safeText(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function setLogo(container,club){
+ if(!club?.logo){
+  container.innerHTML='<i class="fa-solid fa-shield-halved placeholder"></i>';
+  return;
+ }
+ container.innerHTML='<img src="'+safeText(club.logo)+'" alt="'+safeText(club.name)+' badge">';
+}
+
+function renderSelections(){
+ if(!competition){
+  document.getElementById("leagueName").textContent="NO LEAGUE SELECTED";
+  document.getElementById("footerStatus").textContent="GO BACK AND SELECT A COMPETITION";
+  return;
+ }
+
+ document.getElementById("leagueName").textContent=competition.name||"SELECTED COMPETITION";
+
+ document.getElementById("homeName").textContent=homeClub?.name||"SELECT YOUR TEAM";
+ document.getElementById("homeSub").textContent=homeClub?"Your chosen club":"Choose a club from the selected competition.";
+
+ document.getElementById("awayName").textContent=awayClub?.name||"SELECT OPPONENT";
+ document.getElementById("awaySub").textContent=awayClub?"Your chosen opposing club":"Choose the club you want to face.";
+
+ setLogo(document.getElementById("homeVisual"),homeClub);
+ setLogo(document.getElementById("awayVisual"),awayClub);
+
+ document.getElementById("stadiumName").textContent=homeClub?.venue||"STADIUM";
+ document.getElementById("stadiumSub").textContent=homeClub
+  ?(homeClub.city?homeClub.city+" · ":"")+"Home ground of "+homeClub.name
+  :"Your selected club's home stadium will appear here.";
+
+ document.getElementById("previewTitle").textContent=
+  homeClub&&awayClub?homeClub.name+" VS "+awayClub.name:"READY WHEN YOU ARE";
+
+ document.getElementById("previewSub").textContent=
+  homeClub&&awayClub
+  ?"Your two clubs are selected. Continue to opponent type."
+  :"Choose both clubs to complete your match setup.";
+
+ const ready=!!homeClub&&!!awayClub&&homeClub.id!==awayClub.id;
+ document.getElementById("nextButton").disabled=!ready;
+
+ document.getElementById("footerStatus").innerHTML=ready
+  ?"<strong>MATCHUP READY</strong> · "+safeText(homeClub.name)+" VS "+safeText(awayClub.name)
+  :"SELECT BOTH CLUBS TO CONTINUE";
+}
+
+async function loadClubs(){
+ const list=document.getElementById("clubList");
+
+ if(!competition){
+  list.innerHTML='<div class="state-message">No competition selected. Return to league selection first.</div>';
+  return;
+ }
+
+ const leagueId=Number(competition.logoId);
+
+ if(!leagueId){
+  list.innerHTML='<div class="state-message"><i class="fa-solid fa-circle-info"></i>Club data is not mapped for '+safeText(competition.name)+'. Choose a competition with available team data.</div>';
+  return;
+ }
+
+ list.innerHTML='<div class="state-message"><i class="fa-solid fa-spinner fa-spin"></i>Loading clubs...</div>';
+
+ try{
+  const response=await fetch(FUNCTION_URL,{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "apikey":SUPABASE_ANON_KEY,
+    "Authorization":"Bearer "+SUPABASE_ANON_KEY
+   },
+   body:JSON.stringify({league:leagueId,season})
+  });
+
+  const data=await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error||data.message||"Team service returned an error.");
+  }
+
+  clubs=Array.isArray(data.teams)?data.teams:[];
+
+  if(!clubs.length){
+   list.innerHTML='<div class="state-message"><i class="fa-solid fa-circle-info"></i>No clubs were returned for this competition and season. Try another competition.</div>';
+   return;
+  }
+
+  renderClubList(clubs);
+
+ }catch(error){
+  list.innerHTML='<div class="state-message"><i class="fa-solid fa-triangle-exclamation"></i>Could not load clubs.<br>'+safeText(error.message)+'<br><br>Check that API_FOOTBALL_KEY is configured in Supabase Secrets.</div>';
+ }
+}
+
+function renderClubList(items){
+ const list=document.getElementById("clubList");
+
+ if(!items.length){
+  list.innerHTML='<div class="state-message">No matching clubs found.</div>';
+  return;
+ }
+
+ list.innerHTML=items.map(c=>
+  '<button class="club-option" onclick="chooseClub('+Number(c.id)+')">'+
+  '<img src="'+safeText(c.logo)+'" alt="">'+
+  '<span>'+safeText(c.name)+'</span>'+
+  '</button>'
+ ).join("");
+}
+
+function filterClubs(){
+ const q=document.getElementById("clubSearch").value.trim().toLowerCase();
+ renderClubList(clubs.filter(c=>c.name.toLowerCase().includes(q)));
+}
+
+async function openClubPicker(target){
+ pickerTarget=target;
+
+ document.getElementById("pickerTitle").textContent=
+  target==="home"?"SELECT YOUR CLUB":"SELECT OPPONENT CLUB";
+
+ document.getElementById("pickerSubtitle").textContent=
+  "Clubs from "+(competition?.name||"your selected competition");
+
+ document.getElementById("clubSearch").value="";
+ document.getElementById("clubModal").classList.add("show");
+
+ if(!clubs.length){
+  await loadClubs();
+ }else{
+  renderClubList(clubs);
+ }
+}
+
+function closeClubPicker(){
+ document.getElementById("clubModal").classList.remove("show");
+}
+
+function chooseClub(id){
+ const club=clubs.find(c=>Number(c.id)===Number(id));
+ if(!club)return;
+
+ const chosen={
+  id:club.id,
+  name:club.name,
+  logo:club.logo,
+  venue:club.venue,
+  city:club.city
+ };
+
+ if(pickerTarget==="home"){
+  homeClub=chosen;
+  localStorage.setItem("footballGameHomeClub",JSON.stringify(homeClub));
+
+  if(awayClub&&Number(awayClub.id)===Number(chosen.id)){
+   awayClub=null;
+   localStorage.removeItem("footballGameAwayClub");
+  }
+
+ }else{
+  if(homeClub&&Number(homeClub.id)===Number(chosen.id)){
+   alert("Choose a different club from your selected team.");
+   return;
+  }
+
+  awayClub=chosen;
+  localStorage.setItem("footballGameAwayClub",JSON.stringify(awayClub));
+ }
+
+ closeClubPicker();
+ renderSelections();
+}
+
+function continueNext(){
+ if(!homeClub||!awayClub||homeClub.id===awayClub.id)return;
+
+ const setup={
+  competition,
+  homeClub,
+  awayClub,
+  createdAt:Date.now()
+ };
+
+ localStorage.setItem("footballGameSetup",JSON.stringify(setup));
+ location.href="football-opponent.html";
+}
+
+function openSettings(){
+ document.getElementById("gameMode").value=
+  localStorage.getItem("footballGameMode")||"standard";
+
+ document.getElementById("difficulty").value=
+  localStorage.getItem("footballDifficulty")||"medium";
+
+ document.getElementById("settingsNote").textContent="";
+ document.getElementById("settingsModal").classList.add("show");
+}
+
+function closeSettings(){
+ document.getElementById("settingsModal").classList.remove("show");
+}
+
+function saveSettings(){
+ localStorage.setItem("footballGameMode",document.getElementById("gameMode").value);
+ localStorage.setItem("footballDifficulty",document.getElementById("difficulty").value);
+ document.getElementById("settingsNote").textContent="SETTINGS SAVED";
+}
+
+async function enterLandscape(){
+ try{
+  if(!document.fullscreenElement&&document.documentElement.requestFullscreen)
+   await document.documentElement.requestFullscreen();
+ }catch(e){}
+
+ try{
+  if(screen.orientation?.lock)
+   await screen.orientation.lock("landscape");
+ }catch(e){}
+}
+
+document.getElementById("clubModal").addEventListener("click",e=>{
+ if(e.target.id==="clubModal")closeClubPicker();
+});
+
+document.getElementById("settingsModal").addEventListener("click",e=>{
+ if(e.target.id==="settingsModal")closeSettings();
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    closeClubPicker();
+    closeSettings();
+  }
+});
+
+window.addEventListener("load", () => {
+  renderSelections();
+  updateNextButton();
+});
+renderSelections();
+</script>
+</body>
+</html>
