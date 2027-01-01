@@ -32,13 +32,28 @@ background:#08111d;padding:20px;text-align:center">
   <div style="background:#111629;padding:25px;border-radius:14px">
     <h2>UNITED HQ MATCH</h2>
     <p>Play in horizontal layout.</p>
-    <button id="acceptLandscape" style="
-    background:#ed174c;color:white;border:0;
-    padding:16px;border-radius:8px;font-weight:900">
-      ACCEPT HORIZONTAL LAYOUT
-    </button>
+<button id="acceptLandscape" onclick="acceptLandscape()"
+style="background:#ed174c;color:white;border:0;padding:16px;border-radius:8px;font-weight:900;touch-action:manipulation;cursor:pointer">
+ACCEPT HORIZONTAL LAYOUT
+</button>
   </div>
   </div>
+  <script>
+function acceptLandscape(){
+  const gate = document.getElementById("orientationGate");
+
+  try {
+    const request = document.documentElement.requestFullscreen?.();
+    if(request) request.catch(()=>{});
+  } catch(e){}
+
+  try {
+    screen.orientation?.lock?.("landscape").catch(()=>{});
+  } catch(e){}
+
+  gate.style.display = "none";
+}
+  </script>
 <div id="loading">UNITED HQ 3D MATCH</div>
 <div id="game"></div>
 <div id="brand">UNITED HQ · MATCH ENGINE</div>
@@ -105,17 +120,7 @@ $("shoot").onclick=()=>{$("hint").textContent="Shooting and ball physics are nex
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 requestAnimationFrame(animate);$("loading").style.display="none";
 })();
-  document.getElementById("acceptLandscape").onclick = async () => {
-  try {
-    await document.documentElement.requestFullscreen();
-  } catch(e) {}
 
-  try {
-    await screen.orientation.lock("landscape");
-  } catch(e) {}
-
-  document.getElementById("orientationGate").style.display = "none";
-};
 </script>
 </body>
 </html>
