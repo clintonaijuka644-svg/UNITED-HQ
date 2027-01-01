@@ -3,446 +3,429 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<meta name="theme-color" content="#080a0e">
-<title>Football | Game Menu</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050607">
+<title>Football Game</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-
 <style>
 * {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
 }
 
-html,
-body {
-  width: 100%;
-  height: 100%;
-  min-height: 100%;
-  overflow: hidden;
-  font-family: Arial, Helvetica, sans-serif;
-  background: #050607;
-  color: #fff;
-}
-
-body {
-  min-height: 100dvh;
+html,body {
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:#050607;
+  color:white;
+  font-family:Inter,Arial,sans-serif;
 }
 
 .scene {
-  position: relative;
-  width: 100%;
-  height: 100dvh;
-  min-height: 100%;
-  overflow: hidden;
+  position:fixed;
+  inset:0;
   background:
-    linear-gradient(
-      90deg,
-      rgba(0,0,0,.88) 0%,
-      rgba(0,0,0,.58) 42%,
-      rgba(0,0,0,.12) 100%
-    ),
-    linear-gradient(
-      0deg,
-      rgba(0,0,0,.65),
-      transparent 45%
-    ),
+    linear-gradient(90deg,rgba(0,0,0,.88),rgba(0,0,0,.15)),
+    linear-gradient(0deg,rgba(0,0,0,.65),transparent 50%),
     url("https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=2000&q=90")
-    center center / cover no-repeat;
+    center/cover no-repeat;
 }
 
-/* TOP HEADER */
-
 .header {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  padding: 25px 6%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  z-index: 5;
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  padding:25px 6%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  z-index:5;
 }
 
 .logo {
-  font-size: 17px;
-  font-weight: 900;
-  letter-spacing: 4px;
-  text-transform: uppercase;
+  font-size:17px;
+  font-weight:900;
+  letter-spacing:4px;
 }
 
 .logo span {
-  color: #e6b84a;
+  color:#e6b84a;
 }
 
 .settings {
-  width: 43px;
-  height: 43px;
-  border: 1px solid rgba(255,255,255,.35);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  background: rgba(0,0,0,.25);
-  cursor: pointer;
+  width:43px;
+  height:43px;
+  border:1px solid rgba(255,255,255,.35);
+  border-radius:50%;
+  background:rgba(0,0,0,.3);
+  color:white;
+  cursor:pointer;
 }
 
-/* MAIN HERO */
-
 .content {
-  position: absolute;
-  top: 50%;
-  left: 8%;
-  transform: translateY(-50%);
-  width: 55%;
-  max-width: 700px;
-  z-index: 3;
+  position:absolute;
+  top:50%;
+  left:8%;
+  transform:translateY(-50%);
+  width:65%;
+  max-width:700px;
+  z-index:3;
 }
 
 .overline {
-  color: #e6b84a;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 5px;
-  margin-bottom: 18px;
+  color:#e6b84a;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:5px;
+  margin-bottom:18px;
 }
 
 h1 {
-  font-size: clamp(48px, 7vw, 100px);
-  line-height: .92;
-  font-weight: 1000;
-  letter-spacing: -4px;
-  text-transform: uppercase;
-  max-width: 750px;
+  font-size:clamp(48px,7vw,100px);
+  line-height:.92;
+  font-weight:900;
+  letter-spacing:-4px;
 }
 
 h1 span {
-  display: block;
-  color: #e6b84a;
+  display:block;
+  color:#e6b84a;
 }
 
 .subtitle {
-  margin-top: 22px;
-  max-width: 390px;
-  color: rgba(255,255,255,.72);
-  font-size: 14px;
-  line-height: 1.7;
-  letter-spacing: .5px;
+  margin-top:22px;
+  max-width:390px;
+  color:rgba(255,255,255,.75);
+  font-size:14px;
+  line-height:1.7;
 }
-
-/* PLAY BUTTON */
 
 .play {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 15px;
-  margin-top: 35px;
-  padding: 17px 35px;
-  min-width: 190px;
-  background: #e6b84a;
-  color: #111;
-  border: none;
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: 900;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: .25s ease;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:15px;
+  margin-top:35px;
+  padding:17px 35px;
+  min-width:190px;
+  border:0;
+  background:#e6b84a;
+  color:#111;
+  font-size:13px;
+  font-weight:900;
+  letter-spacing:2px;
+  cursor:pointer;
 }
 
-.play:hover {
-  background: #fff;
-  transform: translateY(-3px);
+.play:active {
+  transform:scale(.97);
 }
-
-.play i {
-  font-size: 15px;
-}
-
-/* BOTTOM NAVIGATION */
 
 .navigation {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  padding: 20px 6%;
-  display: flex;
-  align-items: center;
-  gap: 38px;
-  background: linear-gradient(
-    0deg,
-    rgba(0,0,0,.85),
-    transparent
-  );
-  z-index: 4;
+  position:absolute;
+  bottom:0;
+  left:0;
+  width:100%;
+  padding:20px 6%;
+  display:flex;
+  gap:38px;
+  align-items:center;
+  background:linear-gradient(0deg,rgba(0,0,0,.85),transparent);
+  z-index:4;
 }
 
 .nav-item {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: rgba(255,255,255,.65);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 2px;
-  text-decoration: none;
-  text-transform: uppercase;
-  transition: .2s;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  border:0;
+  background:transparent;
+  color:rgba(255,255,255,.7);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:2px;
+  cursor:pointer;
 }
 
 .nav-item:hover {
-  color: #e6b84a;
-}
-
-.nav-item i {
-  font-size: 15px;
+  color:#e6b84a;
 }
 
 .bottom-right {
-  position: absolute;
-  right: 6%;
-  bottom: 25px;
-  color: rgba(255,255,255,.5);
-  font-size: 9px;
-  letter-spacing: 3px;
-  z-index: 5;
+  position:absolute;
+  right:6%;
+  bottom:25px;
+  color:rgba(255,255,255,.5);
+  font-size:9px;
+  letter-spacing:3px;
+  z-index:5;
 }
 
-/* MODAL */
-
 .modal {
-  position: fixed;
-  inset: 0;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(0,0,0,.85);
-  z-index: 20;
+  position:fixed;
+  inset:0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:rgba(0,0,0,.85);
+  z-index:20;
 }
 
 .modal.show {
-  display: flex;
+  display:flex;
 }
 
 .modal-box {
-  width: 100%;
-  max-width: 420px;
-  padding: 35px;
-  text-align: center;
-  background: #111;
-  border: 1px solid rgba(230,184,74,.35);
+  width:100%;
+  max-width:420px;
+  padding:35px;
+  text-align:center;
+  background:#111;
+  border:1px solid rgba(230,184,74,.35);
 }
 
 .modal-box h2 {
-  margin-bottom: 12px;
-  color: #e6b84a;
-  font-size: 23px;
+  color:#e6b84a;
+  margin-bottom:12px;
 }
 
 .modal-box p {
-  color: #aaa;
-  font-size: 13px;
-  line-height: 1.6;
+  color:#aaa;
+  font-size:13px;
+  line-height:1.6;
 }
 
 .close {
-  margin-top: 22px;
-  padding: 12px 25px;
-  border: 0;
-  background: #e6b84a;
-  color: #111;
-  font-weight: 800;
-  cursor: pointer;
+  margin-top:22px;
+  padding:12px 25px;
+  border:0;
+  background:#e6b84a;
+  color:#111;
+  font-weight:800;
 }
 
 /* LANDSCAPE PHONE */
 
-@media (orientation: landscape) and (max-height: 500px) {
+@media (orientation:landscape) and (max-height:500px) {
   .header {
-    padding: 13px 5%;
+    padding:12px 5%;
   }
 
   .logo {
-    font-size: 13px;
+    font-size:13px;
   }
 
   .settings {
-    width: 34px;
-    height: 34px;
+    width:34px;
+    height:34px;
   }
 
   .content {
-    left: 7%;
-    width: 65%;
+    left:7%;
   }
 
   .overline {
-    margin-bottom: 10px;
-    font-size: 9px;
+    font-size:9px;
+    margin-bottom:10px;
   }
 
   h1 {
-    font-size: clamp(38px, 7vw, 65px);
-    letter-spacing: -2px;
+    font-size:clamp(38px,7vw,65px);
+    letter-spacing:-2px;
   }
 
   .subtitle {
-    margin-top: 12px;
-    font-size: 11px;
+    margin-top:12px;
+    font-size:11px;
   }
 
   .play {
-    margin-top: 18px;
-    padding: 12px 25px;
-    min-width: 150px;
-    font-size: 10px;
+    margin-top:18px;
+    padding:12px 25px;
+    min-width:150px;
+    font-size:10px;
   }
 
   .navigation {
-    padding: 13px 5%;
-    gap: 25px;
+    padding:13px 5%;
+    gap:25px;
   }
 
   .nav-item {
-    font-size: 8px;
+    font-size:8px;
   }
 
   .bottom-right {
-    bottom: 17px;
-    right: 5%;
-    font-size: 8px;
+    bottom:17px;
+    right:5%;
+    font-size:8px;
   }
 }
 
-/* PORTRAIT ROTATION PROMPT */
+/* PORTRAIT ROTATION SCREEN */
 
-@media (orientation: portrait) {
-  body::before {
-    content: "↻\A ROTATE YOUR DEVICE\A\A Turn your phone sideways to enter the game.";
-    white-space: pre-line;
-    position: fixed;
-    inset: 0;
-    z-index: 99999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 30px;
-    background: #050607;
-    color: white;
-    text-align: center;
-    font-size: 17px;
-    font-weight: 800;
-    line-height: 2;
-    letter-spacing: 2px;
-  }
-}
- </style>
- <script>
-async function enterLandscape() {
-  try {
-    if (screen.orientation &&
-        screen.orientation.lock) {
-      await screen.orientation.lock("landscape");
-    }
-  } catch (error) {
-    console.log("Landscape lock unavailable");
-  }
+.rotate-screen {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  background:#050607;
+  color:white;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  text-align:center;
+  padding:25px;
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  document.addEventListener("click", enterLandscape, { once: true });
-});
- </script>
+.rotate-icon {
+  font-size:48px;
+  color:#e6b84a;
+  margin-bottom:22px;
+}
+
+.rotate-screen h2 {
+  font-size:20px;
+  letter-spacing:2px;
+  margin-bottom:12px;
+}
+
+.rotate-screen p {
+  color:#aaa;
+  font-size:13px;
+  line-height:1.6;
+  margin-bottom:25px;
+}
+
+.rotate-screen button {
+  padding:15px 24px;
+  border:0;
+  background:#e6b84a;
+  color:#111;
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+@media (orientation:portrait) {
+  .rotate-screen {
+    display:flex;
+  }
+}
+</style>
 </head>
 
 <body>
 
 <div class="scene"></div>
 
+<div class="rotate-screen">
+  <div class="rotate-icon">↻</div>
+  <h2>ROTATE YOUR DEVICE</h2>
+  <p>Turn your phone sideways for the full football experience.</p>
+  <button onclick="enterLandscape()">ENTER LANDSCAPE</button>
+</div>
+
 <header class="header">
- <div class="logo">FOOTBALL <span>GAME</span></div>
- <button class="settings" onclick="openModal('SETTINGS','Game settings will be available here.')">
-  <i class="fa-solid fa-gear"></i>
- </button>
+  <div class="logo">FOOTBALL <span>GAME</span></div>
+  <button class="settings" onclick="openModal('SETTINGS','Game settings will be available here.')">
+    <i class="fa-solid fa-gear"></i>
+  </button>
 </header>
 
 <main class="content">
+  <div class="overline">THE BEAUTIFUL GAME</div>
 
- <div class="overline">THE BEAUTIFUL GAME</div>
+  <h1>
+    OWN<br>
+    <span>THE GAME.</span>
+  </h1>
 
- <h1>
-  OWN<br>
-  <span>THE GAME.</span>
- </h1>
+  <p class="subtitle">
+    BUILD YOUR TEAM. DEFINE YOUR STYLE.<br>
+    TAKE YOUR PLACE ON THE PITCH.
+  </p>
 
- <p class="subtitle">
-  BUILD YOUR TEAM. DEFINE YOUR STYLE.<br>
-  TAKE YOUR PLACE ON THE PITCH.
- </p>
-
- <button class="play" onclick="openSquad()">
-  PLAY NOW <i class="fa-solid fa-arrow-right"></i>
- </button>
-
+  <button class="play" onclick="openSquad()">
+    PLAY NOW <i class="fa-solid fa-arrow-right"></i>
+  </button>
 </main>
 
 <nav class="navigation">
+  <button class="nav-item" onclick="openPage('football-squad.html')">
+    <i class="fa-solid fa-users"></i> SQUAD
+  </button>
 
- <button class="nav-item" onclick="openPage('football-squad.html')">
-  <i class="fa-solid fa-users"></i> SQUAD
- </button>
+  <button class="nav-item" onclick="openModal('COMPETITIONS','Football competitions will be available here.')">
+    <i class="fa-solid fa-trophy"></i> COMPETITIONS
+  </button>
 
- <button class="nav-item" onclick="openModal('COMPETITIONS','Football competitions will be available here.')">
-  <i class="fa-solid fa-trophy"></i> COMPETITIONS
- </button>
-
- <button class="nav-item" onclick="openModal('TRAINING','Training mode will be available here.')">
-  <i class="fa-solid fa-futbol"></i> TRAINING
- </button>
-
+  <button class="nav-item" onclick="openModal('TRAINING','Training mode will be available here.')">
+    <i class="fa-solid fa-futbol"></i> TRAINING
+  </button>
 </nav>
 
 <div class="bottom-right">FOOTBALL IS MORE THAN A GAME</div>
 
 <div class="modal" id="modal">
- <div class="modal-box">
-  <h2 id="modalTitle"></h2>
-  <p id="modalText"></p>
-  <button class="close" onclick="closeModal()">CLOSE</button>
- </div>
+  <div class="modal-box">
+    <h2 id="modalTitle"></h2>
+    <p id="modalText"></p>
+    <button class="close" onclick="closeModal()">CLOSE</button>
+  </div>
 </div>
 
 <script>
-function openSquad(){
- window.location.href="football-squad.html";
+async function enterLandscape() {
+  try {
+    if (!document.fullscreenElement &&
+        document.documentElement.requestFullscreen) {
+      await document.documentElement.requestFullscreen();
+    }
+  } catch(error) {
+    console.log("Fullscreen unavailable", error);
+  }
+
+  try {
+    if (screen.orientation &&
+        screen.orientation.lock) {
+      await screen.orientation.lock("landscape");
+    }
+  } catch(error) {
+    console.log("Landscape lock unavailable", error);
+  }
 }
 
-function openPage(page){
- window.location.href=page;
+async function openSquad() {
+  await enterLandscape();
+
+  setTimeout(() => {
+    window.location.href = "football-squad.html";
+  }, 300);
 }
 
-function openModal(title,message){
- document.getElementById("modalTitle").textContent=title;
- document.getElementById("modalText").textContent=message;
- document.getElementById("modal").classList.add("show");
+function openPage(page) {
+  window.location.href = page;
 }
 
-function closeModal(){
- document.getElementById("modal").classList.remove("show");
+function openModal(title,message) {
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalText").textContent = message;
+  document.getElementById("modal").classList.add("show");
 }
 
-document.getElementById("modal").addEventListener("click",e=>{
- if(e.target.id==="modal")closeModal();
+function closeModal() {
+  document.getElementById("modal").classList.remove("show");
+}
+
+document.getElementById("modal").addEventListener("click",e => {
+  if(e.target.id === "modal") closeModal();
 });
 </script>
 
