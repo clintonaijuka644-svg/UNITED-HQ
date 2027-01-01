@@ -1,0 +1,386 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050607">
+<title>Select League | Football Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#050607;color:#fff;font-family:Inter,Arial,sans-serif}
+:root{--gold:#e6b84a}
+.app{height:100dvh;display:flex;flex-direction:column}
+.topbar{height:60px;flex:0 0 60px;display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;padding:0 25px;border-bottom:1px solid #242424;background:#080909}
+.back,.settings{width:36px;height:36px;border:1px solid #383838;border-radius:50%;background:#111;color:#fff;cursor:pointer}
+.back{justify-self:start}
+.settings{justify-self:end}
+.heading{text-align:center;font-size:15px;font-weight:900;letter-spacing:4px}
+.heading span{color:var(--gold)}
+.workspace{display:flex;min-height:0;flex:1}
+.sidebar{width:205px;flex:0 0 205px;background:#0b0c0d;border-right:1px solid #242424;overflow-y:auto;padding:14px 10px}
+.side-label{font-size:9px;letter-spacing:2px;color:#666;font-weight:800;padding:5px 10px 12px}
+.category{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:11px 9px;margin:2px 0;border:0;border-left:2px solid transparent;background:transparent;color:#aaa;font:600 11px Inter;cursor:pointer}
+.category i{width:15px;color:#777;text-align:center}
+.category.active{background:#1a1710;color:var(--gold);border-left-color:var(--gold)}
+.category.active i{color:var(--gold)}
+.main{min-width:0;flex:1;display:flex;flex-direction:column;overflow:hidden}
+.main-head{padding:18px 24px 12px;display:flex;align-items:end;justify-content:space-between;gap:15px}
+.kicker{color:var(--gold);font-size:9px;font-weight:800;letter-spacing:3px;margin-bottom:7px}
+.category-title{font-size:clamp(17px,2.4vw,25px);font-weight:900}
+.helper{font-size:10px;color:#777;margin-top:6px}
+.count{font-size:10px;color:#777;white-space:nowrap}
+.grid-scroll{flex:1;overflow-y:auto;padding:4px 24px 20px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.league-card{position:relative;min-height:95px;border:1px solid #292929;background:linear-gradient(145deg,#151617,#0d0e0f);display:flex;align-items:center;gap:12px;padding:12px;color:#fff;text-align:left;cursor:pointer}
+.league-card.selected{border:1px solid var(--gold);background:linear-gradient(145deg,#282113,#13110c)}
+.logo-wrap{width:50px;height:54px;flex:0 0 50px;display:grid;place-items:center;background:#fff;border-radius:5px;padding:5px}
+.logo-wrap img{width:100%;height:100%;object-fit:contain}
+.logo-fallback{color:#161616;font-weight:900;font-size:11px;text-align:center;line-height:1.1}
+.card-copy{min-width:0}
+.league-name{font-size:clamp(10px,1.1vw,13px);font-weight:800;line-height:1.35}
+.league-type{font-size:8px;letter-spacing:1px;color:#777;margin-top:7px;text-transform:uppercase}
+.tick{position:absolute;right:8px;top:8px;width:18px;height:18px;border:1px solid #555;border-radius:50%;display:grid;place-items:center;color:transparent;font-size:9px}
+.selected .tick{background:var(--gold);border-color:var(--gold);color:#111}
+.footer{height:62px;flex:0 0 62px;border-top:1px solid #242424;background:#090a0a;display:flex;align-items:center;justify-content:space-between;padding:0 24px;gap:15px}
+.selection-label{font-size:8px;color:#777;letter-spacing:2px;font-weight:800;margin-bottom:5px}
+.selection-name{font-size:11px;color:#ddd;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55vw}
+.next{height:40px;min-width:120px;padding:0 18px;border:0;background:var(--gold);color:#111;font-size:11px;font-weight:900;letter-spacing:2px;cursor:pointer}
+.next:disabled{background:#292929;color:#666;cursor:not-allowed}
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.88);z-index:20}
+.modal.show{display:flex}
+.modal-box{width:100%;max-width:430px;padding:27px;background:#111;border:1px solid rgba(230,184,74,.4)}
+.modal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-box h2{color:var(--gold);font-size:17px;letter-spacing:2px}
+.close-icon{border:0;background:transparent;color:#aaa;font-size:20px}
+.setting-label{display:block;margin:17px 0 9px;color:#ddd;font-size:10px;font-weight:800;letter-spacing:2px}
+.setting-select{width:100%;padding:13px;background:#1d1d1d;color:#fff;border:1px solid #444;font:inherit;font-size:12px}
+.save-settings{width:100%;margin-top:22px;padding:13px;border:0;background:var(--gold);color:#111;font-weight:900;letter-spacing:2px}
+.saved-note{min-height:16px;margin-top:10px;color:var(--gold);font-size:10px;text-align:center}
+.rotate-screen{display:none;position:fixed;inset:0;z-index:99999;background:#050607;color:#fff;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:25px}
+.rotate-icon{font-size:43px;color:var(--gold);margin-bottom:18px}
+.rotate-screen h2{font-size:18px;letter-spacing:2px;margin-bottom:10px}
+.rotate-screen p{color:#aaa;font-size:12px;line-height:1.6;margin-bottom:20px}
+.rotate-screen button{padding:13px 22px;border:0;background:var(--gold);color:#111;font-weight:900}
+@media(max-height:500px){
+.topbar{height:47px;flex-basis:47px;padding:0 17px}
+.back,.settings{width:30px;height:30px}
+.heading{font-size:12px}
+.sidebar{width:178px;flex-basis:178px;padding:8px 7px}
+.category{padding:8px;font-size:10px}
+.main-head{padding:10px 18px 7px}
+.grid-scroll{padding:3px 18px 15px}
+.grid{gap:8px}
+.league-card{min-height:73px;padding:8px;gap:9px}
+.logo-wrap{width:40px;height:44px;flex-basis:40px}
+.league-type{margin-top:4px;font-size:7px}
+.footer{height:50px;flex-basis:50px;padding:0 18px}
+.next{height:34px}
+.modal-box{padding:20px}
+}
+@media(max-width:620px){
+.sidebar{width:145px;flex-basis:145px}
+.category{font-size:9px;gap:7px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(orientation:portrait){.rotate-screen{display:flex}}
+</style>
+</head>
+
+<body>
+
+<div class="rotate-screen">
+ <div class="rotate-icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
+ <h2>ROTATE YOUR DEVICE</h2>
+ <p>Turn your phone sideways for the full football experience.</p>
+ <button onclick="enterLandscape()">ENTER LANDSCAPE</button>
+</div>
+
+<div class="app">
+
+<header class="topbar">
+ <button class="back" onclick="history.back()" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button>
+ <div class="heading">SELECT <span>LEAGUE</span></div>
+ <button class="settings" onclick="openSettings()" aria-label="Settings"><i class="fa-solid fa-gear"></i></button>
+</header>
+
+<div class="workspace">
+
+<aside class="sidebar">
+ <div class="side-label">COMPETITIONS</div>
+ <nav id="categoryNav"></nav>
+</aside>
+
+<main class="main">
+ <div class="main-head">
+  <div>
+   <div class="kicker">CHOOSE YOUR BATTLEGROUND</div>
+   <h1 class="category-title" id="categoryTitle">European Leagues</h1>
+   <p class="helper">Select one competition to continue.</p>
+  </div>
+  <div class="count" id="competitionCount"></div>
+ </div>
+ <div class="grid-scroll">
+  <div class="grid" id="leagueGrid"></div>
+ </div>
+</main>
+
+</div>
+
+<footer class="footer">
+ <div class="selection">
+  <div class="selection-label">YOUR SELECTION</div>
+  <div class="selection-name" id="selectedName">NO COMPETITION SELECTED</div>
+ </div>
+ <button class="next" id="nextButton" disabled onclick="continueToTeams()">NEXT <i class="fa-solid fa-arrow-right"></i></button>
+</footer>
+
+</div>
+
+<div class="modal" id="settingsModal">
+ <div class="modal-box">
+  <div class="modal-top">
+   <h2>GAME SETTINGS</h2>
+   <button class="close-icon" onclick="closeSettings()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <label class="setting-label" for="gameMode">GAME MODE</label>
+  <select class="setting-select" id="gameMode">
+   <option value="standard">Standard Match</option>
+   <option value="quick">Quick Match</option>
+   <option value="tournament">Tournament</option>
+  </select>
+  <button class="save-settings" onclick="saveSettings()">SAVE SETTINGS</button>
+  <div class="saved-note" id="savedNote"></div>
+ </div>
+</div>
+
+<script>
+const logoBase="https://media.api-sports.io/football/leagues/";
+
+const categories=[
+{
+id:"europe",name:"European Leagues",icon:"fa-earth-europe",
+items:[
+["Premier League","England","39","EPL"],
+["La Liga","Spain","140","LL"],
+["Serie A","Italy","135","SA"],
+["Bundesliga","Germany","78","BL"],
+["Ligue 1","France","61","L1"],
+["Eredivisie","Netherlands","88","ERE"],
+["Primeira Liga","Portugal","94","PL"],
+["Süper Lig","Türkiye","203","SL"],
+["Belgian Pro League","Belgium","144","BPL"],
+["Scottish Premiership","Scotland","179","SP"],
+["Austrian Bundesliga","Austria","218","ABL"],
+["Swiss Super League","Switzerland","207","SSL"],
+["Greek Super League","Greece","197","GSL"],
+["Danish Superliga","Denmark","119","DS"],
+["Norwegian Eliteserien","Norway","103","NE"],
+["Swedish Allsvenskan","Sweden","113","ALL"],
+["Polish Ekstraklasa","Poland","106","EK"]
+]},
+{
+id:"eurocups",name:"European Cups",icon:"fa-trophy",
+items:[
+["UEFA Champions League","Europe","2","UCL"],
+["UEFA Europa League","Europe","3","UEL"],
+["UEFA Conference League","Europe","848","UECL"],
+["UEFA Super Cup","Europe","531","USC"],
+["FA Cup","England","45","FA"],
+["EFL Cup","England","48","EFL"],
+["Copa del Rey","Spain","143","CDR"],
+["Coppa Italia","Italy","137","CI"],
+["DFB Pokal","Germany","81","DFB"],
+["Coupe de France","France","66","CDF"]
+]},
+{
+id:"africa",name:"African Leagues",icon:"fa-earth-africa",
+items:[
+["Egyptian Premier League","Egypt","233","EGY"],
+["South African Premiership","South Africa","288","PSL"],
+["Botola Pro","Morocco","200","BOT"],
+["Algerian Ligue 1","Algeria","186","ALG"],
+["Uganda Premier League","Uganda","","UPL"],
+["Tanzania Premier League","Tanzania","","TPL"],
+["Kenyan Premier League","Kenya","","KPL"],
+["Ghana Premier League","Ghana","","GPL"],
+["Nigeria NPFL","Nigeria","","NPFL"],
+["Tunisian Ligue 1","Tunisia","","TL1"]
+]},
+{
+id:"africacups",name:"African Cups",icon:"fa-medal",
+items:[
+["CAF Champions League","Africa","12","CAF CL"],
+["CAF Confederation Cup","Africa","13","CAF CC"],
+["CAF Super Cup","Africa","","CAF SC"]
+]},
+{
+id:"international",name:"International Tournaments",icon:"fa-flag",
+items:[
+["FIFA World Cup","International","1","WORLD"],
+["Africa Cup of Nations","Africa","6","AFCON"],
+["UEFA European Championship","Europe","4","EURO"],
+["Copa América","South America","9","CA"],
+["AFC Asian Cup","Asia","","AFC"],
+["CONCACAF Gold Cup","North America","22","GOLD"],
+["FIFA Club World Cup","International","15","CWC"],
+["Olympic Football","International","","OLY"]
+]},
+{
+id:"asia",name:"Asian Leagues",icon:"fa-earth-asia",
+items:[
+["Saudi Pro League","Saudi Arabia","307","SPL"],
+["J1 League","Japan","98","J1"],
+["K League 1","South Korea","292","K1"],
+["UAE Pro League","UAE","","UAE"],
+["Qatar Stars League","Qatar","","QSL"],
+["Indian Super League","India","323","ISL"],
+["Chinese Super League","China","169","CSL"],
+["Iran Pro League","Iran","290","IPL"]
+]},
+{
+id:"asia-cups",name:"Asian Competitions",icon:"fa-star",
+items:[
+["AFC Champions League Elite","Asia","17","ACLE"],
+["AFC Champions League Two","Asia","","ACL2"],
+["AFC Cup","Asia","","AFC CUP"]
+]},
+{
+id:"northamerica",name:"North American Leagues",icon:"fa-earth-americas",
+items:[
+["Major League Soccer","USA","253","MLS"],
+["Liga MX","Mexico","262","LIGA MX"],
+["Canadian Premier League","Canada","","CPL"]
+]},
+{
+id:"southamerica",name:"South American Leagues",icon:"fa-earth-americas",
+items:[
+["Brazilian Série A","Brazil","71","BR A"],
+["Argentine Primera División","Argentina","128","ARG"],
+["Chilean Primera División","Chile","265","CHI"],
+["Colombian Primera A","Colombia","239","COL"],
+["Uruguayan Primera División","Uruguay","268","URU"]
+]},
+{
+id:"other",name:"Other Competitions",icon:"fa-globe",
+items:[
+["Australian A-League","Australia","188","A-LEAGUE"],
+["International Friendlies","International","10","FRIENDLY"]
+]}
+];
+
+let activeCategory="europe";
+let selected=JSON.parse(localStorage.getItem("footballSelectedCompetition")||"null");
+
+function renderNav(){
+ const nav=document.getElementById("categoryNav");
+ nav.innerHTML=categories.map(c=>`
+ <button class="category ${c.id===activeCategory?"active":""}" onclick="showCategory('${c.id}')">
+ <i class="fa-solid ${c.icon}"></i><span>${c.name}</span>
+ </button>`).join("");
+}
+
+function renderGrid(){
+ const category=categories.find(c=>c.id===activeCategory);
+ document.getElementById("categoryTitle").textContent=category.name;
+ document.getElementById("competitionCount").textContent=category.items.length+" COMPETITIONS";
+
+ document.getElementById("leagueGrid").innerHTML=category.items.map((item,index)=>{
+  const id=category.id+"-"+index;
+  const isSelected=selected&&selected.id===id;
+  const hasLogo=!!item[2];
+  const logo=hasLogo?logoBase+item[2]+".png":"";
+
+  return `
+  <button class="league-card ${isSelected?"selected":""}" onclick="selectCompetition('${id}')">
+   <span class="logo-wrap">
+    ${hasLogo?`<img src="${logo}" alt="${item[0]} logo" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">`:""}
+    <span class="logo-fallback" style="display:${hasLogo?"none":"block"}">${item[3]}</span>
+   </span>
+   <span class="card-copy">
+    <span class="league-name">${item[0]}</span>
+    <span class="league-type">${item[1]}</span>
+   </span>
+   <span class="tick"><i class="fa-solid fa-check"></i></span>
+  </button>`;
+ }).join("");
+}
+
+function showCategory(id){
+ activeCategory=id;
+ renderNav();
+ renderGrid();
+}
+
+function selectCompetition(id){
+ const category=categories.find(c=>c.id===activeCategory);
+ const index=Number(id.split("-").pop());
+ const item=category.items[index];
+
+ selected={
+  id,
+  name:item[0],
+  region:item[1],
+  logoId:item[2]
+ };
+
+ localStorage.setItem("footballSelectedCompetition",JSON.stringify(selected));
+ updateSelection();
+ renderGrid();
+}
+
+function updateSelection(){
+ document.getElementById("selectedName").textContent=
+ selected?selected.name.toUpperCase():"NO COMPETITION SELECTED";
+ document.getElementById("nextButton").disabled=!selected;
+}
+
+function continueToTeams(){
+ if(!selected)return;
+ window.location.href="football-teams.html";
+}
+
+async function enterLandscape(){
+ try{
+  if(!document.fullscreenElement&&document.documentElement.requestFullscreen)
+   await document.documentElement.requestFullscreen();
+ }catch(e){}
+ try{
+  if(screen.orientation&&screen.orientation.lock)
+   await screen.orientation.lock("landscape");
+ }catch(e){}
+}
+
+function openSettings(){
+ document.getElementById("gameMode").value=
+ localStorage.getItem("footballGameMode")||"standard";
+ document.getElementById("savedNote").textContent="";
+ document.getElementById("settingsModal").classList.add("show");
+}
+
+function closeSettings(){
+ document.getElementById("settingsModal").classList.remove("show");
+}
+
+function saveSettings(){
+ localStorage.setItem("footballGameMode",document.getElementById("gameMode").value);
+ document.getElementById("savedNote").textContent="SETTINGS SAVED";
+}
+
+document.getElementById("settingsModal").addEventListener("click",e=>{
+ if(e.target.id==="settingsModal")closeSettings();
+});
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape")closeSettings();
+});
+
+renderNav();
+renderGrid();
+updateSelection();
+</script>
+</body>
+</html>
