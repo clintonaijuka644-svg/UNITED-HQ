@@ -117,7 +117,7 @@ const rowsAway=[[42,[-20,-7,7,20]],[25,[-25,-9,9,25]],[8,[-25,-9,9,25]],[-16,[0]
 const ball=new THREE.Mesh(new THREE.SphereGeometry(.72,18,14),ballMat);ball.position.set(0,.8,0);ball.castShadow=true;scene.add(ball);
 const ballMark=new THREE.Mesh(new THREE.CircleGeometry(.75,20),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.25}));ballMark.rotation.x=-Math.PI/2;ballMark.position.set(0,.04,0);scene.add(ballMark);
 const state={x:0,z:7,dx:0,dz:0};const keys={};const buttons={up:"ArrowUp",down:"ArrowDown",left:"ArrowLeft",right:"ArrowRight"};
-Object.addEventListener("keydown",e=>{keys[e.key]=true});Object.addEventListener("keyup",e=>{keys[e.key]=false});
+window.addEventListener("keydown",e=>{keys[e.key]=true});window.addEventListener("keyup",e=>{keys[e.key]=false});
 for(const [id,key] of Object.entries(buttons)){const el=$(id);el.addEventListener("pointerdown",e=>{e.preventDefault();keys[key]=true;el.setPointerCapture(e.pointerId)});["pointerup","pointercancel","lostpointercapture"].forEach(ev=>el.addEventListener(ev,()=>keys[key]=false))}
 let elapsed=0,last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;elapsed+=dt;
 let mx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),mz=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);const l=Math.hypot(mx,mz)||1;mx/=l;mz/=l;
