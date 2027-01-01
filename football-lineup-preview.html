@@ -35,9 +35,25 @@
 .players-layer{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:1.5% 8%}
 .line{display:flex;align-items:center;justify-content:space-around;gap:3px;min-height:0}
 .line.attack{height:24%}.line.mid{height:24%}.line.def{height:24%}.line.keeper{height:18%;justify-content:center}
-.player{position:relative;width:clamp(57px,8.1vw,105px);height:100%;max-height:clamp(75px,15vh,130px);min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
-.player-card{position:relative;cursor:default;touch-action:none;}width:100%;height:calc(100% - 19px);max-height:112px;min-height:52px;background:linear-gradient(145deg,#f4d88b,#b88a36 60%,#765321);border:1px solid #f7df9b;clip-path:polygon(0 0,100% 0,100% 82%,50% 100%,0 82%);box-shadow:0 3px 7px #0008;overflow:hidden}
-.player-card img{width:100%;height:100%;object-fit:cover;object-position:center top}
+
+ .player{position:relative;width:clamp(57px,8.1vw,105px);height:100%;max-height:clamp(75px,15vh,130px);min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.player-card{
+  position:relative;
+  cursor:default;
+  touch-action:none;
+  width:100%;
+  height:calc(100% - 19px);
+  max-height:112px;
+  min-height:52px;
+  background:linear-gradient(145deg,#f4d88b,#b88a36 60%,#765321);
+  border:1px solid #f7df9b;
+  clip-path:polygon(0 0,100% 0,100% 82%,50% 100%,0 82%);
+  box-shadow:0 3px 7px #0008;
+  overflow:hidden;
+  flex:1 1 auto;
+}
+ 
+ .player-card img{width:100%;height:100%;object-fit:cover;object-position:center top}
 .player-card .placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#29314d;font-size:28px;background:linear-gradient(145deg,#e6e8ee,#9da8c3)}
 .ovr{position:absolute;top:2px;right:2px;background:#fff;color:#151827;padding:2px 4px;font-size:clamp(9px,1vw,13px);font-weight:900}
 .pos{position:absolute;right:2px;top:23px;background:#00a8a0;color:white;padding:2px 4px;font-size:8px;font-weight:900}
@@ -56,8 +72,28 @@
 .bottom-left,.bottom-right{position:absolute;bottom:3vh;height:9vh;min-height:42px;max-height:65px;display:flex;align-items:center;justify-content:center;border:2px solid #555;box-shadow:0 5px 15px #0006}
 .bottom-left{left:8.2%;width:16.5%;background:#24272c;color:white;font-size:clamp(22px,2.3vw,32px)}
 .bottom-right{right:8.2%;width:16.5%;background:linear-gradient(110deg,#ef0047,#ff285d);border-color:#ff8ba8;color:white;font-size:clamp(22px,2.3vw,32px)}
-.drag-ghost{position:fixed;z-index:200;pointer-events:none;width:72px;height:96px;opacity:.92;transform:translate(-50%,-50%) scale(1.06);filter:drop-shadow(0 8px 12px #000b)}.sub-card.dragging{opacity:.35}.player-card.drop-target,.sub-card.drop-target{outline:3px solid #35e68a;outline-offset:2px}.status{position:absolute;left:50%;bottom:.5vh;transform:translateX(-50%);font-size:9px;color:#d6daeb;white-space:nowrap;max-width:60%;overflow:hidden;text-overflow:ellipsis}
-.rotate{display:none;position:fixed;inset:0;z-index:99;background:#090d19;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px}
+
+.drag-ghost{
+  position:fixed;
+  z-index:200;
+  pointer-events:none;
+  width:54px;
+  height:72px;
+  opacity:.9;
+  transform:translate(-50%,-50%);
+  filter:drop-shadow(0 4px 6px #0008);
+  clip-path:polygon(0 0,100% 0,100% 82%,50% 100%,0 82%);
+  overflow:hidden;
+}
+
+.drag-ghost img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center top;
+}
+ 
+ .rotate{display:none;position:fixed;inset:0;z-index:99;background:#090d19;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px}
 .rotate i{font-size:40px;margin-bottom:15px;color:#f22a5c}.rotate h2{font-size:17px;letter-spacing:2px}.rotate p{font-size:11px;color:#aaa;margin:10px 0 18px}.rotate button{padding:12px 20px;background:#f22a5c;color:white;border:0;font-weight:900}
 @media(orientation:portrait){.rotate{display:flex}}
 @media(max-height:520px){.main{padding-top:2vh;padding-bottom:13vh;gap:8px}.left{gap:6px}.tools{gap:6px}.tool{height:calc((100% - 18px)/4)}.club-head{min-height:60px}.sub-title{height:30px;flex-basis:30px}.sub-grid{padding:5px;gap:5px}.player{max-height:100px}.bottom-left,.bottom-right{bottom:2vh}}
