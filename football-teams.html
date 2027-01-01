@@ -32,6 +32,7 @@ html,body{
 button{font-family:inherit}
 
 .app{
+ width:100%;
  height:100dvh;
  display:flex;
  flex-direction:column;
@@ -70,57 +71,16 @@ button{font-family:inherit}
 
 .heading span{color:var(--gold)}
 
-.league-strip{
- height:32px;
- flex:0 0 32px;
- display:flex;
- align-items:center;
- justify-content:center;
- gap:8px;
- background:#0c0d0e;
- border-bottom:1px solid #202223;
- color:#aaa;
- font-size:10px;
- letter-spacing:1px;
-}
-
-.league-strip strong{color:var(--gold)}
-
 .content{
  flex:1;
  min-height:0;
  display:flex;
- flex-direction:column;
  align-items:center;
  justify-content:center;
- padding:12px 4vw;
+ padding:20px 4vw;
 }
 
-.intro{
- text-align:center;
- margin-bottom:22px;
-}
-
-.kicker{
- font-size:9px;
- color:var(--gold);
- font-weight:800;
- letter-spacing:3px;
- margin-bottom:6px;
-}
-
-.intro h1{
- font-size:clamp(18px,2.3vw,25px);
- font-weight:900;
-}
-
-.intro p{
- font-size:10px;
- color:#777;
- margin-top:6px;
-}
-
-/* FOUR CARDS IN ONE HORIZONTAL ROW */
+/* FOUR CARDS: ONE ROW, FOUR COLUMNS */
 
 .cards{
  width:min(100%,1100px);
@@ -130,7 +90,6 @@ button{font-family:inherit}
 }
 
 .card{
- position:relative;
  width:100%;
  aspect-ratio:1.15/1;
  min-width:0;
@@ -138,7 +97,7 @@ button{font-family:inherit}
  flex-direction:column;
  align-items:center;
  justify-content:center;
- gap:13px;
+ gap:12px;
  padding:12px;
  background:linear-gradient(145deg,#17191a,#0b0d0e);
  border:1px solid #303233;
@@ -148,9 +107,7 @@ button{font-family:inherit}
  transition:border-color .2s,background .2s;
 }
 
-.card:hover{
- border-color:var(--gold);
-}
+.card:active{border-color:var(--gold)}
 
 .card.selected{
  border-color:#a98737;
@@ -158,7 +115,7 @@ button{font-family:inherit}
 }
 
 .plus{
- font-size:38px;
+ font-size:48px;
  font-weight:300;
  color:var(--gold);
  line-height:1;
@@ -167,8 +124,8 @@ button{font-family:inherit}
 .card img{
  width:65%;
  height:65%;
- max-width:105px;
- max-height:105px;
+ max-width:110px;
+ max-height:110px;
  object-fit:contain;
 }
 
@@ -179,54 +136,6 @@ button{font-family:inherit}
  text-align:center;
  line-height:1.35;
  overflow-wrap:anywhere;
-}
-
-.card-index{
- position:absolute;
- top:9px;
- left:10px;
- color:#696969;
- font-size:9px;
- letter-spacing:1px;
-}
-
-.footer{
- height:55px;
- flex:0 0 55px;
- border-top:1px solid var(--line);
- background:#090a0a;
- display:flex;
- align-items:center;
- justify-content:space-between;
- padding:0 24px;
- gap:12px;
-}
-
-.footer-status{
- font-size:9px;
- color:#888;
- letter-spacing:1px;
-}
-
-.footer-status strong{color:var(--gold)}
-
-.next{
- height:38px;
- min-width:125px;
- padding:0 18px;
- border:0;
- background:var(--gold);
- color:#111;
- font-size:10px;
- font-weight:900;
- letter-spacing:2px;
- cursor:pointer;
-}
-
-.next:disabled{
- background:#292929;
- color:#666;
- cursor:not-allowed;
 }
 
 /* CLUB PICKER */
@@ -313,8 +222,9 @@ button{font-family:inherit}
  cursor:pointer;
 }
 
-.club-option:hover{
- border-color:var(--gold);
+.club-option:disabled{
+ opacity:.35;
+ cursor:not-allowed;
 }
 
 .club-option img{
@@ -449,24 +359,14 @@ button{font-family:inherit}
   width:29px;
   height:29px;
  }
- .league-strip{
-  height:26px;
-  flex-basis:26px;
- }
- .content{padding:6px 4vw}
- .intro{margin-bottom:12px}
+ .content{padding:8px 4vw}
  .cards{gap:10px}
  .card{aspect-ratio:1.3/1}
  .card img{
   max-width:75px;
   max-height:75px;
  }
- .plus{font-size:30px}
- .footer{
-  height:44px;
-  flex-basis:44px;
- }
- .next{height:31px}
+ .plus{font-size:36px}
 }
 
 @media(max-width:620px){
@@ -483,16 +383,10 @@ button{font-family:inherit}
   height:60%;
  }
  .card-name{font-size:9px}
- .card-index{
-  top:5px;
-  left:5px;
-  font-size:7px;
- }
- .plus{font-size:30px}
+ .plus{font-size:34px}
  .club-list{
   grid-template-columns:repeat(2,minmax(0,1fr));
  }
- .footer{padding:0 12px}
 }
 
 @media(orientation:portrait){
@@ -524,55 +418,27 @@ button{font-family:inherit}
  </button>
 </header>
 
-<div class="league-strip">
- <i class="fa-solid fa-trophy"></i>
- <span>COMPETITION</span>
- <strong id="leagueName">LOADING...</strong>
-</div>
-
 <main class="content">
-
- <div class="intro">
-  <div class="kicker">BUILD YOUR MATCH</div>
-  <h1>CHOOSE YOUR CLUBS</h1>
-  <p>Select a club for each position.</p>
- </div>
-
  <section class="cards">
 
-  <button class="card" id="card0" onclick="openClubPicker(0)">
-   <span class="card-index">01</span>
+  <button class="card" id="card0" onclick="handleCard(0)">
    <span class="plus">+</span>
   </button>
 
-  <button class="card" id="card1" onclick="openClubPicker(1)">
-   <span class="card-index">02</span>
+  <button class="card" id="card1" onclick="handleCard(1)">
    <span class="plus">+</span>
   </button>
 
-  <button class="card" id="card2" onclick="openClubPicker(2)">
-   <span class="card-index">03</span>
+  <button class="card" id="card2" onclick="handleCard(2)">
    <span class="plus">+</span>
   </button>
 
-  <button class="card" id="card3" onclick="openClubPicker(3)">
-   <span class="card-index">04</span>
+  <button class="card" id="card3" onclick="handleCard(3)">
    <span class="plus">+</span>
   </button>
 
  </section>
-
 </main>
-
-<footer class="footer">
- <div class="footer-status" id="footerStatus">
-  SELECT YOUR CLUBS
- </div>
-
- <button class="next" id="nextButton" disabled onclick="continueNext()">
-  NEXT <i class="fa-solid fa-arrow-right"></i>
- </button>
-</footer>
 
 </div>
 
@@ -675,7 +541,6 @@ const db = window.supabase.createClient(
 let competition = null;
 let clubs = [];
 let pickerTarget = 0;
-
 let selectedClubs = [null,null,null,null];
 
 try{
@@ -706,27 +571,9 @@ function safeText(value){
  }[c]));
 }
 
-/* DISPLAY COMPETITION */
-
-function renderCompetition(){
-
- const name = document.getElementById("leagueName");
-
- if(!competition){
-  name.textContent = "NO COMPETITION";
-  document.getElementById("footerStatus").textContent =
-   "RETURN AND SELECT A COMPETITION";
-  return;
- }
-
- name.textContent = competition.name || "SELECTED COMPETITION";
-}
-
-/* DISPLAY FOUR CARDS */
+/* FOUR CARDS */
 
 function renderCards(){
-
- let count = 0;
 
  selectedClubs.forEach((club,index)=>{
 
@@ -734,32 +581,44 @@ function renderCards(){
 
   if(!club){
    card.classList.remove("selected");
-
-   card.innerHTML =
-    '<span class="card-index">0'+(index+1)+'</span>' +
-    '<span class="plus">+</span>';
-
+   card.innerHTML = '<span class="plus">+</span>';
    return;
   }
-
-  count++;
 
   card.classList.add("selected");
 
   card.innerHTML =
-   '<span class="card-index">0'+(index+1)+'</span>' +
    '<img src="'+safeText(club.logo_url || "")+'" alt="">' +
    '<span class="card-name">'+safeText(club.name)+'</span>';
  });
-
- document.getElementById("footerStatus").innerHTML =
-  '<strong>'+count+' / 4</strong> CLUBS SELECTED';
-
- document.getElementById("nextButton").disabled =
-  count !== 4;
 }
 
-/* LOAD CLUBS FROM OUR OWN DATABASE */
+/* EMPTY CARD OPENS PICKER.
+   FILLED CARD OPENS THAT CLUB'S LINEUP PAGE. */
+
+function handleCard(index){
+
+ const club = selectedClubs[index];
+
+ if(!club){
+  openClubPicker(index);
+  return;
+ }
+
+ localStorage.setItem(
+  "footballSelectedTeam",
+  JSON.stringify(club)
+ );
+
+ localStorage.setItem(
+  "footballSelectedTeamSlot",
+  String(index)
+ );
+
+ location.href = "football-lineups.html";
+}
+
+/* LOAD CLUBS FROM SUPABASE */
 
 async function loadClubs(){
 
@@ -767,21 +626,14 @@ async function loadClubs(){
 
  if(!competition || !competition.id){
   list.innerHTML =
-   '<div class="state-message">' +
-   'No competition selected. Return to league selection.' +
-   '</div>';
+   '<div class="state-message">No competition selected. Return to league selection.</div>';
   return;
  }
 
  list.innerHTML =
-  '<div class="state-message">' +
-  '<i class="fa-solid fa-spinner fa-spin"></i>' +
-  'Loading clubs from your database...' +
-  '</div>';
+  '<div class="state-message"><i class="fa-solid fa-spinner fa-spin"></i>Loading clubs...</div>';
 
  try{
-
-  // Find the competition database ID.
 
   const {data:competitionRow,error:competitionError} =
    await db
@@ -793,10 +645,8 @@ async function loadClubs(){
   if(competitionError) throw competitionError;
 
   if(!competitionRow){
-   throw new Error("Competition was not found in the database.");
+   throw new Error("Competition was not found.");
   }
-
-  // Get clubs linked to this competition.
 
   const {data:links,error:clubsError} =
    await db
@@ -812,7 +662,8 @@ async function loadClubs(){
       city,
       logo_url,
       stadium_name,
-      stadium_city
+      stadium_city,
+      is_active
      )
     `)
     .eq("competition_id",competitionRow.id);
@@ -826,10 +677,7 @@ async function loadClubs(){
 
   if(!clubs.length){
    list.innerHTML =
-    '<div class="state-message">' +
-    '<i class="fa-solid fa-circle-info"></i>' +
-    'No clubs have been added to '+safeText(competition.name)+' yet.' +
-    '</div>';
+    '<div class="state-message"><i class="fa-solid fa-circle-info"></i>No clubs have been added to this competition yet.</div>';
    return;
   }
 
@@ -840,10 +688,7 @@ async function loadClubs(){
   console.error("Club loading error:",error);
 
   list.innerHTML =
-   '<div class="state-message">' +
-   '<i class="fa-solid fa-triangle-exclamation"></i>' +
-   'Could not retrieve clubs from Supabase.' +
-   '<br><br>' +
+   '<div class="state-message"><i class="fa-solid fa-triangle-exclamation"></i>Could not retrieve clubs from Supabase.<br><br>' +
    safeText(error.message) +
    '</div>';
  }
@@ -866,8 +711,8 @@ function renderClubList(items){
   const alreadyUsed = selectedClubs.some(
    (selected,index)=>
     selected &&
-    Number(selected.id)===Number(club.id) &&
-    index!==pickerTarget
+    Number(selected.id) === Number(club.id) &&
+    index !== pickerTarget
   );
 
   return `
@@ -875,12 +720,8 @@ function renderClubList(items){
     class="club-option"
     onclick="chooseClub(${Number(club.id)})"
     ${alreadyUsed ? "disabled" : ""}
-    style="${alreadyUsed ? "opacity:.35;cursor:not-allowed" : ""}"
    >
-    <img
-     src="${safeText(club.logo_url || "")}"
-     alt=""
-    >
+    <img src="${safeText(club.logo_url || "")}" alt="">
     <span>${safeText(club.name)}</span>
    </button>
   `;
@@ -910,7 +751,7 @@ async function openClubPicker(index){
  pickerTarget = index;
 
  document.getElementById("pickerSubtitle").textContent =
-  "Choose a club for position 0"+(index+1);
+  "Choose a club for card " + (index+1);
 
  document.getElementById("clubSearch").value = "";
 
@@ -932,7 +773,7 @@ function closeClubPicker(){
 function chooseClub(id){
 
  const club = clubs.find(
-  item=>Number(item.id)===Number(id)
+  item=>Number(item.id) === Number(id)
  );
 
  if(!club)return;
@@ -940,8 +781,8 @@ function chooseClub(id){
  const duplicate = selectedClubs.some(
   (item,index)=>
    item &&
-   Number(item.id)===Number(club.id) &&
-   index!==pickerTarget
+   Number(item.id) === Number(club.id) &&
+   index !== pickerTarget
  );
 
  if(duplicate){
@@ -963,13 +804,11 @@ function chooseClub(id){
  };
 
  saveSelections();
-
  closeClubPicker();
-
  renderCards();
 }
 
-/* SAVE SELECTIONS */
+/* SAVE FOUR CLUB CHOICES */
 
 function saveSelections(){
 
@@ -978,7 +817,7 @@ function saveSelections(){
   JSON.stringify(selectedClubs)
  );
 
- // Maintain compatibility with the following game pages.
+ // Keep compatibility with existing game setup.
 
  localStorage.setItem(
   "footballGameHomeClub",
@@ -989,28 +828,6 @@ function saveSelections(){
   "footballGameAwayClub",
   JSON.stringify(selectedClubs[1])
  );
-}
-
-/* NEXT PAGE */
-
-function continueNext(){
-
- if(selectedClubs.some(club=>!club))return;
-
- const setup = {
-  competition:competition,
-  selectedClubs:selectedClubs,
-  homeClub:selectedClubs[0],
-  awayClub:selectedClubs[1],
-  createdAt:Date.now()
- };
-
- localStorage.setItem(
-  "footballGameSetup",
-  JSON.stringify(setup)
- );
-
- location.href = "football-opponent.html";
 }
 
 /* SETTINGS */
@@ -1069,15 +886,15 @@ async function enterLandscape(){
 /* MODAL CLOSING */
 
 document.getElementById("clubModal").addEventListener("click",e=>{
- if(e.target.id==="clubModal")closeClubPicker();
+ if(e.target.id === "clubModal") closeClubPicker();
 });
 
 document.getElementById("settingsModal").addEventListener("click",e=>{
- if(e.target.id==="settingsModal")closeSettings();
+ if(e.target.id === "settingsModal") closeSettings();
 });
 
 document.addEventListener("keydown",e=>{
- if(e.key==="Escape"){
+ if(e.key === "Escape"){
   closeClubPicker();
   closeSettings();
  }
@@ -1085,7 +902,6 @@ document.addEventListener("keydown",e=>{
 
 /* START */
 
-renderCompetition();
 renderCards();
 
 </script>
