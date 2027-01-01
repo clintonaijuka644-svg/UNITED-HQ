@@ -4,884 +4,658 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#050607">
-<title>Team Dashboard | Football Game</title>
-
+<meta name="theme-color" content="#101426">
+<title>Football Game Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-
-html,body{
-width:100%;height:100%;overflow:hidden;
-background:#050607;color:white;
-font-family:Inter,Arial,sans-serif
+html,body{width:100%;height:100%;overflow:hidden}
+body{
+ background:#111629;
+ color:#fff;
+ font-family:Inter,Arial,sans-serif;
 }
-
+button{font:inherit;cursor:pointer}
 :root{
---gold:#e6b84a;
---panel:#111415;
---line:#292d2e;
---muted:#85898a;
+ --red:#ed174c;
+ --panel:rgba(77,85,126,.94);
+ --panel2:rgba(38,44,76,.96);
+ --line:rgba(255,255,255,.12);
 }
-
-button{font-family:inherit;cursor:pointer}
-
 .app{
-height:100dvh;
-display:flex;
-flex-direction:column
+ width:100%;
+ height:100dvh;
+ min-height:0;
+ overflow:hidden;
+ position:relative;
+ background:
+ radial-gradient(ellipse at 52% 25%,rgba(82,104,166,.55),transparent 48%),
+ linear-gradient(125deg,#071326,#252b50 54%,#111629);
 }
-
-.top{
-height:54px;flex:0 0 54px;
-display:flex;align-items:center;
-justify-content:space-between;
-padding:0 22px;
-background:#090a0a;
-border-bottom:1px solid var(--line)
+.app:before{
+ content:"";
+ position:absolute;inset:0;
+ pointer-events:none;
+ background:
+ linear-gradient(120deg,transparent 42%,rgba(255,255,255,.035) 43%,transparent 44%),
+ linear-gradient(30deg,transparent 65%,rgba(255,255,255,.04) 66%,transparent 67%);
 }
-
-.round{
-width:34px;height:34px;
-border:1px solid #3a3d3e;
-border-radius:50%;
-background:#111;color:white
+.layout{
+ position:relative;z-index:1;
+ width:100%;height:100%;
+ padding:3.2vh 5vw 16vh;
+ display:grid;
+ grid-template-columns:minmax(170px,18%) minmax(0,1fr) minmax(190px,18%);
+ gap:10px;
 }
-
-.brand{
-font-size:12px;font-weight:900;
-letter-spacing:3px
+.left{
+ min-width:0;min-height:0;
+ display:flex;flex-direction:column;
 }
-
-.brand span{color:var(--gold)}
-
-.main{
-flex:1;min-height:0;overflow:auto;
-padding:17px 22px 20px
+.club-card{
+ flex:1;min-height:0;
+ position:relative;
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:center;
+ text-align:center;
+ padding:12px 8px;
+ background:linear-gradient(145deg,#30385f,#252b4c 65%,#1c2541);
+ border:2px solid rgba(255,255,255,.13);
+ box-shadow:0 10px 25px #0005;
 }
-
-/* CLUB HEADER */
-
-.hero{
-min-height:112px;
-display:flex;align-items:center;
-gap:18px;padding:16px 20px;
-background:linear-gradient(110deg,#1a1914,#101213 60%);
-border:1px solid #4b3d20
+.edit-club{
+ position:absolute;top:10px;left:10px;
+ width:38px;height:38px;
+ background:#10172d;color:white;
+ border:2px solid #070b17;
+ font-size:19px;
 }
-
-.badge{
-width:78px;height:78px;
-flex:0 0 78px;
-object-fit:contain;
-background:white;border-radius:7px;
-padding:7px
+.club-badge{
+ width:min(58%,24vh);
+ height:min(58%,24vh);
+ object-fit:contain;
+ margin-bottom:12px;
+ filter:drop-shadow(0 7px 5px #0007);
 }
-
-.club-copy{min-width:0}
-
-.eyebrow{
-font-size:9px;letter-spacing:3px;
-color:var(--gold);font-weight:800;
-margin-bottom:7px
-}
-
 .club-name{
-font-size:clamp(20px,3vw,32px);
-font-weight:900;line-height:1.1
+ font-size:clamp(17px,2.1vw,30px);
+ font-weight:900;line-height:1.2;
+ overflow-wrap:anywhere;
 }
-
-.club-meta{
-font-size:10px;color:#a5a5a5;
-margin-top:8px
+.club-rating{
+ margin-top:12px;
+ padding:5px 9px;
+ background:#e9edf5;color:#171b2a;
+ font-weight:900;font-size:17px;
 }
-
-.hero-right{
-margin-left:auto;text-align:right
+.club-rating small{font-size:9px}
+.middle{
+ min-width:0;min-height:0;
+ display:grid;
+ grid-template-rows:58% 1fr;
+ gap:10px;
 }
-
-.squad-number{
-font-size:27px;font-weight:900;
-color:var(--gold)
+.match-card{
+ min-width:0;min-height:0;
+ padding:12px 10px 8px;
+ background:linear-gradient(145deg,rgba(130,143,190,.96),rgba(77,87,132,.96));
+ border:1px solid #aab6dc;
+ display:flex;flex-direction:column;
+ justify-content:space-between;
+ text-align:center;
+ box-shadow:0 8px 22px #0004;
 }
-
-.squad-label{
-font-size:8px;letter-spacing:2px;
-color:#999;margin-top:3px
+.competition{
+ font-size:clamp(15px,1.8vw,26px);
+ font-weight:900;
 }
-
-/* DASHBOARD PANELS */
-
-.grid{
-display:grid;
-grid-template-columns:1.2fr 1fr 1fr;
-gap:12px;margin-top:13px
+.match-round{
+ font-size:clamp(9px,1vw,13px);
+ margin-top:4px;
 }
-
-.panel{
-min-width:0;
-background:var(--panel);
-border:1px solid var(--line);
-padding:14px
+.weather{
+ font-size:clamp(14px,1.4vw,20px);
+ margin-top:7px;color:#fff;
 }
-
-.panel-head{
-display:flex;align-items:center;
-justify-content:space-between;
-gap:10px;margin-bottom:12px
+.versus-area{
+ flex:1;min-height:0;
+ display:flex;align-items:center;justify-content:space-around;
+ gap:8px;
 }
-
-.panel-title{
-font-size:10px;
-letter-spacing:2px;font-weight:900
+.team{
+ flex:1;min-width:0;
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:center;
 }
-
-.panel-title i{
-color:var(--gold);
-margin-right:7px
+.team img{
+ width:clamp(48px,8vh,85px);
+ height:clamp(48px,8vh,85px);
+ object-fit:contain;
+ filter:drop-shadow(0 5px 3px #0004);
 }
-
-.small-link{
-border:0;background:transparent;
-color:var(--gold);
-font-size:9px;font-weight:800
+.team-rating{
+ margin-top:-5px;
+ background:#f5f5f5;color:#171717;
+ padding:3px 6px;font-size:clamp(10px,1vw,15px);
+ font-weight:900;
 }
-
-/* NEXT MATCH */
-
-.next-match{
-min-height:124px;
-display:flex;flex-direction:column;
-justify-content:space-between
+.team-name{
+ margin-top:7px;
+ font-weight:900;
+ font-size:clamp(10px,1.1vw,15px);
+ overflow-wrap:anywhere;
 }
-
-.match-line{
-display:flex;align-items:center;
-justify-content:space-around;
-gap:10px;text-align:center
+.match-center{
+ width:23%;min-width:65px;
+ display:flex;flex-direction:column;
+ align-items:center;gap:5px;
 }
-
-.match-club{
-flex:1;min-width:0
+.vs{
+ font-size:clamp(25px,3vw,45px);
+ font-weight:900;
 }
-
-.match-club img{
-width:42px;height:42px;
-object-fit:contain;background:white;
-border-radius:5px;padding:4px
+.kickoff{
+ background:#171b31;
+ padding:5px 8px;
+ font-size:clamp(9px,1vw,13px);
+ font-weight:900;
 }
-
-.match-club b{
-display:block;font-size:9px;
-margin-top:6px;line-height:1.3
+.calendar{
+ height:20%;
+ min-height:35px;
+ display:grid;
+ grid-template-columns:repeat(7,minmax(0,1fr));
+ gap:3px;
 }
-
-.versus{
-font-size:11px;
-color:var(--gold);font-weight:900
+.day{
+ min-width:0;
+ background:#343b62;
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:center;
+ gap:3px;
+ font-size:clamp(7px,.75vw,10px);
+ font-weight:800;
 }
-
-.match-date{
-text-align:center;color:#999;
-font-size:9px;margin-top:10px
+.day.active{background:#202743;color:#ff315e}
+.day i{font-size:clamp(10px,1.2vw,17px)}
+.bottom-middle{
+ min-height:0;
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
 }
-
-/* FORMATION */
-
-.formation{
-height:124px;position:relative;
-overflow:hidden;
-background:repeating-linear-gradient(
-0deg,#123a2a,#123a2a 1px,
-#17422e 1px,#17422e 25px
-);
-border:1px solid #356148;
-display:flex;align-items:center;
-justify-content:center;
-cursor:pointer
+.action-panel{
+ min-width:0;min-height:0;
+ background:var(--panel);
+ border:1px solid rgba(255,255,255,.14);
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:space-between;
+ padding:10px;
+ text-align:center;
+ cursor:pointer;
 }
-
-.formation:before{
-content:"";position:absolute;
-inset:9px;
-border:1px solid rgba(255,255,255,.4);
-border-radius:2px
+.action-title{
+ font-size:clamp(12px,1.5vw,21px);
+ font-weight:700;
 }
-
-.formation:after{
-content:"";position:absolute;
-left:50%;top:9px;bottom:9px;
-border-left:1px solid rgba(255,255,255,.35)
+.pitch{
+ width:42%;height:55%;
+ min-height:35px;
+ border:2px solid #fff;
+ position:relative;
+ background:
+ linear-gradient(90deg,transparent 49%,#ffffff99 49%,#ffffff99 50%,transparent 50%),
+ linear-gradient(0deg,transparent 49%,#ffffff99 49%,#ffffff99 50%,transparent 50%);
+ transform:perspective(130px) rotateX(8deg);
 }
-
-.formation-center{
-z-index:1;text-align:center;
-background:rgba(0,0,0,.58);
-padding:10px 15px
+.pitch:before{
+ content:"";position:absolute;
+ width:25%;height:28%;left:37%;top:35%;
+ border:1px solid #fff;border-radius:50%;
 }
-
-.formation-center strong{
-display:block;font-size:17px;
-color:var(--gold)
+.formation-label{
+ background:var(--red);
+ padding:4px 12px;
+ font-weight:900;
+ font-size:clamp(11px,1.1vw,16px);
 }
-
-.formation-center span{
-font-size:8px;letter-spacing:1px
+.stats-icon{
+ font-size:clamp(35px,5vw,68px);
+ display:flex;align-items:end;gap:4px;
 }
-
-/* SQUAD OVERVIEW */
-
-.stats{display:flex;gap:9px}
-
-.stat{
-flex:1;background:#191c1d;
-padding:12px 9px
+.stats-icon i:first-child{font-size:.75em}
+.stats-icon i:nth-child(2){font-size:.95em}
+.stats-icon i:nth-child(3){font-size:1.15em}
+.right{
+ min-width:0;min-height:0;
+ display:grid;
+ grid-template-rows:58% 1fr;
+ gap:10px;
 }
-
-.stat b{
-display:block;font-size:20px;
-color:var(--gold)
+.standings,.round-fixtures{
+ min-height:0;
+ background:var(--panel2);
+ border:1px solid rgba(255,255,255,.14);
+ display:flex;flex-direction:column;
 }
-
-.stat span{
-font-size:8px;color:#999;
-letter-spacing:1px
+.table-head{
+ height:34px;flex:0 0 34px;
+ background:#aab3d2;color:#101525;
+ display:grid;
+ grid-template-columns:25px 1fr 40px;
+ align-items:center;text-align:center;
+ font-size:clamp(10px,1.1vw,15px);
 }
-
-/* PLAYER CARDS */
-
-.squad-panel{margin-top:12px}
-
-.players{
-display:grid;
-grid-template-columns:repeat(6,minmax(0,1fr));
-gap:8px
+.standing-row{
+ flex:1;min-height:0;
+ display:grid;
+ grid-template-columns:25px 1fr 40px;
+ align-items:center;
+ text-align:center;
+ border-bottom:1px solid #ffffff18;
+ font-size:clamp(9px,.95vw,13px);
+ font-weight:700;
 }
-
-.player{
-min-width:0;background:#191c1d;
-border:1px solid #292d2e;
-padding:8px 5px;text-align:center
+.standing-name{
+ display:flex;align-items:center;justify-content:center;
+ gap:6px;min-width:0;
 }
-
-.player img{
-width:48px;height:48px;
-border-radius:50%;
-object-fit:cover;background:#303536
+.standing-name img{
+ width:20px;height:20px;object-fit:contain;
 }
-
-.player b{
-display:block;font-size:9px;
-line-height:1.3;margin-top:6px;
-overflow-wrap:anywhere
+.round-title{
+ height:34px;flex:0 0 34px;
+ background:#aab3d2;color:#101525;
+ display:flex;align-items:center;justify-content:center;
+ font-weight:700;font-size:clamp(12px,1.2vw,16px);
 }
-
-.player small{
-display:block;color:var(--gold);
-font-size:8px;margin-top:4px
+.round-row{
+ flex:1;min-height:0;
+ display:flex;align-items:center;justify-content:space-around;
+ gap:4px;padding:3px;
+ border-bottom:1px solid #ffffff18;
+ font-size:clamp(8px,.9vw,12px);
+ font-weight:800;
 }
-
+.round-row img{width:19px;height:19px;object-fit:contain}
+.round-row .short{max-width:38px;overflow:hidden;text-overflow:ellipsis}
+.bottom-left,.bottom-right{
+ position:absolute;bottom:3.2vh;
+ height:9vh;min-height:42px;max-height:65px;
+ display:flex;align-items:center;justify-content:center;
+ border:2px solid #555;
+ box-shadow:0 5px 15px #0006;
+}
+.bottom-left{
+ left:8.2%;width:16.5%;
+ background:#24272c;
+ font-size:clamp(22px,2.3vw,32px);
+}
+.bottom-right{
+ right:8.2%;width:16.5%;
+ background:linear-gradient(110deg,#ef0047,#ff285d);
+ border-color:#ff8ba8;
+ font-size:clamp(22px,2.3vw,32px);
+}
 .loading{
-grid-column:1/-1;
-text-align:center;padding:25px;
-color:#aaa;font-size:10px
+ font-size:10px;color:#e1e4f2;
+ text-align:center;padding:8px;
 }
-
-.loading i{
-color:var(--gold);margin-right:7px
-}
-
-.error{color:#e3a4a4}
-
-.footer-note{
-padding:10px 2px;color:#666;
-font-size:8px;text-align:right;
-letter-spacing:1px
-}
-
-/* LANDSCAPE SCREEN */
-
 .rotate{
-display:none;
-position:fixed;
-inset:0;
-z-index:99;
-background:#050607;
-align-items:center;
-justify-content:center;
-flex-direction:column;
-text-align:center;
-padding:25px
+ display:none;position:fixed;inset:0;z-index:20;
+ background:#090d19;
+ align-items:center;justify-content:center;
+ flex-direction:column;text-align:center;padding:20px;
 }
-
-.rotate i{
-font-size:40px;
-color:var(--gold);
-margin-bottom:16px
-}
-
-.rotate h2{
-font-size:17px;
-letter-spacing:2px
-}
-
-.rotate p{
-font-size:11px;
-color:#999;
-margin:10px 0 18px
-}
-
+.rotate i{font-size:40px;margin-bottom:15px;color:#f22a5c}
+.rotate h2{font-size:17px;letter-spacing:2px}
+.rotate p{font-size:11px;color:#aaa;margin:10px 0 18px}
 .rotate button{
-padding:12px 20px;
-background:var(--gold);
-color:#080808;
-border:0;
-font-weight:900;
-letter-spacing:1px
+ padding:12px 20px;background:#f22a5c;
+ color:white;border:0;font-weight:900;
 }
-
-/* LANDSCAPE RESPONSIVE SIZING */
-
-@media(max-height:540px){
-.top{height:44px;flex-basis:44px}
-.main{padding:10px 16px}
-.hero{min-height:88px;padding:10px 15px}
-.badge{width:60px;height:60px;flex-basis:60px}
-.grid{gap:8px;margin-top:8px}
-.panel{padding:10px}
-.next-match,.formation{min-height:100px;height:100px}
-.players{gap:6px}
-.player img{width:38px;height:38px}
-}
-
-@media(max-width:700px){
-.main{padding:10px}
-.top{padding:0 12px}
-.grid{grid-template-columns:1fr 1fr}
-.players{grid-template-columns:repeat(4,minmax(0,1fr))}
-.hero-right{display:none}
-.club-name{font-size:20px}
-}
-
-@media(orientation:portrait){
-.rotate{display:flex}
+@media(orientation:portrait){.rotate{display:flex}}
+@media(max-height:500px){
+ .layout{padding-top:2vh;padding-bottom:14vh;gap:7px}
+ .middle,.right{gap:7px}
+ .club-badge{margin-bottom:5px}
+ .club-rating{margin-top:5px}
+ .match-card{padding:7px}
+ .bottom-left,.bottom-right{bottom:2vh;height:9vh}
 }
 </style>
 </head>
 
 <body>
-
 <div class="rotate">
-<i class="fa-solid fa-mobile-screen-button"></i>
-<h2>ROTATE YOUR DEVICE</h2>
-<p>This football experience is designed for landscape play.</p>
-<button onclick="enterLandscape()">ENTER LANDSCAPE</button>
+ <i class="fa-solid fa-mobile-screen-button"></i>
+ <h2>ROTATE YOUR DEVICE</h2>
+ <p>This football game is designed for landscape play.</p>
+ <button onclick="enterLandscape()">ENTER LANDSCAPE</button>
 </div>
 
 <div class="app">
+ <main class="layout">
 
-<header class="top">
+  <section class="left">
+   <div class="club-card">
+    <button class="edit-club" onclick="location.href='football-teams.html'" title="Change club">
+     <i class="fa-solid fa-pen"></i>
+    </button>
+    <img class="club-badge" id="clubBadge" alt="Club badge">
+    <h1 class="club-name" id="clubName">Loading club</h1>
+    <div class="club-rating"><span id="clubRating">--</span> <small>OVR</small></div>
+   </div>
+  </section>
 
-<button class="round" onclick="location.href='football-teams.html'">
-<i class="fa-solid fa-arrow-left"></i>
-</button>
+  <section class="middle">
+   <div class="match-card">
+    <div>
+     <div class="competition" id="competitionName">English Premier League</div>
+     <div class="match-round" id="roundName">2026/27 Season</div>
+     <div class="weather"><i class="fa-solid fa-cloud-sun"></i></div>
+    </div>
 
-<div class="brand">TEAM <span>DASHBOARD</span></div>
+    <div class="versus-area">
+     <div class="team">
+      <img id="homeBadge" alt="Home club">
+      <div class="team-rating" id="homeRating">-- OVR</div>
+      <div class="team-name" id="homeName">Your Club</div>
+     </div>
+     <div class="match-center">
+      <div class="vs">VS</div>
+      <div class="kickoff" id="kickoff">UPCOMING</div>
+     </div>
+     <div class="team">
+      <img id="awayBadge" alt="Away club">
+      <div class="team-rating" id="awayRating">-- OVR</div>
+      <div class="team-name" id="awayName">Opponent</div>
+     </div>
+    </div>
 
-<button class="round" onclick="location.href='football-teams.html'">
-<i class="fa-solid fa-shield-halved"></i>
-</button>
+    <div class="calendar" id="calendar">
+     <div class="day">ROUND</div>
+     <div class="day">FIXTURES</div>
+     <div class="day">2026/27</div>
+     <div class="day">SEASON</div>
+     <div class="day">MATCH</div>
+     <div class="day">DAY</div>
+     <div class="day active">NEXT</div>
+    </div>
+   </div>
 
-</header>
+   <div class="bottom-middle">
+    <div class="action-panel" onclick="openLineups()">
+     <div class="action-title">FORMATION</div>
+     <div class="pitch"></div>
+     <div class="formation-label" id="formationName">4-3-3</div>
+    </div>
+    <div class="action-panel" onclick="openStats()">
+     <div class="action-title">STATS</div>
+     <div class="stats-icon">
+      <i class="fa-solid fa-user"></i>
+      <i class="fa-solid fa-chart-simple"></i>
+     </div>
+     <div class="formation-label" style="visibility:hidden">STATS</div>
+    </div>
+   </div>
+  </section>
 
-<main class="main">
+  <section class="right">
+   <div class="standings">
+    <div class="table-head"><span>#</span><span>Name</span><span>Point</span></div>
+    <div id="standingsRows" style="display:flex;flex:1;min-height:0;flex-direction:column">
+     <div class="loading">Loading league table...</div>
+    </div>
+   </div>
+   <div class="round-fixtures">
+    <div class="round-title" id="roundTitle">ROUND FIXTURES</div>
+    <div id="roundRows" style="display:flex;flex:1;min-height:0;flex-direction:column">
+     <div class="loading">Loading fixtures...</div>
+    </div>
+   </div>
+  </section>
 
-<section class="hero">
+  <button class="bottom-left" onclick="location.href='football-teams.html'" title="Home">
+   <i class="fa-solid fa-house"></i>
+  </button>
+  <button class="bottom-right" onclick="startMatch()" title="Play match">
+   <i class="fa-solid fa-futbol"></i>
+  </button>
 
-<img class="badge" id="clubBadge" src="" alt="Club badge">
-
-<div class="club-copy">
-<div class="eyebrow">YOUR CLUB</div>
-<h1 class="club-name" id="clubName">Loading club...</h1>
-<div class="club-meta" id="clubMeta">Loading club information</div>
-</div>
-
-<div class="hero-right">
-<div class="squad-number" id="squadCount">--</div>
-<div class="squad-label">SQUAD PLAYERS</div>
-</div>
-
-</section>
-
-<section class="grid">
-
-<div class="panel next-match">
-
-<div class="panel-head">
-<div class="panel-title">
-<i class="fa-regular fa-calendar"></i>NEXT MATCH
-</div>
-<span class="small-link">2026/27</span>
-</div>
-
-<div id="nextMatch" class="match-line">
-<div class="loading">
-<i class="fa-solid fa-spinner fa-spin"></i>
-Finding next fixture...
-</div>
-</div>
-
-<div class="match-date" id="matchDate"></div>
-
-</div>
-
-<div class="panel">
-
-<div class="panel-head">
-<div class="panel-title">
-<i class="fa-solid fa-futbol"></i>FORMATION
-</div>
-<button class="small-link" onclick="openLineups()">EDIT</button>
-</div>
-
-<div class="formation" onclick="openLineups()">
-<div class="formation-center">
-<strong id="formationName">4-3-3</strong>
-<span>OPEN LINEUP EDITOR</span>
-</div>
-</div>
-
-</div>
-
-<div class="panel">
-
-<div class="panel-head">
-<div class="panel-title">
-<i class="fa-solid fa-chart-simple"></i>SQUAD OVERVIEW
-</div>
-</div>
-
-<div class="stats">
-
-<div class="stat">
-<b id="firstTeamCount">--</b>
-<span>FIRST TEAM</span>
-</div>
-
-<div class="stat">
-<b id="availableCount">--</b>
-<span>AVAILABLE</span>
-</div>
-
-<div class="stat">
-<b id="avgRating">--</b>
-<span>AVG RATING</span>
-</div>
-
-</div>
-</div>
-
-</section>
-
-<section class="panel squad-panel">
-
-<div class="panel-head">
-<div class="panel-title">
-<i class="fa-solid fa-people-group"></i>FIRST TEAM SQUAD
-</div>
-
-<button class="small-link" onclick="showAllPlayers()">VIEW ALL</button>
-</div>
-
-<div class="players" id="players">
-<div class="loading">
-<i class="fa-solid fa-spinner fa-spin"></i>
-Loading squad...
-</div>
-</div>
-
-</section>
-
-<div class="footer-note">
-YOUR CLUB · YOUR TACTICS · YOUR GAME
-</div>
-
-</main>
+ </main>
 </div>
 
 <script>
-
-/* LANDSCAPE BUTTON */
-
 async function enterLandscape(){
-
-try{
-if(!document.fullscreenElement &&
-document.documentElement.requestFullscreen){
-await document.documentElement.requestFullscreen();
-}
-}catch(e){}
-
-try{
-if(screen.orientation?.lock){
-await screen.orientation.lock("landscape");
-}
-}catch(e){}
-
+ try{
+  if(!document.fullscreenElement && document.documentElement.requestFullscreen)
+   await document.documentElement.requestFullscreen();
+ }catch(e){}
+ try{
+  if(screen.orientation?.lock) await screen.orientation.lock("landscape");
+ }catch(e){}
 }
 
-/* SUPABASE */
+const SUPABASE_URL="https://qmhhiggazbfekxspcogt.supabase.co";
+const SUPABASE_KEY="sb_publishable_1fyQLrapatb2aoIUAbgNyw_SdNr3Bl2";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const SUPABASE_URL =
-"https://qmhhiggazbfekxspcogt.supabase.co";
+let club=null,players=[],fixtures=[],clubs=[];
+try{club=JSON.parse(localStorage.getItem("footballSelectedTeam")||"null")}catch(e){}
 
-const SUPABASE_KEY =
-"sb_publishable_1fyQLrapatb2aoIUAbgNyw_SdNr3Bl2";
-
-const db = window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
-);
-
-/* SELECTED CLUB */
-
-let club = null;
-let players = [];
-let allPlayers = [];
-
-try{
-club = JSON.parse(
-localStorage.getItem("footballSelectedTeam") || "null"
-);
-}catch(e){}
-
-/* HELPERS */
-
-function esc(value){
-return String(value ?? "").replace(/[&<>"']/g,c=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
-}[c]));
+function esc(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function rating(v){
+ const n=Number(v);
+ return Number.isFinite(n)&&n>0?n:"--";
+}
+function shortName(name){
+ return String(name||"").split(" ").map(x=>x[0]).join("").slice(0,3).toUpperCase();
+}
+function clubById(id){
+ return clubs.find(c=>String(c.id)===String(id));
+}
+function fieldKey(row,patterns){
+ return Object.keys(row||{}).find(k=>patterns.some(p=>p.test(k)));
+}
+function getDate(row){
+ const k=fieldKey(row,[/kickoff/i,/fixture_date/i,/match_date/i,/starts_at/i,/scheduled_at/i,/date/i]);
+ return k?row[k]:null;
+}
+function getTeamId(row,side){
+ const k=fieldKey(row,side==="home"
+  ?[/home.*club.*id/i,/home.*team.*id/i]
+  :[/away.*club.*id/i,/away.*team.*id/i]);
+ return k?row[k]:null;
+}
+function getTeamName(row,side){
+ const id=getTeamId(row,side);
+ const found=clubById(id);
+ if(found)return found.name;
+ const k=fieldKey(row,side==="home"
+  ?[/home.*club$/i,/home.*team$/i,/home.*name/i]
+  :[/away.*club$/i,/away.*team$/i,/away.*name/i]);
+ const value=k?row[k]:null;
+ return typeof value==="object"?(value?.name||"Club"):value||"Club";
+}
+function getLogo(row,side){
+ const id=getTeamId(row,side);
+ return clubById(id)?.logo_url||"";
+}
+function position(p){
+ const v=String(p.primary_position||"").toUpperCase();
+ const map={
+ "GOALKEEPER":"GK","CENTRE BACK":"CB","CENTER BACK":"CB",
+ "LEFT BACK":"LB","RIGHT BACK":"RB","CENTRE FORWARD":"CF",
+ "CENTER FORWARD":"CF","CENTRAL MIDFIELDER":"CM",
+ "ATTACKING MIDFIELDER":"CAM","DEFENSIVE MIDFIELDER":"CDM"
+ };
+ return map[v]||v.slice(0,3)||"—";
 }
 
-function position(player){
-
-const value = String(player.primary_position || "").toUpperCase();
-
-const map = {
-"GOALKEEPER":"GK",
-"CENTRE BACK":"CB",
-"CENTER BACK":"CB",
-"LEFT BACK":"LB",
-"RIGHT BACK":"RB",
-"CENTRE FORWARD":"CF",
-"CENTER FORWARD":"CF",
-"CENTRAL MIDFIELDER":"CM",
-"ATTACKING MIDFIELDER":"CAM",
-"DEFENSIVE MIDFIELDER":"CDM"
-};
-
-return map[value] || value.slice(0,3) || "—";
+async function loadClubs(){
+ const {data,error}=await db.from("football_clubs").select("*");
+ if(error)throw error;
+ clubs=data||[];
 }
 
-function rating(player){
-const n = Number(player.overall_rating);
-return Number.isFinite(n) && n > 0 ? n : "—";
+async function loadSquad(){
+ const {data,error}=await db.from("football_club_players")
+  .select(`club_id,player_id,season,shirt_number,squad_role,is_active,squad_status,squad_order,
+  player:football_players(id,full_name,avatar_url,primary_position,overall_rating)`)
+  .eq("club_id",club.id).eq("season","2026/27").eq("is_active",true)
+  .order("squad_order",{ascending:true});
+ if(error)throw error;
+ players=(data||[]).map(x=>({...x.player,squad_status:x.squad_status,squad_role:x.squad_role}))
+  .filter(x=>x.full_name);
+ const first=players.filter(x=>x.squad_role==="first_team");
+ const chosen=first.length?first:players;
+ const ratings=chosen.map(x=>Number(x.overall_rating)).filter(x=>x>0);
+ document.getElementById("clubRating").textContent=ratings.length?
+  Math.round(ratings.reduce((a,b)=>a+b,0)/ratings.length):"--";
 }
 
-/* DISPLAY PLAYERS */
-
-function renderPlayers(list){
-
-const element = document.getElementById("players");
-
-if(!list.length){
-element.innerHTML =
-'<div class="loading">No squad players found for this club yet.</div>';
-return;
+async function loadFixtures(){
+ const {data,error}=await db.from("football_season_fixtures").select("*")
+  .eq("season","2026/27").limit(500);
+ if(error)throw error;
+ fixtures=data||[];
 }
 
-element.innerHTML = list.map(player=>`
+function renderMatch(){
+ const now=Date.now(),id=String(club.id);
+ const relevant=fixtures.filter(f=>
+  String(getTeamId(f,"home"))===id||String(getTeamId(f,"away"))===id
+ ).sort((a,b)=>new Date(getDate(a)||0)-new Date(getDate(b)||0));
+ const next=relevant.find(f=>!getDate(f)||new Date(getDate(f)).getTime()>=now)||relevant[0];
 
-<div class="player">
-
-<img
-src="${esc(player.avatar_url || "")}"
-alt=""
->
-
-<b>${esc(player.full_name || "Player")}</b>
-
-<small>
-${esc(position(player))} · ${esc(rating(player))}
-</small>
-
-</div>
-
-`).join("");
+ if(!next){
+  document.getElementById("homeName").textContent=club.name;
+  document.getElementById("homeBadge").src=club.logo_url||"";
+  document.getElementById("awayName").textContent="Opponent pending";
+  document.getElementById("kickoff").textContent="NO FIXTURE";
+  document.getElementById("roundName").textContent="Season fixture not available";
+  return;
+ }
+ const home=String(getTeamId(next,"home"))===id;
+ const homeClub=home?club:clubById(getTeamId(next,"home"));
+ const awayClub=home?clubById(getTeamId(next,"away")):club;
+ const date=getDate(next);
+ document.getElementById("homeName").textContent=homeClub?.name||getTeamName(next,"home");
+ document.getElementById("awayName").textContent=awayClub?.name||getTeamName(next,"away");
+ document.getElementById("homeBadge").src=homeClub?.logo_url||getLogo(next,"home");
+ document.getElementById("awayBadge").src=awayClub?.logo_url||getLogo(next,"away");
+ document.getElementById("homeRating").textContent="-- OVR";
+ document.getElementById("awayRating").textContent="-- OVR";
+ document.getElementById("roundName").textContent=date?
+  new Date(date).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"}):
+  "2026/27 Season";
+ document.getElementById("kickoff").textContent=date?
+  new Date(date).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}):
+  "UPCOMING";
+ const roundKey=fieldKey(next,[/round/i,/matchweek/i,/week/i]);
+ if(roundKey)document.getElementById("roundTitle").textContent="ROUND "+next[roundKey];
 }
 
-/* LOAD CLUB AND SQUAD */
-
-async function loadClub(){
-
-if(!club || !club.id){
-
-document.getElementById("clubName").textContent =
-"No club selected";
-
-document.getElementById("clubMeta").textContent =
-"Return to club selection and choose a team.";
-
-document.getElementById("players").innerHTML =
-'<div class="loading error">No selected club was found.</div>';
-
-return;
+function renderStandings(){
+ const rows=document.getElementById("standingsRows");
+ // Standings are derived only when the fixture rows contain recorded scores.
+ if(!fixtures.length){
+  rows.innerHTML='<div class="loading">League standings unavailable</div>';return;
+ }
+ const sample=fixtures[0];
+ const homeScoreKey=fieldKey(sample,[/home.*score/i,/home.*goals/i]);
+ const awayScoreKey=fieldKey(sample,[/away.*score/i,/away.*goals/i]);
+ if(!homeScoreKey||!awayScoreKey){
+  rows.innerHTML='<div class="loading">League points will appear when match results are recorded.</div>';return;
+ }
+ const table={};
+ clubs.forEach(c=>table[c.id]={club:c,pts:0,gp:0});
+ fixtures.forEach(f=>{
+  const h=String(getTeamId(f,"home")),a=String(getTeamId(f,"away"));
+  if(!table[h]||!table[a])return;
+  const hs=Number(f[homeScoreKey]),as=Number(f[awayScoreKey]);
+  if(!Number.isFinite(hs)||!Number.isFinite(as))return;
+  table[h].gp++;table[a].gp++;
+  if(hs>as)table[h].pts+=3;
+  else if(as>hs)table[a].pts+=3;
+  else{table[h].pts++;table[a].pts++}
+ });
+ const ordered=Object.values(table).sort((a,b)=>b.pts-a.pts||a.club.name.localeCompare(b.club.name)).slice(0,6);
+ rows.innerHTML=ordered.map((x,i)=>`
+  <div class="standing-row">
+   <span>${i+1}</span>
+   <span class="standing-name"><img src="${esc(x.club.logo_url||"")}" alt="">${esc(x.club.name)}</span>
+   <span>${x.pts}</span>
+  </div>`).join("")||'<div class="loading">No standings data</div>';
 }
 
-document.getElementById("clubName").textContent =
-club.name || "Your Club";
-
-document.getElementById("clubBadge").src =
-club.logo_url || "";
-
-document.getElementById("clubMeta").textContent =
-[club.country,club.stadium_name].filter(Boolean).join(" · ") ||
-"Club dashboard";
-
-try{
-
-const {data,error} = await db
-.from("football_club_players")
-.select(`
-club_id,
-player_id,
-season,
-shirt_number,
-squad_role,
-is_active,
-squad_status,
-squad_order,
-player:football_players(
-id,
-full_name,
-avatar_url,
-primary_position,
-overall_rating
-)
-`)
-.eq("club_id",club.id)
-.eq("season","2026/27")
-.eq("is_active",true)
-.order("squad_order",{ascending:true});
-
-if(error) throw error;
-
-allPlayers = (data || [])
-.map(item=>({
-...item.player,
-shirt_number:item.shirt_number,
-squad_role:item.squad_role,
-squad_status:item.squad_status,
-squad_order:item.squad_order
-}))
-.filter(player=>player.full_name);
-
-players = allPlayers.filter(
-player=>player.squad_role === "first_team"
-);
-
-if(!players.length) players = allPlayers;
-
-document.getElementById("squadCount").textContent =
-allPlayers.length;
-
-document.getElementById("firstTeamCount").textContent =
-allPlayers.filter(p=>p.squad_role==="first_team").length;
-
-document.getElementById("availableCount").textContent =
-allPlayers.filter(p=>
-(p.squad_status || "available")==="available"
-).length;
-
-const ratings = players
-.map(p=>Number(p.overall_rating))
-.filter(n=>n>0);
-
-document.getElementById("avgRating").textContent =
-ratings.length
-? Math.round(ratings.reduce((a,b)=>a+b,0)/ratings.length)
-: "—";
-
-renderPlayers(players.slice(0,12));
-
-}catch(error){
-
-console.error(error);
-
-document.getElementById("players").innerHTML =
-'<div class="loading error">Could not load squad: '+
-esc(error.message)+'</div>';
-
+function renderRoundFixtures(){
+ const box=document.getElementById("roundRows");
+ if(!fixtures.length){box.innerHTML='<div class="loading">No round fixtures available</div>';return}
+ const next=fixtures.find(f=>
+  String(getTeamId(f,"home"))===String(club.id)||
+  String(getTeamId(f,"away"))===String(club.id)
+ );
+ const roundKey=next?fieldKey(next,[/round/i,/matchweek/i,/week/i]):null;
+ let list=next&&roundKey?fixtures.filter(f=>String(f[roundKey])===String(next[roundKey])):fixtures.slice(0,3);
+ list=list.slice(0,3);
+ box.innerHTML=list.map(f=>`
+  <div class="round-row">
+   <span class="short">${esc(shortName(getTeamName(f,"home")))}</span>
+   <img src="${esc(getLogo(f,"home"))}" alt="">
+   <span>VS</span>
+   <img src="${esc(getLogo(f,"away"))}" alt="">
+   <span class="short">${esc(shortName(getTeamName(f,"away")))}</span>
+  </div>`).join("")||'<div class="loading">No fixtures for this round</div>';
 }
 
-loadNextFixture();
+async function start(){
+ if(!club||!club.id){
+  document.getElementById("clubName").textContent="No club selected";
+  document.getElementById("roundRows").innerHTML='<div class="loading">Return to team selection.</div>';
+  return;
+ }
+ document.getElementById("clubName").textContent=club.name||"Your Club";
+ document.getElementById("clubBadge").src=club.logo_url||"";
+ document.getElementById("homeName").textContent=club.name||"Your Club";
+ document.getElementById("homeBadge").src=club.logo_url||"";
+ const formation=localStorage.getItem("footballFormation");
+ if(formation)document.getElementById("formationName").textContent=formation;
 
+ try{
+  await loadClubs();
+  await loadSquad();
+  await loadFixtures();
+  renderMatch();
+  renderStandings();
+  renderRoundFixtures();
+ }catch(e){
+  console.error(e);
+  document.getElementById("roundRows").innerHT
+   ML=
+   '<div class="loading">Could not load game data. Check the database connection.</div>';
+ }
 }
-
-/* NEXT MATCH */
-
-async function loadNextFixture(){
-
-const box = document.getElementById("nextMatch");
-
-try{
-
-const {data,error} = await db
-.from("football_season_fixtures")
-.select("*")
-.eq("season","2026/27")
-.limit(300);
-
-if(error) throw error;
-
-const rows = data || [];
-const clubId = Number(club.id);
-
-const found = rows.map(row=>{
-
-const keys = Object.keys(row);
-
-const homeKey = keys.find(key=>
-/home.*club.*id|home.*team.*id/i.test(key)
-);
-
-const awayKey = keys.find(key=>
-/away.*club.*id|away.*team.*id/i.test(key)
-);
-
-const dateKey = keys.find(key=>
-/kickoff|fixture_date|match_date|starts_at|scheduled_at|date/i.test(key)
-);
-
-if(!homeKey || !awayKey) return null;
-
-const isHome = Number(row[homeKey]) === clubId;
-const isAway = Number(row[awayKey]) === clubId;
-
-if(!isHome && !isAway) return null;
-
-return {
-row,
-isHome,
-date:dateKey ? row[dateKey] : null,
-opponent:isHome
-? row.away_club || row.away_team || row.away_name
-: row.home_club || row.home_team || row.home_name
-};
-
-}).filter(Boolean);
-
-found.sort((a,b)=>
-new Date(a.date || 0) - new Date(b.date || 0)
-);
-
-const now = Date.now();
-
-const next =
-found.find(x=>!x.date || new Date(x.date).getTime()>=now)
-|| found[0];
-
-if(!next){
-
-box.innerHTML =
-'<div class="loading">No upcoming fixture found in the season database.</div>';
-
-return;
-}
-
-const opponent =
-typeof next.opponent === "string"
-? next.opponent
-: next.opponent?.name || "Opponent";
-
-box.innerHTML = `
-
-<div class="match-club">
-<img src="${esc(club.logo_url || "")}" alt="">
-<b>${esc(club.name)}</b>
-</div>
-
-<div class="versus">VS</div>
-
-<div class="match-club">
-<div style="font-size:28px;color:#777">
-<i class="fa-solid fa-shield"></i>
-</div>
-<b>${esc(opponent)}</b>
-</div>
-
-`;
-
-document.getElementById("matchDate").textContent =
-next.date
-? new Date(next.date).toLocaleString()
-: "Fixture scheduled";
-
-}catch(error){
-
-console.warn("Fixture lookup:",error);
-
-box.innerHTML =
-'<div class="loading">Fixture details will appear when the season schedule is available.</div>';
-
-}
-
-}
-
-/* LINEUP EDITOR */
 
 function openLineups(){
-
-alert(
-"The Lineup Editor will be built next. Your selected club and squad are ready."
-);
-
+ location.href="football-lineups.html";
 }
 
-/* VIEW ALL */
-
-function showAllPlayers(){
-
-if(!allPlayers.length) return;
-
-renderPlayers(allPlayers);
-
+function openStats(){
+ location.href="football-stats.html";
 }
 
-/* FORMATION */
-
-const savedFormation =
-localStorage.getItem("footballFormation");
-
-if(savedFormation){
-
-document.getElementById("formationName").textContent =
-savedFormation;
-
+function startMatch(){
+ location.href="football-match.html";
 }
 
-/* START */
-
-loadClub();
-
+start();
 </script>
-
 </body>
 </html>
