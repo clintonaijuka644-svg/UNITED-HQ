@@ -1,0 +1,497 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101113">
+<title>UNITED HQ | Squad Selection</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#101113;color:#fff;font-family:Inter,Arial,sans-serif}
+button,select{font-family:inherit;cursor:pointer}
+:root{--red:#c8102e;--panel:#191a1e;--muted:#92949b}
+
+header{
+ height:62px;background:#151619;border-bottom:1px solid #292a2e;
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 5%;position:sticky;top:0;z-index:10
+}
+.logo{font-size:16px;font-weight:900;letter-spacing:1px}
+.logo span{color:var(--red)}
+.back{color:#aaa;text-decoration:none;font-size:11px}
+main{max-width:1100px;margin:auto;padding:23px 15px 50px}
+.heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.heading h1{font-size:23px;font-weight:900}
+.heading p{font-size:11px;color:var(--muted);margin-top:5px}
+.save-status{font-size:10px;color:#aaa}
+
+.toolbar{
+ display:flex;justify-content:space-between;align-items:center;
+ flex-wrap:wrap;gap:12px;margin-bottom:15px
+}
+.toolbar label{font-size:10px;color:#aaa;font-weight:700}
+select{
+ background:#202126;color:white;border:1px solid #393a40;
+ border-radius:5px;padding:10px;font-size:11px;margin-left:7px
+}
+.action{
+ border:1px solid #414147;background:#202126;color:white;
+ padding:10px 13px;border-radius:5px;font-size:10px;font-weight:800
+}
+.action.red{background:var(--red);border-color:var(--red)}
+
+.pitch{
+ position:relative;width:100%;max-width:650px;margin:0 auto;
+ aspect-ratio: .91;
+ background:linear-gradient(90deg,#17643c,#207c49,#17643c);
+ border:5px solid #eee;border-radius:4px;overflow:hidden;
+}
+.pitch:before{
+ content:"";position:absolute;inset:0;
+ background:repeating-linear-gradient(0deg,transparent 0 10%,rgba(255,255,255,.035) 10% 20%);
+ pointer-events:none
+}
+.line{position:absolute;border:2px solid rgba(255,255,255,.8);pointer-events:none}
+.outer{inset:3%}
+.half{top:50%;left:3%;right:3%;height:0;border-top:2px solid rgba(255,255,255,.8)}
+.circle{
+ position:absolute;width:28%;aspect-ratio:1;border:2px solid rgba(255,255,255,.8);
+ border-radius:50%;left:36%;top:36%
+}
+.boxarea{position:absolute;width:48%;height:15%;left:26%;border:2px solid rgba(255,255,255,.8)}
+.boxarea.top{top:3%;border-top:0}
+.boxarea.bottom{bottom:3%;border-bottom:0}
+.goalarea{position:absolute;width:23%;height:6%;left:38.5%;border:2px solid rgba(255,255,255,.8)}
+.goalarea.top{top:3%;border-top:0}
+.goalarea.bottom{bottom:3%;border-bottom:0}
+
+.pitch-label{
+ position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+ color:rgba(255,255,255,.13);font-size:40px;font-weight:900;pointer-events:none
+}
+
+.player-slot{
+ position:absolute;transform:translate(-50%,-50%);
+ width:61px;text-align:center;z-index:2;
+ cursor:pointer
+}
+.player-circle{
+ width:39px;height:39px;border-radius:50%;
+ border:2px solid #f3f3f3;background:#191a1e;
+ margin:auto;display:flex;align-items:center;justify-content:center;
+ font-size:11px;font-weight:900;color:white;position:relative;
+ box-shadow:0 2px 8px #0008
+}
+.player-circle.active{border:3px solid #ffdc62;box-shadow:0 0 13px #ffdc62}
+.player-rating{
+ position:absolute;top:-7px;left:-8px;
+ background:#e8d68c;color:#171717;border-radius:3px;
+ font-size:8px;padding:2px 4px;font-weight:900
+}
+.player-name{
+ font-size:8px;font-weight:800;margin-top:4px;
+ text-shadow:1px 1px 3px #000;white-space:nowrap;
+ background:#0008;padding:2px 3px;border-radius:3px
+}
+.player-position{font-size:7px;color:#fff;text-shadow:1px 1px 2px #000}
+
+.instructions{
+ text-align:center;color:#aaa;font-size:10px;
+ margin:13px 0 25px;line-height:1.7
+}
+.section-title{
+ font-size:13px;font-weight:900;margin:25px 0 12px;
+ display:flex;justify-content:space-between;align-items:center
+}
+.section-title span{font-size:9px;color:#999;font-weight:500}
+
+.pool{
+ display:grid;grid-template-columns:repeat(4,1fr);gap:10px
+}
+.card{
+ background:#1b1c20;border:1px solid #303137;border-radius:7px;
+ padding:11px 6px;text-align:center;cursor:pointer;position:relative;
+ transition:.15s;min-width:0
+}
+.card:hover{border-color:#888}
+.card.selected{border:2px solid #ffdc62;background:#29251b}
+.card.used{opacity:.55}
+.avatar{
+ width:43px;height:43px;border-radius:50%;margin:0 auto 7px;
+ display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(140deg,#5b1827,#25262c);
+ border:1px solid #8a4050;font-weight:900;font-size:12px
+}
+.rating{font-size:12px;font-weight:900;color:#e9d58b}
+.card h4{font-size:10px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card p{font-size:8px;color:#aaa;margin-top:4px}
+.card .state{font-size:8px;color:#ffdc62;margin-top:6px}
+
+.bench{
+ display:grid;grid-template-columns:repeat(4,1fr);gap:10px
+}
+.bench-card{
+ background:#1b1c20;border:1px solid #303137;border-radius:7px;
+ padding:12px 6px;text-align:center;cursor:pointer
+}
+.bench-card.selected{border:2px solid #ffdc62}
+.bench-card .avatar{width:37px;height:37px}
+.bench-card h4{font-size:9px;margin-top:4px}
+.bench-card p{font-size:8px;color:#aaa;margin-top:4px}
+
+.legend{
+ display:flex;justify-content:center;gap:16px;flex-wrap:wrap;
+ margin:12px 0;color:#aaa;font-size:9px
+}
+.legend i{color:#e9d58b;margin-right:4px}
+
+.message{
+ display:none;background:#302719;color:#ffdc91;
+ padding:12px;border-radius:6px;margin-top:12px;
+ font-size:10px;text-align:center
+}
+footer{text-align:center;color:#666;font-size:9px;margin-top:35px}
+
+@media(max-width:500px){
+ main{padding:19px 11px 40px}
+ .heading h1{font-size:19px}
+ .player-slot{width:49px}
+ .player-circle{width:34px;height:34px;font-size:10px}
+ .player-name{font-size:7px}
+ .pool,.bench{grid-template-columns:repeat(3,1fr);gap:7px}
+ .toolbar{align-items:flex-start}
+ .pitch{border-width:3px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">UNITED <span>HQ</span></div>
+ <a class="back" href="football-game.html">
+  <i class="fa-solid fa-arrow-left"></i> GAME HOME
+ </a>
+</header>
+
+<main>
+
+ <div class="heading">
+  <div>
+   <h1>SQUAD MANAGEMENT</h1>
+   <p>Build your starting eleven and organise your team.</p>
+  </div>
+  <div class="save-status" id="saveStatus">LOCAL SQUAD</div>
+ </div>
+
+ <div class="toolbar">
+  <label>FORMATION
+   <select id="formation">
+    <option value="4-3-3">4-3-3</option>
+    <option value="4-4-2">4-4-2</option>
+    <option value="4-2-3-1">4-2-3-1</option>
+    <option value="3-5-2">3-5-2</option>
+    <option value="5-3-2">5-3-2</option>
+   </select>
+  </label>
+
+  <div>
+   <button class="action" onclick="resetSquad()">RESET</button>
+   <button class="action red" onclick="saveSquad()">
+    <i class="fa-solid fa-floppy-disk"></i> SAVE SQUAD
+   </button>
+  </div>
+ </div>
+
+ <div class="section-title">
+  STARTING XI
+  <span id="teamCount">11 / 11 PLAYERS</span>
+ </div>
+
+ <div class="pitch" id="pitch">
+  <div class="line outer"></div>
+  <div class="line half"></div>
+  <div class="circle"></div>
+  <div class="boxarea top"></div>
+  <div class="boxarea bottom"></div>
+  <div class="goalarea top"></div>
+  <div class="goalarea bottom"></div>
+  <div class="pitch-label">UNITED</div>
+ </div>
+
+ <div class="legend">
+  <span><i class="fa-solid fa-circle"></i> Selected player</span>
+  <span>Tap a player, then tap a pitch position to move them.</span>
+ </div>
+
+ <div class="instructions">
+  Select any player below to put them in your starting XI.
+  Select a player on the pitch to move or replace them.
+ </div>
+
+ <div class="section-title">
+  PLAYER COLLECTION
+  <span id="poolCount"></span>
+ </div>
+
+ <div class="pool" id="playerPool"></div>
+
+ <div class="section-title">
+  SUBSTITUTES
+  <span id="benchCount"></span>
+ </div>
+
+ <div class="bench" id="bench"></div>
+
+ <div class="message" id="message"></div>
+
+ <footer>UNITED HQ · FOOTBALL INTELLIGENCE · 2027</footer>
+</main>
+
+<script>
+const players=[
+ {id:1,name:"Goalkeeper 1",pos:"GK",rating:89,number:1},
+ {id:2,name:"Defender 1",pos:"CB",rating:86,number:2},
+ {id:3,name:"Defender 2",pos:"CB",rating:85,number:3},
+ {id:4,name:"Defender 3",pos:"LB",rating:84,number:4},
+ {id:5,name:"Defender 4",pos:"RB",rating:85,number:5},
+ {id:6,name:"Midfielder 1",pos:"CM",rating:88,number:6},
+ {id:7,name:"Midfielder 2",pos:"CM",rating:87,number:7},
+ {id:8,name:"Midfielder 3",pos:"CDM",rating:86,number:8},
+ {id:9,name:"Forward 1",pos:"LW",rating:90,number:9},
+ {id:10,name:"Forward 2",pos:"ST",rating:91,number:10},
+ {id:11,name:"Forward 3",pos:"RW",rating:89,number:11},
+ {id:12,name:"Goalkeeper 2",pos:"GK",rating:82,number:12},
+ {id:13,name:"Defender 5",pos:"CB",rating:81,number:13},
+ {id:14,name:"Defender 6",pos:"RB",rating:82,number:14},
+ {id:15,name:"Midfielder 4",pos:"CM",rating:83,number:15},
+ {id:16,name:"Midfielder 5",pos:"CAM",rating:85,number:16},
+ {id:17,name:"Forward 4",pos:"ST",rating:84,number:17},
+ {id:18,name:"Forward 5",pos:"LW",rating:83,number:18},
+ {id:19,name:"Midfielder 6",pos:"CDM",rating:82,number:19},
+ {id:20,name:"Defender 7",pos:"CB",rating:80,number:20}
+];
+
+const formations={
+ "4-3-3":[
+  [50,90,"GK"],
+  [18,73,"LB"],[39,77,"CB"],[61,77,"CB"],[82,73,"RB"],
+  [30,55,"CM"],[50,61,"CM"],[70,55,"CM"],
+  [18,28,"LW"],[50,17,"ST"],[82,28,"RW"]
+ ],
+ "4-4-2":[
+  [50,90,"GK"],
+  [18,73,"LB"],[39,77,"CB"],[61,77,"CB"],[82,73,"RB"],
+  [18,51,"LM"],[39,55,"CM"],[61,55,"CM"],[82,51,"RM"],
+  [38,25,"ST"],[62,25,"ST"]
+ ],
+ "4-2-3-1":[
+  [50,90,"GK"],
+  [18,73,"LB"],[39,77,"CB"],[61,77,"CB"],[82,73,"RB"],
+  [37,63,"CDM"],[63,63,"CDM"],
+  [18,40,"LW"],[50,43,"CAM"],[82,40,"RW"],
+  [50,19,"ST"]
+ ],
+ "3-5-2":[
+  [50,90,"GK"],
+  [25,74,"CB"],[50,78,"CB"],[75,74,"CB"],
+  [12,52,"LM"],[32,57,"CM"],[50,62,"CDM"],[68,57,"CM"],[88,52,"RM"],
+  [38,25,"ST"],[62,25,"ST"]
+ ],
+ "5-3-2":[
+  [50,90,"GK"],
+  [10,72,"LWB"],[30,77,"CB"],[50,80,"CB"],[70,77,"CB"],[90,72,"RWB"],
+  [30,52,"CM"],[50,57,"CM"],[70,52,"CM"],
+  [38,25,"ST"],[62,25,"ST"]
+ ]
+};
+
+let starting=[1,2,3,4,5,6,7,8,9,10,11];
+let selected=null;
+let currentFormation="4-3-3";
+
+function getPlayer(id){
+ return players.find(p=>p.id===id);
+}
+
+function showMessage(text){
+ const box=document.getElementById("message");
+ box.textContent=text;
+ box.style.display="block";
+ clearTimeout(showMessage.timer);
+ showMessage.timer=setTimeout(()=>box.style.display="none",2500);
+}
+
+function render(){
+ const pitch=document.getElementById("pitch");
+ pitch.querySelectorAll(".player-slot").forEach(e=>e.remove());
+
+ const positions=formations[currentFormation];
+
+ positions.forEach((position,index)=>{
+  const id=starting[index];
+  if(!id)return;
+  const player=getPlayer(id);
+  if(!player)return;
+
+  const slot=document.createElement("div");
+  slot.className="player-slot";
+  slot.style.left=position[0]+"%";
+  slot.style.top=position[1]+"%";
+  slot.onclick=()=>selectPitchPlayer(index);
+
+  slot.innerHTML=`
+   <div class="player-circle ${selected===id?"active":""}">
+    <span class="player-rating">${player.rating}</span>
+    ${player.number}
+   </div>
+   <div class="player-name">${player.name}</div>
+   <div class="player-position">${position[2]}</div>
+  `;
+  pitch.appendChild(slot);
+ });
+
+ renderPool();
+ renderBench();
+ document.getElementById("teamCount").textContent=
+  starting.filter(Boolean).length+" / 11 PLAYERS";
+}
+
+function renderPool(){
+ const pool=document.getElementById("playerPool");
+ pool.innerHTML="";
+
+ players.forEach(player=>{
+  const used=starting.includes(player.id);
+  const card=document.createElement("div");
+  card.className="card "+(selected===player.id?"selected ":"")+(used?"used":"");
+  card.onclick=()=>selectPoolPlayer(player.id);
+
+  card.innerHTML=`
+   <div class="avatar">${player.number}</div>
+   <div class="rating">${player.rating}</div>
+   <h4>${player.name}</h4>
+   <p>${player.pos}</p>
+   <div class="state">${used?"STARTING XI":selected===player.id?"SELECTED":"SELECT PLAYER"}</div>
+  `;
+  pool.appendChild(card);
+ });
+
+ document.getElementById("poolCount").textContent=
+  players.length+" PLAYERS";
+}
+
+function renderBench(){
+ const bench=document.getElementById("bench");
+ bench.innerHTML="";
+
+ players.filter(p=>!starting.includes(p.id)).forEach(player=>{
+  const card=document.createElement("div");
+  card.className="bench-card "+(selected===player.id?"selected":"");
+  card.onclick=()=>selectPoolPlayer(player.id);
+  card.innerHTML=`
+   <div class="avatar">${player.number}</div>
+   <div class="rating">${player.rating}</div>
+   <h4>${player.name}</h4>
+   <p>${player.pos}</p>
+  `;
+  bench.appendChild(card);
+ });
+
+ document.getElementById("benchCount").textContent=
+  players.filter(p=>!starting.includes(p.id)).length+" AVAILABLE";
+}
+
+function selectPoolPlayer(id){
+ if(selected===id){
+  selected=null;
+ }else{
+  selected=id;
+ }
+ render();
+}
+
+function selectPitchPlayer(index){
+ const current=starting[index];
+
+ if(selected===null){
+  selected=current;
+  render();
+  return;
+ }
+
+ if(selected===current){
+  selected=null;
+  render();
+  return;
+ }
+
+ const otherIndex=starting.indexOf(selected);
+
+ if(otherIndex!==-1){
+  starting[otherIndex]=current;
+ }
+
+ starting[index]=selected;
+ selected=null;
+ render();
+}
+
+document.getElementById("formation").addEventListener("change",function(){
+ currentFormation=this.value;
+ render();
+ showMessage("Formation changed to "+currentFormation);
+});
+
+function saveSquad(){
+ const data={
+  starting,
+  formation:currentFormation
+ };
+ try{
+  localStorage.setItem("uhqFootballSquad",JSON.stringify(data));
+  document.getElementById("saveStatus").textContent="SQUAD SAVED";
+  showMessage("Your squad has been saved on this device.");
+ }catch(e){
+  showMessage("Could not save squad on this device.");
+ }
+}
+
+function loadSquad(){
+ try{
+  const saved=JSON.parse(localStorage.getItem("uhqFootballSquad"));
+  if(saved && Array.isArray(saved.starting)){
+   starting=Array.from({length:11},(_,i)=>
+    players.some(p=>p.id===saved.starting[i])?saved.starting[i]:null
+   );
+   if(formations[saved.formation]){
+    currentFormation=saved.formation;
+    document.getElementById("formation").value=currentFormation;
+   }
+  }
+ }catch(e){}
+}
+
+function resetSquad(){
+ if(!confirm("Reset your squad to the original starting eleven?"))return;
+ starting=players.slice(0,11).map(p=>p.id);
+ selected=null;
+ currentFormation="4-3-3";
+ document.getElementById("formation").value=currentFormation;
+ localStorage.removeItem("uhqFootballSquad");
+ document.getElementById("saveStatus").textContent="LOCAL SQUAD";
+ render();
+ showMessage("Squad reset successfully.");
+}
+
+loadSquad();
+render();
+</script>
+
+</body>
+</html>
