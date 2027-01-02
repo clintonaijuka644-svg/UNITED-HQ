@@ -136,7 +136,8 @@ document.addEventListener("DOMContentLoaded", function () {
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone as cloneSkeleton } from "three/addons/utils/SkeletonUtils.js";
-
+import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
+ 
 
 const loading=document.getElementById("loading");
 const errBox=document.getElementById("err");
@@ -448,8 +449,20 @@ playerStatus.textContent="UNITED · RED  |  OPPONENTS · WHITE";
 
 playerStatus.textContent = "LOADING FOOTBALL...";
 
-const ballGLB = await new GLTFLoader().loadAsync("./lod0.glb");
+const ktx2Loader = new KTX2Loader();
 
+ktx2Loader.setTranscoderPath(
+  "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/basis/"
+);
+
+ktx2Loader.detectSupport(renderer);
+
+const ballLoader = new GLTFLoader();
+ballLoader.setKTX2Loader(ktx2Loader);
+
+const ballGLB = await ballLoader.loadAsync("./lod0.glb");
+
+ktx2Loader.dispose();
 const football = ballGLB.scene;
 
 football.traverse(object => {
