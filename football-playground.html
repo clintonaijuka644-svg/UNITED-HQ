@@ -94,6 +94,33 @@ button{font-size:10px;padding:9px 10px}
  </div>
 </div>
 
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const button = document.getElementById("landscapeBtn");
+
+  if (!button) return;
+
+  button.addEventListener("click", async function () {
+    button.textContent = "OPENING LANDSCAPE...";
+
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      }
+
+      if (screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock("landscape");
+      }
+
+      button.textContent = "LANDSCAPE REQUESTED";
+    } catch (error) {
+      button.textContent = "TURN PHONE SIDEWAYS";
+      console.log("Landscape request:", error);
+    }
+  });
+});
+</script>
+ 
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import {GLTFLoader} from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
@@ -115,13 +142,7 @@ function fail(e){
  if(!loading.querySelector("button"))loading.querySelector("div").appendChild(b);
 }
 
-document.getElementById("landscapeBtn").addEventListener("click",async()=>{
- try{
-  if(!document.fullscreenElement&&document.documentElement.requestFullscreen)
-   await document.documentElement.requestFullscreen();
-  if(screen.orientation?.lock)await screen.orientation.lock("landscape");
- }catch(e){}
-});
+
 
 async function start(){
  const scene=new THREE.Scene();
