@@ -137,7 +137,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone as cloneSkeleton } from "three/addons/utils/SkeletonUtils.js";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
- 
+ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
 const loading=document.getElementById("loading");
 const errBox=document.getElementById("err");
@@ -166,6 +166,21 @@ async function start(){
  const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
  renderer.setSize(innerWidth,innerHeight);
+ // Configure compressed GLB support before loading any models.
+await MeshoptDecoder.ready;
+
+const ktx2Loader = new KTX2Loader();
+
+ktx2Loader.setTranscoderPath(
+  "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/basis/"
+);
+
+ktx2Loader.detectSupport(renderer);
+
+const gltfLoader = new GLTFLoader();
+
+gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+gltfLoader.setKTX2Loader(ktx2Loader);
  renderer.shadowMap.enabled=true;
  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -335,7 +350,9 @@ async function start(){
 
  // Load the real player GLB from the repository root.
  playerStatus.textContent="LOADING PLAYER MODEL…";
- const gltf=await new GLTFLoader().loadAsync("./soccer-player-character.glb");
+ const gltf = await gltfLoader.loadAsync(
+  "./soccer-player-character.glb"
+);
  const original=gltf.scene;
  original.traverse(o=>{
   if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}
@@ -448,21 +465,9 @@ playerStatus.textContent="UNITED · RED  |  OPPONENTS · WHITE";
 // =====================================
 
 playerStatus.textContent = "LOADING FOOTBALL...";
+// Load football using the already-configured shared loader.
+const ballGLB = await gltfLoader.loadAsync("./lod0.glb");
 
-const ktx2Loader = new KTX2Loader();
-
-ktx2Loader.setTranscoderPath(
-  "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/basis/"
-);
-
-ktx2Loader.detectSupport(renderer);
-
-const ballLoader = new GLTFLoader();
-ballLoader.setKTX2Loader(ktx2Loader);
-
-const ballGLB = await ballLoader.loadAsync("./lod0.glb");
-
-ktx2Loader.dispose();
 const football = ballGLB.scene;
 
 football.traverse(object => {
@@ -471,7 +476,7 @@ football.traverse(object => {
     object.receiveShadow = true;
   }
 });
-
+ktx2Loader.dispose();
 // Fit the model to a realistic football size.
 const ballBounds = new THREE.Box3().setFromObject(football);
 const ballSize = new THREE.Vector3();
