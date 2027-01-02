@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,122 +8,487 @@
 <title>UNITED HQ — 3D Playground</title>
 <style>
 :root{--red:#c8102e;--bg:#090b10;--panel:rgba(12,15,22,.88);--line:rgba(255,255,255,.13)}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:#fff}
-#stage{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:#fff}
+#stage{position:fixed;inset:0}
+canvas{display:block;width:100%;height:100%;touch-action:none}
 #top{position:fixed;top:12px;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}
 .brand{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--red);padding:9px 12px;border-radius:9px;backdrop-filter:blur(8px)}
-.brand strong{display:block;font-size:13px;letter-spacing:1.5px}.brand small{font-size:9px;color:#aeb6c4;letter-spacing:1.4px}
+.brand strong{display:block;font-size:13px;letter-spacing:1.5px}
+.brand small{font-size:9px;color:#aeb6c4;letter-spacing:1.4px}
 .pill{font-size:10px;color:#d9e0e9;background:var(--panel);border:1px solid var(--line);padding:9px 11px;border-radius:20px}
 #controls{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);padding:8px;border-radius:13px;backdrop-filter:blur(10px);max-width:calc(100% - 18px)}
 button{border:1px solid rgba(255,255,255,.16);background:#1a202b;color:white;padding:10px 13px;border-radius:8px;font-weight:700;font-size:11px;white-space:nowrap}
-button:active{background:var(--red)}button.primary{background:var(--red);border-color:var(--red)}
+button:active{background:var(--red)}
+button.primary{background:var(--red);border-color:var(--red)}
 #hint{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);font-size:10px;color:#d6dbe4;background:rgba(0,0,0,.48);padding:7px 10px;border-radius:20px;white-space:nowrap}
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#090b10;z-index:5;text-align:center;padding:24px}
 .loader{width:28px;height:28px;border:3px solid #333;border-top-color:var(--red);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px}
-@keyframes spin{to{transform:rotate(360deg)}}#err{color:#ffb8c2;font-size:12px;max-width:340px;line-height:1.5;margin:12px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+#err{color:#ffb8c2;font-size:12px;max-width:340px;line-height:1.5;margin:12px auto}
 #rotateNotice{display:none;position:fixed;inset:0;z-index:20;background:#090b10;align-items:center;justify-content:center;text-align:center;padding:28px}
 .rotateCard{max-width:340px;border:1px solid rgba(255,255,255,.13);border-top:3px solid var(--red);border-radius:16px;background:#111722;padding:28px 22px;box-shadow:0 18px 60px #0008}
 .rotateIcon{font-size:48px;line-height:1;margin-bottom:18px}
 .rotateCard h2{font-size:18px;letter-spacing:1.2px;margin:0 0 10px}
 .rotateCard p{font-size:12px;line-height:1.6;color:#aeb8c7;margin:0 0 18px}
 #landscapeBtn{background:var(--red);border:0;padding:13px 18px;font-size:11px;letter-spacing:.5px}
-@media(orientation:portrait){#stage,#top,#controls,#hint{display:none!important}#rotateNotice{display:flex}}
-@media(orientation:landscape) and (max-height:500px){#top{top:7px;left:8px;right:8px}.brand{padding:6px 9px}.brand strong{font-size:11px}.brand small{font-size:8px}.pill{padding:6px 8px;font-size:8px}#controls{bottom:7px;padding:5px;gap:5px}#controls button{padding:7px 9px;font-size:9px}#hint{bottom:53px;font-size:8px;padding:5px 8px}}
-@media(max-width:520px){.brand strong{font-size:11px}.pill{font-size:9px;padding:8px}.controls button{padding:9px 10px}#controls{gap:5px}button{font-size:10px;padding:9px 10px}}
+@media(orientation:portrait){
+#stage,#top,#controls,#hint{display:none!important}
+#rotateNotice{display:flex}
+}
+@media(orientation:landscape) and (max-height:500px){
+#top{top:7px;left:8px;right:8px}
+.brand{padding:6px 9px}
+.brand strong{font-size:11px}
+.brand small{font-size:8px}
+.pill{padding:6px 8px;font-size:8px}
+#controls{bottom:7px;padding:5px;gap:5px}
+#controls button{padding:7px 9px;font-size:9px}
+#hint{bottom:53px;font-size:8px;padding:5px 8px}
+}
+@media(max-width:520px){
+.brand strong{font-size:11px}
+.pill{font-size:9px;padding:8px}
+#controls{gap:5px}
+button{font-size:10px;padding:9px 10px}
+}
 </style>
 </head>
 <body>
+
 <div id="stage"></div>
-<div id="top"><div class="brand"><strong>UNITED HQ</strong><small>3D STADIUM PLAYGROUND</small></div><div class="pill">EXPANDED PLAY AREA · 198 × 130 M</div></div>
-<div id="hint">CAMERA STAYS OVER THE PLAYING AREA · DRAG TO ROTATE · PINCH TO ZOOM</div>
-<div id="controls">
-<button id="overview" class="primary">CENTRE VIEW</button>
-<button id="side">SIDELINE</button>
-<button id="groundView">GROUND</button>
-<button id="end">GOAL VIEW</button>
-<button id="reset">RESET</button>
+
+<div id="top">
+ <div class="brand">
+  <strong>UNITED HQ</strong>
+  <small>3D STADIUM PLAYGROUND</small>
+ </div>
+ <div class="pill" id="playerStatus">PREPARING PLAYERS…</div>
 </div>
-<div id="rotateNotice"><div class="rotateCard"><div class="rotateIcon">↻</div><h2>LANDSCAPE MODE REQUIRED</h2><p>Turn your phone sideways to open the UNITED HQ 3D playground. The pitch is designed for a wide screen.</p><button id="landscapeBtn">TRY LANDSCAPE MODE</button></div></div>
-<div id="loading"><div><div class="loader"></div><b>BUILDING UNITED HQ STADIUM</b><div style="font-size:11px;color:#9aa4b3;margin-top:8px">Loading the 3D playground…</div><div id="err"></div></div></div>
-<script>
-(function(){
-"use strict";
-const loading=document.getElementById("loading"),errBox=document.getElementById("err");
-function fail(e){loading.style.display="flex";loading.querySelector(".loader").style.display="none";errBox.textContent=(e&&e.message)?e.message:String(e);const b=document.createElement("button");b.textContent="RETRY";b.className="primary";b.style.marginTop="10px";b.onclick=()=>location.reload();if(!loading.querySelector("button"))loading.querySelector("div").appendChild(b);}
-function load(url){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=url;s.onload=()=>window.THREE?ok():no(new Error("3D library did not initialise."));s.onerror=()=>no(new Error("Could not load the 3D library. Check internet access and reload."));document.head.appendChild(s);});}
+
+<div id="hint">DRAG TO ROTATE · PINCH TO ZOOM · LANDSCAPE VIEW</div>
+
+<div id="controls">
+ <button id="overview" class="primary">CENTRE VIEW</button>
+ <button id="side">SIDELINE</button>
+ <button id="groundView">GROUND</button>
+ <button id="end">GOAL VIEW</button>
+ <button id="reset">RESET</button>
+</div>
+
+<div id="rotateNotice">
+ <div class="rotateCard">
+  <div class="rotateIcon">↻</div>
+  <h2>LANDSCAPE MODE REQUIRED</h2>
+  <p>Turn your phone sideways to open the UNITED HQ 3D playground. The pitch is designed for a wide screen.</p>
+  <button id="landscapeBtn">TRY LANDSCAPE MODE</button>
+ </div>
+</div>
+
+<div id="loading">
+ <div>
+  <div class="loader"></div>
+  <b>BUILDING UNITED HQ STADIUM</b>
+  <div style="font-size:11px;color:#9aa4b3;margin-top:8px">Loading pitch and footballers…</div>
+  <div id="err"></div>
+ </div>
+</div>
+
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import {GLTFLoader} from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
+import {clone as cloneSkeleton} from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/SkeletonUtils.js";
+
+const loading=document.getElementById("loading");
+const errBox=document.getElementById("err");
+const playerStatus=document.getElementById("playerStatus");
+
+function fail(e){
+ loading.style.display="flex";
+ loading.querySelector(".loader").style.display="none";
+ errBox.textContent=e?.message||String(e);
+ const b=document.createElement("button");
+ b.textContent="RETRY";
+ b.className="primary";
+ b.style.marginTop="10px";
+ b.onclick=()=>location.reload();
+ if(!loading.querySelector("button"))loading.querySelector("div").appendChild(b);
+}
+
 document.getElementById("landscapeBtn").addEventListener("click",async()=>{
- try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock("landscape");}catch(e){/* Manual rotation remains supported. */ }
+ try{
+  if(!document.fullscreenElement&&document.documentElement.requestFullscreen)
+   await document.documentElement.requestFullscreen();
+  if(screen.orientation?.lock)await screen.orientation.lock("landscape");
+ }catch(e){}
 });
-function start(){
-try{
-const THREE=window.THREE;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x080d16);scene.fog=new THREE.Fog(0x080d16,210,390);
-const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,700);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
-document.getElementById("stage").appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xbfd8ff,0x26301d,2.0));
-const sun=new THREE.DirectionalLight(0xfff2db,2.5);sun.position.set(-75,110,45);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-120;sun.shadow.camera.right=120;sun.shadow.camera.top=120;sun.shadow.camera.bottom=-120;scene.add(sun);
-const mat=(c,rough=0.85)=>new THREE.MeshStandardMaterial({color:c,roughness:rough});
-const grassA=mat(0xffffff),grassB=mat(0xffffff),white=mat(0xf7f7f2),dark=mat(0x101722),seatMats=[mat(0x9b1028),mat(0x242c3a),mat(0x354052),mat(0x6e1022)],roofMat=mat(0x202a38,.7),metal=mat(0x687585,.55),boardMat=mat(0xc8102e,.55);
-function mesh(geo,m,x,y,z,cast=true,receive=true){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=receive;scene.add(o);return o;}
-function box(w,h,d,m,x,y,z){return mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z);}
-function line(points,color=0xf6f7f2,r=.075){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const o=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(24,points.length*4),r,6,false),mat(color));scene.add(o);return o;}
-const ground=mat(0x111923);box(420,1,360,ground,0,-1.1,0);
-const turfCanvas=document.createElement("canvas");turfCanvas.width=512;turfCanvas.height=512;
-const turfCtx=turfCanvas.getContext("2d"),pixels=turfCtx.createImageData(512,512);
-for(let yy=0;yy<512;yy++)for(let xx=0;xx<512;xx++){const i=(yy*512+xx)*4,n=((xx*17+yy*31+(xx*yy)%97)%19)-9,mow=((Math.floor(xx/32)%2)===0)?5:-3;pixels.data[i]=34+n+mow;pixels.data[i+1]=112+n*1.35+mow;pixels.data[i+2]=48+n*.45;pixels.data[i+3]=255;}
-turfCtx.putImageData(pixels,0,0);
-const turfTex=new THREE.CanvasTexture(turfCanvas);turfTex.wrapS=turfTex.wrapT=THREE.RepeatWrapping;turfTex.repeat.set(18,12);turfTex.anisotropy=8;
-const turfMat=new THREE.MeshStandardMaterial({map:turfTex,color:0xffffff,roughness:1});
-const pitch=box(198,.34,130,turfMat,0,-.1,0);pitch.receiveShadow=true;
-const y=.073,flatMat=new THREE.MeshBasicMaterial({color:0xf0f1e9,side:THREE.DoubleSide});
-function flatSegment(a,b,width=.10){const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);const o=new THREE.Mesh(new THREE.PlaneGeometry(len,width),flatMat);o.rotation.x=-Math.PI/2;o.rotation.z=-Math.atan2(dz,dx);o.position.set((a[0]+b[0])/2,y,(a[1]+b[1])/2);scene.add(o);return o;}
-function flatRect(w,d,x,z){flatSegment([x-w/2,z-d/2],[x+w/2,z-d/2]);flatSegment([x+w/2,z-d/2],[x+w/2,z+d/2]);flatSegment([x+w/2,z+d/2],[x-w/2,z+d/2]);flatSegment([x-w/2,z+d/2],[x-w/2,z-d/2]);}
-flatRect(198,130,0,0);flatSegment([0,-65],[0,65]);
-const centreRing=new THREE.Mesh(new THREE.RingGeometry(9.10,9.20,96),flatMat);centreRing.rotation.x=-Math.PI/2;centreRing.position.y=y+.002;scene.add(centreRing);
-const centreSpot=mesh(new THREE.CircleGeometry(.20,24),white,0,y+.003,0,false,false);centreSpot.rotation.x=-Math.PI/2;
-for(const sign of [-1,1]){
- const gx=sign*99,postMat=mat(0xf7f7f2,.48);
- for(const z of [-3.66,3.66])mesh(new THREE.CylinderGeometry(.11,.11,2.44,12),postMat,gx,1.22,z);
- const cross=mesh(new THREE.CylinderGeometry(.11,.11,7.32,12),postMat,gx,2.44,0);cross.rotation.x=Math.PI/2;
- const net=new THREE.Mesh(new THREE.BoxGeometry(2.4,2.35,7.2,1,1,8),new THREE.MeshBasicMaterial({color:0xe4e9ef,wireframe:true,transparent:true,opacity:.32}));net.position.set(sign*84.6,1.18,0);scene.add(net);
- flatRect(19.8,48.4,sign*89.1,0);flatRect(6.6,22,sign*95.7,0);
- const spot=mesh(new THREE.CircleGeometry(.18,16),white,sign*79.8,y+.004,0,false,false);spot.rotation.x=-Math.PI/2;
- const arc=[];for(let i=0;i<=40;i++){let a=(-.92+i/40*1.84);arc.push([sign*86.1+Math.cos(a)*10.98,0,Math.sin(a)*10.98]);}
- for(let i=0;i<arc.length-1;i++)flatSegment([arc[i][0],arc[i][2]],[arc[i+1][0],arc[i+1][2]],.09);
+
+async function start(){
+ const scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x080d16);
+ scene.fog=new THREE.Fog(0x080d16,210,390);
+
+ const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,700);
+ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure=1.15;
+ document.getElementById("stage").appendChild(renderer.domElement);
+
+ scene.add(new THREE.HemisphereLight(0xbfd8ff,0x26301d,2));
+ const sun=new THREE.DirectionalLight(0xfff2db,2.5);
+ sun.position.set(-75,110,45);
+ sun.castShadow=true;
+ sun.shadow.mapSize.set(2048,2048);
+ sun.shadow.camera.left=-120;
+ sun.shadow.camera.right=120;
+ sun.shadow.camera.top=120;
+ sun.shadow.camera.bottom=-120;
+ scene.add(sun);
+
+ const mat=(c,rough=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:rough});
+ const white=mat(0xf7f7f2);
+ const metal=mat(0x687585,.55);
+ const boardMat=mat(0xc8102e,.55);
+ const seats=[mat(0x9b1028),mat(0x242c3a),mat(0x354052),mat(0x6e1022)];
+
+ function mesh(geo,m,x,y,z,cast=true,receive=true){
+  const o=new THREE.Mesh(geo,m);
+  o.position.set(x,y,z);
+  o.castShadow=cast;
+  o.receiveShadow=receive;
+  scene.add(o);
+  return o;
+ }
+ function box(w,h,d,m,x,y,z){
+  return mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z);
+ }
+
+ const ground=mat(0x111923);
+ box(420,1,360,ground,0,-1.1,0);
+
+ // Textured playing surface
+ const turfCanvas=document.createElement("canvas");
+ turfCanvas.width=turfCanvas.height=512;
+ const ctx=turfCanvas.getContext("2d");
+ const pixels=ctx.createImageData(512,512);
+ for(let yy=0;yy<512;yy++){
+  for(let xx=0;xx<512;xx++){
+   const i=(yy*512+xx)*4;
+   const n=((xx*17+yy*31+(xx*yy)%97)%19)-9;
+   const mow=Math.floor(xx/32)%2===0?5:-3;
+   pixels.data[i]=34+n+mow;
+   pixels.data[i+1]=112+n*1.35+mow;
+   pixels.data[i+2]=48+n*.45;
+   pixels.data[i+3]=255;
+  }
+ }
+ ctx.putImageData(pixels,0,0);
+ const turfTex=new THREE.CanvasTexture(turfCanvas);
+ turfTex.wrapS=turfTex.wrapT=THREE.RepeatWrapping;
+ turfTex.repeat.set(18,12);
+ turfTex.anisotropy=8;
+ const turfMat=new THREE.MeshStandardMaterial({map:turfTex,roughness:1});
+ const pitch=box(198,.34,130,turfMat,0,-.1,0);
+ pitch.receiveShadow=true;
+
+ // Pitch markings
+ const lineMat=new THREE.MeshBasicMaterial({color:0xf0f1e9,side:THREE.DoubleSide});
+ const lineY=.073;
+
+ function segment(a,b,width=.10){
+  const dx=b[0]-a[0],dz=b[1]-a[1];
+  const len=Math.hypot(dx,dz);
+  const o=new THREE.Mesh(new THREE.PlaneGeometry(len,width),lineMat);
+  o.rotation.x=-Math.PI/2;
+  o.rotation.z=-Math.atan2(dz,dx);
+  o.position.set((a[0]+b[0])/2,lineY,(a[1]+b[1])/2);
+  scene.add(o);
+ }
+ function rect(w,d,x,z){
+  segment([x-w/2,z-d/2],[x+w/2,z-d/2]);
+  segment([x+w/2,z-d/2],[x+w/2,z+d/2]);
+  segment([x+w/2,z+d/2],[x-w/2,z+d/2]);
+  segment([x-w/2,z+d/2],[x-w/2,z-d/2]);
+ }
+
+ rect(198,130,0,0);
+ segment([0,-65],[0,65]);
+
+ const circle=new THREE.Mesh(new THREE.RingGeometry(9.1,9.2,96),lineMat);
+ circle.rotation.x=-Math.PI/2;
+ circle.position.y=lineY+.002;
+ scene.add(circle);
+ const centreSpot=mesh(new THREE.CircleGeometry(.2,24),white,0,lineY+.003,0,false,false);
+ centreSpot.rotation.x=-Math.PI/2;
+
+ // Goals and penalty areas
+ for(const sign of [-1,1]){
+  const gx=sign*99;
+  const post=mat(0xf7f7f2,.48);
+  for(const z of [-3.66,3.66])
+   mesh(new THREE.CylinderGeometry(.11,.11,2.44,12),post,gx,1.22,z);
+  const cross=mesh(new THREE.CylinderGeometry(.11,.11,7.32,12),post,gx,2.44,0);
+  cross.rotation.x=Math.PI/2;
+
+  const net=new THREE.Mesh(
+   new THREE.BoxGeometry(2.4,2.35,7.2,1,1,8),
+   new THREE.MeshBasicMaterial({color:0xe4e9ef,wireframe:true,transparent:true,opacity:.32})
+  );
+  net.position.set(sign*84.6,1.18,0);
+  scene.add(net);
+
+  rect(19.8,48.4,sign*89.1,0);
+  rect(6.6,22,sign*95.7,0);
+
+  const spot=mesh(new THREE.CircleGeometry(.18,16),white,sign*79.8,lineY+.004,0,false,false);
+  spot.rotation.x=-Math.PI/2;
+
+  const points=[];
+  for(let i=0;i<=40;i++){
+   const a=-.92+i/40*1.84;
+   points.push([sign*86.1+Math.cos(a)*10.98,Math.sin(a)*10.98]);
+  }
+  for(let i=0;i<points.length-1;i++)segment(points[i],points[i+1],.09);
+ }
+
+ // Corner markers
+ for(const x of [-99,99]){
+  for(const z of [-65,65]){
+   const points=[];
+   for(let i=0;i<=12;i++){
+    const a=i/12*Math.PI/2;
+    points.push([x+(x<0?1:-1)*Math.sin(a),z+(z<0?1:-1)*Math.cos(a)]);
+   }
+   for(let i=0;i<points.length-1;i++)segment(points[i],points[i+1],.07);
+   box(.08,2,.08,metal,x,1,z);
+  }
+ }
+
+ // Advertising boards
+ for(const z of [-69,69])
+  for(let x=-99;x<100;x+=12)box(10,1.15,.28,boardMat,x,.75,z);
+ for(const x of [-103,103])
+  for(let z=-65;z<66;z+=12)box(.28,1.15,10,boardMat,x,.75,z);
+
+ // Stadium stands
+ function standX(side){
+  for(let tier=0;tier<9;tier++){
+   const depth=5.8,h=1.65;
+   const inner=93+tier*5.6;
+   box(depth,h,224,seats[(tier+(side===1?0:1))%seats.length],
+    side*(inner+depth/2),2+tier*1.55,0);
+  }
+ }
+ function standZ(side){
+  for(let tier=0;tier<8;tier++){
+   const depth=5.6,h=1.65;
+   const inner=60+tier*5.4;
+   box(190,h,depth,seats[(tier+2+(side===1?0:1))%seats.length],
+    0,2+tier*1.55,side*(inner+depth/2));
+  }
+ }
+ standX(-1);standX(1);standZ(-1);standZ(1);
+
+ for(const z of [-1,1]){
+  for(let i=0;i<8;i++)
+   box(128,.12,.16,metal,0,3.05+i*1.55,z*(63+i*5.4),false,false);
+ }
+
+ // Load the real player GLB from the repository root.
+ playerStatus.textContent="LOADING PLAYER MODEL…";
+ const gltf=await new GLTFLoader().loadAsync("./soccer-player-character.glb");
+ const original=gltf.scene;
+ original.traverse(o=>{
+  if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}
+ });
+
+ const originalBounds=new THREE.Box3().setFromObject(original);
+ const originalSize=new THREE.Vector3();
+ originalBounds.getSize(originalSize);
+ const playerScale=3.05/Math.max(originalSize.y,.01);
+
+ /*
+  * Give each team its own cloned materials.
+  * Named clothing materials are recoloured while skin and boots
+  * are kept unchanged wherever the GLB exposes those material names.
+  */
+ function teamMaterial(source,team){
+  const m=source.clone();
+  const name=(m.name||"").toLowerCase();
+  const skin=/skin|face|head|hair|eye|teeth|hand/.test(name);
+  const boots=/boot|shoe|stud/.test(name);
+  const shorts=/short|trouser|pant/.test(name);
+  const socks=/sock|stocking/.test(name);
+  const clothing=/shirt|jersey|top|kit|uniform|torso/.test(name);
+
+  if(!skin&&!boots&&m.color){
+   let colour;
+   if(team===0){
+    colour=shorts?0x17191f:socks?0xc8102e:0xb50d28;
+   }else{
+    colour=shorts?0x20252d:socks?0xf1f2f4:0xf4f5f6;
+   }
+
+   if(clothing||shorts||socks||!name){
+    m.color.setHex(colour);
+    if(m.map){
+     m.map=null;
+     m.color.setHex(colour);
+    }
+   }
+  }
+  return m;
+ }
+
+ function createPlayer(team,x,z,direction){
+  const player=cloneSkeleton(original);
+  player.scale.setScalar(playerScale);
+
+  player.traverse(o=>{
+   if(!o.isMesh)return;
+   if(Array.isArray(o.material)){
+    o.material=o.material.map(m=>teamMaterial(m,team));
+   }else if(o.material){
+    o.material=teamMaterial(o.material,team);
+   }
+  });
+
+  const bounds=new THREE.Box3().setFromObject(player);
+  player.position.y-=bounds.min.y;
+
+  const holder=new THREE.Group();
+  holder.add(player);
+  holder.position.set(x,.08,z);
+  holder.rotation.y=direction;
+  scene.add(holder);
+
+  // Coloured ground marker identifies each side.
+  const ring=new THREE.Mesh(
+   new THREE.RingGeometry(1.18,1.32,40),
+   new THREE.MeshBasicMaterial({
+    color:team===0?0xc8102e:0xe8edf5,
+    side:THREE.DoubleSide
+   })
+  );
+  ring.rotation.x=-Math.PI/2;
+  ring.position.y=.035;
+  holder.add(ring);
+
+  return holder;
+ }
+
+ // Two mirrored formations: 11 players per team.
+ const united=[
+  [-79,0],
+  [-59,-25],[-59,-8],[-59,8],[-59,25],
+  [-28,-20],[-28,0],[-28,20],
+  [5,-25],[5,0],[5,25]
+ ];
+
+ const opponents=[
+  [79,0],
+  [59,-25],[59,-8],[59,8],[59,25],
+  [28,-20],[28,0],[28,20],
+  [-5,-25],[-5,0],[-5,25]
+ ];
+
+ united.forEach(p=>createPlayer(0,p[0],p[1],Math.PI/2));
+ opponents.forEach(p=>createPlayer(1,p[0],p[1],-Math.PI/2));
+
+ playerStatus.textContent="UNITED · RED  |  OPPONENTS · WHITE";
+
+ // Camera controls
+ const target=new THREE.Vector3(0,0,0);
+ let radius=40,azimuth=.72,elevation=.24;
+ let dragging=false,lastX=0,lastY=0;
+
+ function place(){
+  elevation=Math.max(.025,Math.min(.34,elevation));
+  radius=Math.max(12,Math.min(44,radius));
+  camera.position.set(
+   target.x+radius*Math.cos(elevation)*Math.sin(azimuth),
+   Math.max(.65,target.y+radius*Math.sin(elevation)),
+   target.z+radius*Math.cos(elevation)*Math.cos(azimuth)
+  );
+  camera.lookAt(target);
+ }
+ function view(r,a,e){
+  target.set(0,0,0);
+  radius=r;azimuth=a;elevation=e;
+  place();
+ }
+ view(40,.72,.24);
+
+ const el=renderer.domElement;
+ el.addEventListener("pointerdown",e=>{
+  dragging=true;lastX=e.clientX;lastY=e.clientY;
+  el.setPointerCapture(e.pointerId);
+ });
+ el.addEventListener("pointermove",e=>{
+  if(!dragging)return;
+  azimuth-=(e.clientX-lastX)*.006;
+  elevation+=(e.clientY-lastY)*.004;
+  lastX=e.clientX;lastY=e.clientY;
+  place();
+ });
+ el.addEventListener("pointerup",()=>dragging=false);
+ el.addEventListener("pointercancel",()=>dragging=false);
+ el.addEventListener("wheel",e=>{
+  radius+=e.deltaY*.09;
+  place();
+ },{passive:true});
+
+ let pinch=0;
+ el.addEventListener("touchstart",e=>{
+  if(e.touches.length===2){
+   pinch=Math.hypot(
+    e.touches[0].clientX-e.touches[1].clientX,
+    e.touches[0].clientY-e.touches[1].clientY
+   );
+  }
+ },{passive:true});
+
+ el.addEventListener("touchmove",e=>{
+  if(e.touches.length===2){
+   const d=Math.hypot(
+    e.touches[0].clientX-e.touches[1].clientX,
+    e.touches[0].clientY-e.touches[1].clientY
+   );
+   if(pinch){radius+=(pinch-d)*.35;place();}
+   pinch=d;
+  }
+ },{passive:true});
+ el.addEventListener("touchend",()=>pinch=0,{passive:true});
+
+ document.getElementById("overview").onclick=()=>view(40,.72,.24);
+ document.getElementById("side").onclick=()=>view(38,Math.PI/2,.16);
+ document.getElementById("groundView").onclick=()=>view(28,1.05,.045);
+ document.getElementById("end").onclick=()=>view(42,Math.PI/2,.10);
+ document.getElementById("reset").onclick=()=>view(40,.72,.24);
+
+ function animate(){
+  requestAnimationFrame(animate);
+  renderer.render(scene,camera);
+ }
+ animate();
+
+ function resize(){
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+ }
+ addEventListener("resize",resize);
+ addEventListener("orientationchange",()=>setTimeout(resize,250));
+
+ loading.style.display="none";
 }
-for(const x of [-99,99])for(const z of [-65,65]){const pts=[];for(let i=0;i<=12;i++){let a=i/12*Math.PI/2;pts.push([x+(x<0?1:-1)*Math.sin(a)*1,z+(z<0?1:-1)*Math.cos(a)*1]);}const c=pts.map(p=>[p[0],y,p[1]]);line(c,0xf3f5ed,.07);box(.08,2,.08,metal,x,1,z);box(.85,.45,.05,boardMat,x+.42*(x<0?1:-1),1.75,z);}
-for(const z of [-69,69])for(let x=-99;x<100;x+=12)box(10,1.15,.28,boardMat,x,.75,z);
-for(const x of [-103,103])for(let z=-65;z<66;z+=12)box(.28,1.15,10,boardMat,x,.75,z);
-function standX(side){const sign=side;for(let tier=0;tier<9;tier++){const depth=5.8,h=1.65,inner=93+tier*5.6,outer=inner+depth;box(outer-inner,h,224,seatMats[(tier+(side===1?0:1))%seatMats.length],sign*(inner+depth/2),2+tier*1.55,0);}}
-function standZ(side){const sign=side;for(let tier=0;tier<8;tier++){const depth=5.6,h=1.65,inner=60+tier*5.4;box(190,h,depth,seatMats[(tier+2+(side===1?0:1))%seatMats.length],0,2+tier*1.55,sign*(inner+depth/2));}}
-standX(-1);standX(1);standZ(-1);standZ(1);
-for(const z of [-1,1])for(let i=0;i<8;i++)box(128,.12,.16,metal,0,3.05+i*1.55,z*(63+i*5.4),false,false);
-let target=new THREE.Vector3(0,0,0),radius=40,azimuth=.72,elevation=.24,drag=false,lastX=0,lastY=0;
-function place(){elevation=Math.max(.025,Math.min(.34,elevation));radius=Math.max(12,Math.min(44,radius));camera.position.set(target.x+radius*Math.cos(elevation)*Math.sin(azimuth),Math.max(.65,target.y+radius*Math.sin(elevation)),target.z+radius*Math.cos(elevation)*Math.cos(azimuth));camera.lookAt(target);}
-function view(r,a,e){target.set(0,0,0);radius=Math.max(12,Math.min(44,r));azimuth=a;elevation=Math.max(.025,Math.min(.34,e));place();}
-place();const el=renderer.domElement;
-el.addEventListener("pointerdown",e=>{drag=true;lastX=e.clientX;lastY=e.clientY;el.setPointerCapture(e.pointerId);});
-el.addEventListener("pointermove",e=>{if(!drag)return;azimuth-=(e.clientX-lastX)*.006;elevation+=(e.clientY-lastY)*.004;lastX=e.clientX;lastY=e.clientY;target.set(0,0,0);place();});
-el.addEventListener("pointerup",()=>drag=false);el.addEventListener("pointercancel",()=>drag=false);
-el.addEventListener("wheel",e=>{radius+=e.deltaY*.09;place();},{passive:true});
-let pinch=0;el.addEventListener("touchstart",e=>{if(e.touches.length===2)pinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);},{passive:true});
-el.addEventListener("touchmove",e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pinch){radius+=(pinch-d)*.35;place();}pinch=d;}},{passive:true});
-el.addEventListener("touchend",()=>pinch=0,{passive:true});
-document.getElementById("overview").onclick=()=>view(40,.72,.24);
-document.getElementById("side").onclick=()=>view(38,Math.PI/2,.16);
-document.getElementById("groundView").onclick=()=>view(28,1.05,.045);
-document.getElementById("end").onclick=()=>view(42,Math.PI/2,.10);
-document.getElementById("reset").onclick=()=>view(40,.72,.24);
-function animate(){requestAnimationFrame(animate);renderer.render(scene,camera);}animate();
-function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}
-addEventListener("resize",resize);addEventListener("orientationchange",()=>setTimeout(resize,250));
-loading.style.display="none";
-}catch(e){fail(e);}
-}
-load("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js").catch(()=>load("https://unpkg.com/three@0.160.0/build/three.min.js")).then(start).catch(fail);
-})();
+
+start().catch(fail);
 </script>
 </body>
 </html>
