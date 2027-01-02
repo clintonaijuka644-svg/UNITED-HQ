@@ -69,6 +69,7 @@ button{font-size:10px;padding:9px 10px}
 <div id="hint">DRAG TO ROTATE · PINCH TO ZOOM · LANDSCAPE VIEW</div>
 
 <div id="controls">
+ <button id="startPlay" class="primary">START PLAY</button>
  <button id="overview" class="primary">CENTRE VIEW</button>
  <button id="side">SIDELINE</button>
  <button id="groundView">GROUND</button>
@@ -441,6 +442,120 @@ const opponentPlayers = opponents.map(p =>
 playerStatus.textContent="UNITED · RED  |  OPPONENTS · WHITE";
 
 
+// =====================================
+// UNITED HQ — FOOTBALL AND PLAY SYSTEM
+// =====================================
+
+playerStatus.textContent = "LOADING FOOTBALL...";
+
+const ballGLB = await new GLTFLoader().loadAsync("./lod0.glb");
+
+const football = ballGLB.scene;
+
+football.traverse(object => {
+  if (object.isMesh) {
+    object.castShadow = true;
+    object.receiveShadow = true;
+  }
+});
+
+// Fit the model to a realistic football size.
+const ballBounds = new THREE.Box3().setFromObject(football);
+const ballSize = new THREE.Vector3();
+ballBounds.getSize(ballSize);
+
+const ballCentre = new THREE.Vector3();
+ballBounds.getCenter(ballCentre);
+
+const largestDimension = Math.max(
+  ballSize.x,
+  ballSize.y,
+  ballSize.z,
+  0.001
+);
+
+football.scale.setScalar(0.24 / largestDimension);
+
+// Centre the model around its own origin.
+football.position.set(
+  -ballCentre.x * football.scale.x,
+  -ballBounds.min.y * football.scale.y,
+  -ballCentre.z * football.scale.z
+);
+
+const ballHolder = new THREE.Group();
+ballHolder.add(football);
+ballHolder.position.set(0, 0.08, 0);
+scene.add(ballHolder);
+
+// Movement test: UNITED number 10 carries the ball.
+const carrier = unitedPlayers[9];
+const defender = opponentPlayers[6];
+
+const carrierStart = carrier.position.clone();
+const defenderStart = defender.position.clone();
+
+let playRunning = false;
+let playProgress = 0;
+let lastPlayTime = 0;
+
+const playDuration = 9;
+
+function resetPlay() {
+  playRunning = false;
+  playProgress = 0;
+
+  carrier.position.copy(carrierStart);
+  defender.position.copy(defenderStart);
+
+  carrier.rotation.y = Math.PI / 2;
+  defender.rotation.y = -Math.PI / 2;
+
+  ballHolder.position.set(
+    carrier.position.x + 1.1,
+    0.08,
+    carrier.position.z
+  );
+
+  football.rotation.set(0, 0, 0);
+
+  document.getElementById("startPlay").textContent = "START PLAY";
+  playerStatus.textContent = "UNITED · READY WITH BALL";
+}
+
+function startPlay() {
+  if (playRunning) {
+    playRunning = false;
+    document.getElementById("startPlay").textContent = "RESUME PLAY";
+    playerStatus.textContent = "PLAY PAUSED";
+    return;
+  }
+
+  if (playProgress >= 1) {
+    resetPlay();
+  }
+
+  playRunning = true;
+  lastPlayTime = performance.now();
+
+  document.getElementById("startPlay").textContent = "PAUSE PLAY";
+  playerStatus.textContent = "UNITED · ATTACKING";
+}
+
+document.getElementById("startPlay").addEventListener("click", startPlay);
+
+// Put the ball at the feet of the UNITED player.
+resetPlay();
+
+// Save the ball and movement objects for the animation loop.
+window.unitedPlaySystem = {
+  ballHolder,
+  football,
+  carrier,
+  defender,
+  resetPlay
+};
+ 
  // Camera controls
  const target=new THREE.Vector3(0,0,0);
  let radius=40,azimuth=.72,elevation=.24;
@@ -510,11 +625,65 @@ playerStatus.textContent="UNITED · RED  |  OPPONENTS · WHITE";
  document.getElementById("end").onclick=()=>view(42,Math.PI/2,.10);
  document.getElementById("reset").onclick=()=>view(40,.72,.24);
 
- function animate(){
+
+const playClock = new THREE.Clock();
+
+function animate() {
   requestAnimationFrame(animate);
-  renderer.render(scene,camera);
- }
- animate();
+
+  const delta = Math.min(playClock.getDelta(), 0.05);
+
+  if (playRunning) {
+    playProgress = Math.min(
+      1,
+      playProgress + delta / playDuration
+    );
+
+    // UNITED player moves forward.
+    const smooth = playProgress * playProgress *
+      (3 - 2 * playProgress);
+
+    carrier.position.x =
+      carrierStart.x + smooth * 42;
+
+    carrier.position.z =
+      carrierStart.z + Math.sin(playProgress * Math.PI) * 3;
+
+    // Defender moves towards the advancing UNITED player.
+    const defenderTargetX = carrier.position.x - 5;
+    const defenderTargetZ = carrier.position.z + 2;
+
+    defender.position.x +=
+      (defenderTargetX - defender.position.x) * delta * 1.5;
+
+    defender.position.z +=
+      (defenderTargetZ - defender.position.z) * delta * 1.5;
+
+    // Keep the football close to the carrier's feet.
+    ballHolder.position.set(
+      carrier.position.x + 1.15,
+      0.08 + Math.abs(Math.sin(playProgress * 35)) * 0.035,
+      carrier.position.z
+    );
+
+    football.rotation.z -= delta * 5;
+
+    // Face the attacking direction.
+    carrier.rotation.y = Math.PI / 2;
+    defender.rotation.y = -Math.PI / 2;
+
+    if (playProgress >= 1) {
+      playRunning = false;
+      document.getElementById("startPlay").textContent = "RESTART PLAY";
+      playerStatus.textContent = "ATTACKING MOVEMENT COMPLETE";
+    }
+  }
+
+  renderer.render(scene, camera);
+}
+
+animate();
+
 
  function resize(){
   camera.aspect=innerWidth/innerHeight;
