@@ -25,7 +25,7 @@ button:active{background:var(--red)}button.primary{background:var(--red);border-
 </head>
 <body>
 <div id="stage"></div>
-<div id="top"><div class="brand"><strong>UNITED HQ</strong><small>3D STADIUM PLAYGROUND</small></div><div class="pill">FULL-SIZE PITCH · 105 × 68 M</div></div>
+<div id="top"><div class="brand"><strong>UNITED HQ</strong><small>3D STADIUM PLAYGROUND</small></div><div class="pill">EXPANDED PITCH · 110 × 72 M</div></div>
 <div id="hint">DRAG TO ROTATE · PINCH TO ZOOM · ZOOM DOWN TO PITCH LEVEL</div>
 <div id="controls">
 <button id="overview" class="primary">OVERVIEW</button>
@@ -52,35 +52,61 @@ document.getElementById("stage").appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xbfd8ff,0x26301d,2.0));
 const sun=new THREE.DirectionalLight(0xfff2db,2.5);sun.position.set(-75,110,45);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-120;sun.shadow.camera.right=120;sun.shadow.camera.top=120;sun.shadow.camera.bottom=-120;scene.add(sun);
 const mat=(c,rough=0.85)=>new THREE.MeshStandardMaterial({color:c,roughness:rough});
-const grassA=mat(0x17652f),grassB=mat(0x1b7135),white=mat(0xf2f4ed),dark=mat(0x101722),seatMats=[mat(0x9b1028),mat(0x242c3a),mat(0x354052),mat(0x6e1022)],roofMat=mat(0x202a38,.7),metal=mat(0x687585,.55),boardMat=mat(0xc8102e,.55);
+const grassA=mat(0xffffff),grassB=mat(0xffffff),white=mat(0xf7f7f2),dark=mat(0x101722),seatMats=[mat(0x9b1028),mat(0x242c3a),mat(0x354052),mat(0x6e1022)],roofMat=mat(0x202a38,.7),metal=mat(0x687585,.55),boardMat=mat(0xc8102e,.55);
 function mesh(geo,m,x,y,z,cast=true,receive=true){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=receive;scene.add(o);return o;}
 function box(w,h,d,m,x,y,z){return mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z);}
 function line(points,color=0xf6f7f2,r=.075){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const o=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(24,points.length*4),r,6,false),mat(color));scene.add(o);return o;}
-const ground=mat(0x111923);box(330,1,290,ground,0,-1.1,0);
-// Pitch 105 x 68, along X, width along Z.
-const pitch=box(105,.35,68,grassA,0,-.1,0);pitch.receiveShadow=true;
-for(let i=0;i<10;i++){const x=-47.25+i*10.5;box(10.5,.018,68, i%2?grassB:grassA,x,.085,0,false,true);}
-const y=.11;
-function markingRect(w,d,x,z){line([[x-w/2,y,z-d/2],[x+w/2,y,z-d/2],[x+w/2,y,z+d/2],[x-w/2,y,z+d/2],[x-w/2,y,z-d/2]],0xf3f5ed,.075);}
-markingRect(105,68,0,0);line([[0,y,-34],[0,y,34]],0xf3f5ed,.075);
-const circlePts=[];for(let i=0;i<=96;i++){let a=i/96*Math.PI*2;circlePts.push([Math.cos(a)*9.15,y,Math.sin(a)*9.15]);}line(circlePts,0xf3f5ed,.075);
-mesh(new THREE.CircleGeometry(.22,20),white,0,y+.01,0,false,false).rotation.x=-Math.PI/2;
+const ground=mat(0x111923);box(360,1,320,ground,0,-1.1,0);
+// Expanded playable surface: 110 x 72 metres. A subtle procedural turf texture
+// keeps the grass looking like a close-cut stadium carpet rather than bright plastic.
+const turfCanvas=document.createElement("canvas");turfCanvas.width=512;turfCanvas.height=512;
+const turfCtx=turfCanvas.getContext("2d"),pixels=turfCtx.createImageData(512,512);
+for(let yy=0;yy<512;yy++)for(let xx=0;xx<512;xx++){
+ const i=(yy*512+xx)*4, n=((xx*17+yy*31+(xx*yy)%97)%19)-9;
+ const mow=((Math.floor(xx/32)%2)===0)?5:-3;
+ pixels.data[i]=48+n+mow;pixels.data[i+1]=91+n*1.25+mow;pixels.data[i+2]=57+n*.55;pixels.data[i+3]=255;
+}
+turfCtx.putImageData(pixels,0,0);
+const turfTex=new THREE.CanvasTexture(turfCanvas);turfTex.wrapS=turfTex.wrapT=THREE.RepeatWrapping;turfTex.repeat.set(10,7);turfTex.anisotropy=8;
+const turfMat=new THREE.MeshStandardMaterial({map:turfTex,color:0xffffff,roughness:1});
+const pitch=box(110,.34,72,turfMat,0,-.1,0);pitch.receiveShadow=true;
+const y=.073;
+const flatMat=new THREE.MeshBasicMaterial({color:0xf0f1e9,side:THREE.DoubleSide});
+function flatSegment(a,b,width=.10){
+ const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+ const o=new THREE.Mesh(new THREE.PlaneGeometry(len,width),flatMat);
+ o.rotation.x=-Math.PI/2;o.rotation.z=-Math.atan2(dz,dx);
+ o.position.set((a[0]+b[0])/2,y,(a[1]+b[1])/2);scene.add(o);return o;
+}
+function flatRect(w,d,x,z){
+ flatSegment([x-w/2,z-d/2],[x+w/2,z-d/2]);flatSegment([x+w/2,z-d/2],[x+w/2,z+d/2]);
+ flatSegment([x+w/2,z+d/2],[x-w/2,z+d/2]);flatSegment([x-w/2,z+d/2],[x-w/2,z-d/2]);
+}
+flatRect(110,72,0,0);flatSegment([0,-36],[0,36]);
+const centreRing=new THREE.Mesh(new THREE.RingGeometry(9.10,9.20,96),flatMat);centreRing.rotation.x=-Math.PI/2;centreRing.position.y=y+.002;scene.add(centreRing);
+const centreSpot=mesh(new THREE.CircleGeometry(.20,24),white,0,y+.003,0,false,false);centreSpot.rotation.x=-Math.PI/2;
 for(const sign of [-1,1]){
- const gx=sign*52.8;box(.3,2.45,7.32,white,gx,1.32,0);box(.3,2.45,7.32,white,gx,1.32,0);
- box(.28,2.5,.28,white,gx,1.3,-3.66);box(.28,2.5,.28,white,gx,1.3,3.66);
- box(.2,.2,7.6,white,gx,2.55,0);
- const net= new THREE.Mesh(new THREE.BoxGeometry(2.4,2.35,7.2,1,1,8),new THREE.MeshBasicMaterial({color:0xdde6ee,wireframe:true,transparent:true,opacity:.22}));net.position.set(sign*54,1.2,0);scene.add(net);
- markingRect(16.5,40.3,sign*44.25,0);markingRect(5.5,18.3,sign*49.75,0);
- const spot=mesh(new THREE.CircleGeometry(.18,16),white,sign*38.5,y+.015,0,false,false);spot.rotation.x=-Math.PI/2;
- const arc=[];for(let i=0;i<=40;i++){let a=(-.92+i/40*1.84);arc.push([sign*41.75+Math.cos(a)*9.15,y,Math.sin(a)*9.15]);}line(arc,0xf3f5ed,.07);
+ const gx=sign*55;
+ // Open goal mouth: two upright posts and one crossbar, with no solid wall across it.
+ const postMat=mat(0xf7f7f2,.48);
+ for(const z of [-3.66,3.66]){
+  const post=mesh(new THREE.CylinderGeometry(.11,.11,2.44,12),postMat,gx,1.22,z);
+ }
+ const cross=mesh(new THREE.CylinderGeometry(.11,.11,7.32,12),postMat,gx,2.44,0);cross.rotation.x=Math.PI/2;
+ const net=new THREE.Mesh(new THREE.BoxGeometry(2.4,2.35,7.2,1,1,8),new THREE.MeshBasicMaterial({color:0xe4e9ef,wireframe:true,transparent:true,opacity:.32}));
+ net.position.set(sign*57.1,1.18,0);scene.add(net);
+ flatRect(16.5,40.3,sign*46.75,0);flatRect(5.5,18.3,sign*52.25,0);
+ const spot=mesh(new THREE.CircleGeometry(.18,16),white,sign*38.5,y+.004,0,false,false);spot.rotation.x=-Math.PI/2;
+ const arc=[];for(let i=0;i<=40;i++){let a=(-.92+i/40*1.84);arc.push([sign*44.25+Math.cos(a)*9.15,0,Math.sin(a)*9.15]);}
+ for(let i=0;i<arc.length-1;i++)flatSegment([arc[i][0],arc[i][2]],[arc[i+1][0],arc[i+1][2]],.09);
 }
 // Corner arcs and flags
 for(const x of [-52.5,52.5])for(const z of [-34,34]){const pts=[];for(let i=0;i<=12;i++){let a=i/12*Math.PI/2;pts.push([x+(x<0?1:-1)*Math.sin(a)*1,z+(z<0?1:-1)*Math.cos(a)*1]);}const c=pts.map(p=>[p[0],y,p[1]]);line(c,0xf3f5ed,.07);box(.08,2,.08,metal,x,1,z);box(.85,.45,.05,boardMat,x+.42*(x<0?1:-1),1.75,z);}
 // Perimeter advertising boards
-for(const z of [-37.8,37.8]){for(let x=-52;x<53;x+=8.8)box(8.5,1.15,.28,boardMat,x,.75,z);}
-for(const x of [-56,56])for(let z=-32;z<33;z+=8.8)box(.28,1.15,8.5,boardMat,x,.75,z);
+for(const z of [-40.2,40.2]){for(let x=-55;x<56;x+=8.8)box(8.5,1.15,.28,boardMat,x,.75,z);}
+for(const x of [-59,59])for(let z=-36;z<37;z+=8.8)box(.28,1.15,8.5,boardMat,x,.75,z);
 // Stadium bowl: four broad, stepped stands.
-function standX(side){const sign=side;for(let tier=0;tier<9;tier++){const depth=5.8, h=1.65, inner=42+tier*5.6, outer=inner+depth;const m=seatMats[(tier+ (side===1?0:1))%seatMats.length];box(outer-inner,h,150,m,sign*(inner+depth/2),2.0+tier*1.55,0);}
+function standX(side){const sign=side;for(let tier=0;tier<9;tier++){const depth=5.8, h=1.65, inner=63+tier*5.6, outer=inner+depth;const m=seatMats[(tier+ (side===1?0:1))%seatMats.length];box(outer-inner,h,150,m,sign*(inner+depth/2),2.0+tier*1.55,0);}
  // vomitory concourse fascia
  box(3,1.4,156,roofMat,sign*75,15.5,0);
  // upper roof canopy, long stand
@@ -137,12 +163,12 @@ document.getElementById("overview").onclick=()=>view(190,.72,.78);
 // Camera is placed in the clear technical-area strip, just inside the near touchline,
 // and looks lengthways across the playing surface rather than through the grandstand.
 document.getElementById("side").onclick=()=>viewFrom(
- new THREE.Vector3(-5,2.2,36),
+ new THREE.Vector3(-5,2.2,38),
  new THREE.Vector3(43,1.1,0)
 );
 // A low player-height view near the touchline, aimed towards the far goal.
 document.getElementById("groundView").onclick=()=>viewFrom(
- new THREE.Vector3(-39,1.65,31.5),
+ new THREE.Vector3(-39,1.65,35),
  new THREE.Vector3(42,1.15,-2)
 );
 // Low goal-end camera, looking down the full length of the pitch.
