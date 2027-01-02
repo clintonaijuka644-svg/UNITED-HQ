@@ -414,25 +414,32 @@ async function start(){
   return holder;
  }
 
- // Two mirrored formations: 11 players per team.
- const united=[
+// Two mirrored formations: 11 players per team.
+const united = [
   [-79,0],
   [-59,-25],[-59,-8],[-59,8],[-59,25],
   [-28,-20],[-28,0],[-28,20],
   [5,-25],[5,0],[5,25]
- ];
+];
 
- const opponents=[
+const opponents = [
   [79,0],
   [59,-25],[59,-8],[59,8],[59,25],
   [28,-20],[28,0],[28,20],
   [-5,-25],[-5,0],[-5,25]
- ];
+];
 
- united.forEach(p=>createPlayer(0,p[0],p[1],Math.PI/2));
- opponents.forEach(p=>createPlayer(1,p[0],p[1],-Math.PI/2));
+// Keep references to every player for the movement system.
+const unitedPlayers = united.map(p =>
+  createPlayer(0,p[0],p[1],Math.PI/2)
+);
 
- playerStatus.textContent="UNITED · RED  |  OPPONENTS · WHITE";
+const opponentPlayers = opponents.map(p =>
+  createPlayer(1,p[0],p[1],-Math.PI/2)
+);
+
+playerStatus.textContent="UNITED · RED  |  OPPONENTS · WHITE";
+
 
  // Camera controls
  const target=new THREE.Vector3(0,0,0);
